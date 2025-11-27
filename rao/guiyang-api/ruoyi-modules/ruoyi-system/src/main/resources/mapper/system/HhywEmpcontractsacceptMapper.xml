@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywEmpcontractsacceptMapper">
+
+    <insert id="saveBatchCom" keyProperty="empOrderSid" useGeneratedKeys="true">
+        insert into hhyw_empcontractsaccept
+        (
+        serialNo,
+
+        emporderno,
+
+        custrefno,
+
+        employeeid,
+
+        custno,
+
+        conamee,
+
+        countrycode,
+
+        countryname,
+
+        protocolno,
+
+        deptid,
+
+        conamejc,
+
+        partnerlevel,
+
+        signdate,
+
+        signsite,
+
+        payterm,
+
+        expectdays,
+
+        lcdate,
+
+        lastshipdate,
+
+        dlvterm,
+
+        dlvport,
+
+        contracttype,
+
+        rcvorddate,
+
+        currencycode,
+
+        exchrate,
+
+        totalprice,
+
+        totalpricea,
+
+        totalquantity,
+
+        feetype,
+
+        feerate,
+
+        fee,
+
+        bzrate,
+
+        saleperson,
+
+        empid,
+
+        orderdate,
+
+        status,
+
+        kzFlag,
+
+        ddFlag,
+
+        rkFlag,
+
+        remark,
+
+        rkquantity,
+
+        rkAmount,
+
+        sysdate,
+
+        partialshipment,
+
+        transhipment,
+        submit_flag,
+        submit_time,
+        accept_status,
+        accept_date,
+        reject_reason,
+        impordersid
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.serialNo},
+
+            #{item.emporderno},
+
+            #{item.custrefno},
+
+            #{item.employeeid},
+
+            #{item.custno},
+
+            #{item.conamee},
+
+            #{item.countrycode},
+
+            #{item.countryname},
+
+            #{item.protocolno},
+
+            #{item.deptid},
+
+            #{item.conamejc},
+
+            #{item.partnerlevel},
+
+            #{item.signdate},
+
+            #{item.signsite},
+
+            #{item.payterm},
+
+            #{item.expectdays},
+
+            #{item.lcdate},
+
+            #{item.lastshipdate},
+
+            #{item.dlvterm},
+
+            #{item.dlvport},
+
+            #{item.contracttype},
+
+            #{item.rcvorddate},
+
+            #{item.currencycode},
+
+            #{item.exchrate},
+
+            #{item.totalprice},
+
+            #{item.totalpricea},
+
+            #{item.totalquantity},
+
+            #{item.feetype},
+
+            #{item.feerate},
+
+            #{item.fee},
+
+            #{item.bzrate},
+
+            #{item.saleperson},
+
+            #{item.empid},
+
+            #{item.orderdate},
+
+            #{item.status},
+
+            #{item.kzFlag},
+
+            #{item.ddFlag},
+
+            #{item.rkFlag},
+
+            #{item.remark},
+
+            #{item.rkquantity},
+
+            #{item.rkAmount},
+
+            #{item.sysdate},
+
+            #{item.partialshipment},
+
+            #{item.transhipment},
+
+            #{item.submit_flag},
+            #{item.submit_time},
+            #{item.accept_status},
+             #{item.accept_date},
+            #{item.reject_reason},
+            #{item.impordersid}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectEmpordersidPage" resultType="java.lang.Long">
+        SELECT DISTINCT e1.empordersid, e1.orderdate
+        FROM hhyw_empcontractsaccept e1
+        <if test="ew != null and ew.customSqlSegment != null and ew.customSqlSegment != ''">
+            ${ew.customSqlSegment}
+        </if>
+        <if test="whereOr != null and whereOr != ''">
+            AND ${whereOr}
+        </if>
+        ORDER BY e1.orderdate DESC
+    </select>
+    <select id="selectVoListByIds"
+            resultType="org.dromara.system.domain.vo.HhywEmpcontractsacceptVo">
+        SELECT
+        c.*,
+        e.employeename AS EmployeeName,
+        e.deptname AS DeptName,
+        e.employeeno AS employeeNo,
+        e.emp_level AS empLevel,
+        e1.employeename AS EmpName,
+        e2.employeename AS salepersonname
+        FROM hhyw_empcontractsaccept c
+        LEFT JOIN v_emp e  ON c.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON c.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON c.saleperson = e2.employeeid
+
+        <where>
+            c.empordersid IN
+            <foreach collection="idList" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+
+            <if test="ew != null and ew.sqlSegment != null and ew.sqlSegment != ''">
+                AND ${ew.sqlSegment.replace("tenant_id", "c.tenant_id")}
+            </if>
+        </where>
+
+        ORDER BY c.orderdate DESC
+    </select>
+
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywEmpcontractsacceptVo">
+        SELECT
+        h.*,
+        e.employeename AS employeeName,
+        e.deptname AS deptName,
+        e.employeeno AS employeeNo,
+        e.emp_level AS empLevel,
+        e1.employeename AS empName,
+        e2.employeename AS salepersonName
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        WHERE h.empordersid = #{empordersid}
+        AND h.tenant_id = #{tenantId}
+    </select>
+    <select id="selectEmpNoByEmployeeId" resultType="java.lang.String">
+        SELECT employeeno
+        FROM v_emp
+        WHERE employeeid = #{employeeId}
+    </select>
+
+    <sql id="Base_Column_List">
+        SELECT
+            empordersid,
+            serialNo,
+            emporderno,
+            custrefno,
+            employeeid,
+            custno,
+            conamee,
+            countrycode,
+            countryname,
+            protocolno,
+            deptid,
+            conamejc,
+            partnerlevel,
+            signdate,
+            signsite,
+            payterm,
+            expectdays,
+            lcdate,
+            lastshipdate,
+            dlvterm,
+            dlvport,
+            contracttype,
+            rcvorddate,
+            currencycode,
+            exchrate,
+            totalprice,
+            totalpricea,
+            totalquantity,
+            feetype,
+            feerate,
+            fee,
+            bzrate,
+            saleperson,
+            empid,
+            orderdate,
+            status,
+            kz_flag AS kzFlag,
+            dd_flag AS ddFlag,
+            rk_flag AS rkFlag,
+            remark,
+            submit_time as submitTime,
+            submit_flag AS submitFlag,
+            rkquantity,
+            rk_amount AS rkAmount,
+            partialshipment,
+            transhipment,
+            sysdate,
+            accept_status AS acceptStatus,
+            accept_date AS acceptDate,
+            reject_reason AS rejectReason,
+            tenant_id
+        FROM hhyw_empcontractsaccept
+    </sql>
+
+</mapper>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeCrmProductinfoMapper">
+
+    <insert id="saveBatchCom" keyProperty="mid" useGeneratedKeys="true">
+        insert into ie_crm_productinfo
+        (
+        custno,
+
+        pdtcodeno,
+
+        pdtnamec,
+
+        pdtnamee,
+
+        remark,
+
+        unitprice,
+
+        pdtclass,
+
+        auditflag,
+
+        auditman,
+
+        auditdate,
+
+        auditopinion,
+
+        sbys,
+
+        checkflag
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.custno},
+
+            #{item.pdtcodeno},
+
+            #{item.pdtnamec},
+
+            #{item.pdtnamee},
+
+            #{item.remark},
+
+            #{item.unitprice},
+
+            #{item.pdtclass},
+
+            #{item.auditflag},
+
+            #{item.auditman},
+
+            #{item.auditdate},
+
+            #{item.auditopinion},
+
+            #{item.sbys},
+
+            #{item.checkflag}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryPageListByEmpno" resultType="org.dromara.system.domain.vo.IeCrmProductinfoVo">
+        SELECT
+            a.* ,c.type as dalei
+        FROM
+            ie_crm_productinfo a
+        LEFT JOIN ie_crm_customers b ON a.custno= b.custno AND a.auditflag= '1'
+        LEFT JOIN t_hscode_fl_new c ON LEFT(a.pdtcodeno, 2)=c.hscode
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="empno != null and empno != ''">
+                AND b.empno = #{empno}
+            </if>
+        </where>
+    </select>
+
+</mapper>

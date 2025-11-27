@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IaEmployeexMapper">
+
+    <insert id="saveBatchCom" keyProperty="EmployeeID" useGeneratedKeys="true">
+        insert into IA_EmployeeX
+        (
+        EmployeeNo,
+
+        EmployeeName,
+
+        PersonID,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.EmployeeNo},
+
+            #{item.EmployeeName},
+
+            #{item.PersonID},
+
+
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectListForPay" resultType="org.dromara.system.domain.IaEmployeex">
+        select a.EmployeeID,a.EmployeeName,a.deptid,a.employeeno,a.firstname,
+        x3.RefID as teamId, x3.RefValue as teamName
+        from IA_EmployeeX a
+        inner join HR_DepartmentX d on d.deptId = a.deptId
+        inner join ie_table3x x3 on x3.refId = d.HeaderID
+        where a.jgcityid = 0
+        AND a.jobdutyid = #{bean.userId}
+        <if test="bean.value != null  and bean.value !='' ">
+            And(A.EmployeeName like '%${bean.value}%' or A.employeeno like '%${bean.value}%')
+        </if>
+    </select>
+    <select id="exportkehu" resultType="cn.hutool.core.lang.Dict">
+        SELECT
+            empx.JGDistrict as telephone,
+            empx.AliasName as fax,
+            empx.Shift as mobile,
+            empx.Classification as email,
+            empx.Hobby as address,
+            empx.HealthID as hezuotype,
+            empx.Weakness as coname,
+            empx.JGPlace as idcard,
+            ieac.oriamount,
+            ieac.totalamount as c_zye,
+            ieac.profitamount as c_lrye,
+            ieac.payamount,
+            emp.*,
+            f_get_empinfo(emp.emp_inv, 'name')   AS inemployeename,
+            f_get_empinfo(emp.emp_settle, 'name')   AS settle_employeename
+        FROM
+            HR_EmployeeX empx
+                LEFT OUTER JOIN ie_consign_account ieac ON empx.EmployeeID = ieac.employeeid
+                LEFT JOIN v_emp emp ON emp.employeeid = empx.EmployeeID
+        <where>
+            ( empx.EmployeeTypeID = 20 )
+
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+        </where>
+    </select>
+    <select id="selectVoPageParse" resultType="org.dromara.system.domain.vo.IaEmployeexVo">
+        SELECT
+            *
+        FROM
+            v_ia_employee
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+        </where>
+    </select>
+
+</mapper>

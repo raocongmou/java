@@ -1,0 +1,60 @@
+2021-10-18 14:56:51,543 INFO (Version.java:21)- HV000001: Hibernate Validator 6.1.5.Final
+2021-10-18 14:56:52,722 INFO (SpringApplication.java:651)- No active profile set, falling back to default profiles: default
+2021-10-18 14:56:54,636 INFO (GenericScope.java:295)- BeanFactory id=0a371aa6-8020-38ca-880e-df1484438c01
+2021-10-18 14:56:55,285 INFO (TomcatWebServer.java:108)- Tomcat initialized with port(s): 9090 (http)
+2021-10-18 14:56:55,303 INFO (DirectJDKLog.java:173)- Initializing ProtocolHandler ["http-nio-9090"]
+2021-10-18 14:56:55,305 INFO (DirectJDKLog.java:173)- Starting service [Tomcat]
+2021-10-18 14:56:55,306 INFO (DirectJDKLog.java:173)- Starting Servlet engine: [Apache Tomcat/9.0.37]
+2021-10-18 14:56:55,597 INFO (DirectJDKLog.java:173)- Initializing Spring embedded WebApplicationContext
+2021-10-18 14:56:55,598 INFO (ServletWebServerApplicationContext.java:285)- Root WebApplicationContext: initialization completed in 2841 ms
+2021-10-18 14:59:09,233 INFO (PropertySourcedRequestMappingHandlerMapping.java:69)- Mapped URL path [/v2/api-docs] onto method [springfox.documentation.swagger2.web.Swagger2Controller#getDocumentation(String, HttpServletRequest)]
+2021-10-18 14:59:09,255 WARN (URLConfigurationSource.java:121)- No URLs will be polled as dynamic configuration sources.
+2021-10-18 14:59:09,257 INFO (URLConfigurationSource.java:122)- To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2021-10-18 14:59:09,265 WARN (URLConfigurationSource.java:121)- No URLs will be polled as dynamic configuration sources.
+2021-10-18 14:59:09,267 INFO (URLConfigurationSource.java:122)- To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2021-10-18 14:59:09,468 INFO (ExecutorConfigurationSupport.java:181)- Initializing ExecutorService 'applicationTaskExecutor'
+2021-10-18 14:59:10,309 INFO (UserDetailsServiceAutoConfiguration.java:86)- 
+
+Using generated security password: b9009f08-39de-4df7-af1e-68c4231a06da
+
+2021-10-18 14:59:10,510 INFO (DefaultSecurityFilterChain.java:43)- Creating filter chain: OrRequestMatcher [requestMatchers=[Ant [pattern='/oauth/token'], Ant [pattern='/oauth/token_key'], Ant [pattern='/oauth/check_token']]], [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@4e09c3b0, org.springframework.security.web.context.SecurityContextPersistenceFilter@5f6dd89c, org.springframework.security.web.header.HeaderWriterFilter@6517bc6b, org.springframework.security.web.authentication.logout.LogoutFilter@56e589e5, org.springframework.security.oauth2.provider.client.ClientCredentialsTokenEndpointFilter@65bc50c9, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@6d4dac56, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@606c2e4b, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@5623fd90, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@64f34c91, org.springframework.security.web.session.SessionManagementFilter@53ec379a, org.springframework.security.web.access.ExceptionTranslationFilter@54c9c09c, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@b257072]
+2021-10-18 14:59:10,535 INFO (DefaultSecurityFilterChain.java:43)- Creating filter chain: org.springframework.security.oauth2.config.annotation.web.configuration.ResourceServerConfiguration$NotOAuthRequestMatcher@50c9b080, [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@2ea8f277, org.springframework.security.web.context.SecurityContextPersistenceFilter@78ae34f7, org.springframework.security.web.header.HeaderWriterFilter@76fa3dd8, org.springframework.security.web.authentication.logout.LogoutFilter@5b5f48d5, org.springframework.security.oauth2.provider.authentication.OAuth2AuthenticationProcessingFilter@1fbd0850, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3eb4fdd5, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@19070326, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@7244b40e, org.springframework.security.web.session.SessionManagementFilter@58f27c37, org.springframework.security.web.access.ExceptionTranslationFilter@d4962bd, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@ae4a043]
+2021-10-18 14:59:11,340 WARN (BlockingLoadBalancerClientAutoConfiguration.java:86)- You already have RibbonLoadBalancerClient on your classpath. It will be used by default. As Spring Cloud Ribbon is in maintenance mode. We recommend switching to BlockingLoadBalancerClient instead. In order to use it, set the value of `spring.cloud.loadbalancer.ribbon.enabled` to `false` or remove spring-cloud-starter-netflix-ribbon from your project.
+2021-10-18 14:59:11,570 INFO (InstanceInfoFactory.java:72)- Setting initial instance status as: STARTING
+2021-10-18 14:59:11,634 INFO (DiscoveryClient.java:371)- Initializing Eureka in region us-east-1
+2021-10-18 14:59:12,185 INFO (DiscoveryJerseyProvider.java:70)- Using JSON encoding codec LegacyJacksonJson
+2021-10-18 14:59:12,185 INFO (DiscoveryJerseyProvider.java:71)- Using JSON decoding codec LegacyJacksonJson
+2021-10-18 14:59:12,403 INFO (DiscoveryJerseyProvider.java:80)- Using XML encoding codec XStreamXml
+2021-10-18 14:59:12,404 INFO (DiscoveryJerseyProvider.java:81)- Using XML decoding codec XStreamXml
+2021-10-18 14:59:12,847 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2021-10-18 14:59:13,071 INFO (DiscoveryClient.java:1004)- Disable delta property : false
+2021-10-18 14:59:13,072 INFO (DiscoveryClient.java:1005)- Single vip registry refresh property : null
+2021-10-18 14:59:13,072 INFO (DiscoveryClient.java:1006)- Force full registry fetch : false
+2021-10-18 14:59:13,073 INFO (DiscoveryClient.java:1007)- Application is null : false
+2021-10-18 14:59:13,073 INFO (DiscoveryClient.java:1008)- Registered Applications size is zero : true
+2021-10-18 14:59:13,074 INFO (DiscoveryClient.java:1010)- Application version is -1: true
+2021-10-18 14:59:13,074 INFO (DiscoveryClient.java:1093)- Getting all instance registry info from the eureka server
+2021-10-18 14:59:13,357 INFO (DiscoveryClient.java:1102)- The response status is 200
+2021-10-18 14:59:13,362 INFO (DiscoveryClient.java:1317)- Starting heartbeat executor: renew interval is: 30
+2021-10-18 14:59:13,366 INFO (InstanceInfoReplicator.java:60)- InstanceInfoReplicator onDemand update allowed rate per min is 4
+2021-10-18 14:59:13,371 INFO (DiscoveryClient.java:491)- Discovery Client initialized at timestamp 1634540353370 with initial instances count: 8
+2021-10-18 14:59:13,374 INFO (EurekaServiceRegistry.java:41)- Registering application TSCP-FILESYSTEM with eureka with status UP
+2021-10-18 14:59:13,375 INFO (DiscoveryClient.java:1353)- Saw local status change event StatusChangeEvent [timestamp=1634540353375, current=UP, previous=STARTING]
+2021-10-18 14:59:13,380 INFO (DiscoveryClient.java:870)- DiscoveryClient_TSCP-FILESYSTEM/10.88.0.247:tscp-filesystem:9090: registering service...
+2021-10-18 14:59:13,381 INFO (DirectJDKLog.java:173)- Starting ProtocolHandler ["http-nio-9090"]
+2021-10-18 14:59:13,475 INFO (TomcatWebServer.java:220)- Tomcat started on port(s): 9090 (http) with context path '/tscp-filesystem'
+2021-10-18 14:59:13,478 INFO (EurekaAutoServiceRegistration.java:145)- Updating port to 9090
+2021-10-18 14:59:13,486 INFO (DiscoveryClient.java:879)- DiscoveryClient_TSCP-FILESYSTEM/10.88.0.247:tscp-filesystem:9090 - registration status: 204
+2021-10-18 14:59:13,863 INFO (DocumentationPluginsBootstrapper.java:151)- Context refreshed
+2021-10-18 14:59:13,889 INFO (DocumentationPluginsBootstrapper.java:154)- Found 1 custom documentation plugin(s)
+2021-10-18 14:59:13,970 INFO (ApiListingReferenceScanner.java:41)- Scanning for api listing references
+2021-10-18 14:59:14,198 INFO (StartupInfoLogger.java:61)- Started TscpFileSystemApplication in 144.229 seconds (JVM running for 148.033)
+2021-10-18 14:59:24,399 INFO (EurekaServiceRegistry.java:65)- Unregistering application TSCP-FILESYSTEM with eureka with status DOWN
+2021-10-18 14:59:24,400 WARN (DiscoveryClient.java:1351)- Saw local status change event StatusChangeEvent [timestamp=1634540364400, current=DOWN, previous=UP]
+2021-10-18 14:59:24,401 INFO (DiscoveryClient.java:870)- DiscoveryClient_TSCP-FILESYSTEM/10.88.0.247:tscp-filesystem:9090: registering service...
+2021-10-18 14:59:24,409 INFO (DiscoveryClient.java:879)- DiscoveryClient_TSCP-FILESYSTEM/10.88.0.247:tscp-filesystem:9090 - registration status: 204
+2021-10-18 14:59:24,869 INFO (ExecutorConfigurationSupport.java:218)- Shutting down ExecutorService 'applicationTaskExecutor'
+2021-10-18 14:59:24,879 INFO (DiscoveryClient.java:932)- Shutting down DiscoveryClient ...
+2021-10-18 14:59:27,885 INFO (DiscoveryClient.java:968)- Unregistering ...
+2021-10-18 14:59:27,908 INFO (DiscoveryClient.java:970)- DiscoveryClient_TSCP-FILESYSTEM/10.88.0.247:tscp-filesystem:9090 - deregister  status: 200
+2021-10-18 14:59:27,951 INFO (DiscoveryClient.java:957)- Completed shut down of DiscoveryClient

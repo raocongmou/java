@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IePolicyRegFormsMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_policy_reg_forms
+        (
+        docno,
+
+        custno,
+
+        custname,
+
+        poinvno,
+
+        invoiceno,
+
+        pono,
+
+        currencycode,
+
+        amount1,
+
+        amount2,
+
+        empid,
+
+        feedate,
+
+        docdate,
+
+        remark,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.docno},
+
+            #{item.custno},
+
+            #{item.custname},
+
+            #{item.poinvno},
+
+            #{item.invoiceno},
+
+            #{item.pono},
+
+            #{item.currencycode},
+
+            #{item.amount1},
+
+            #{item.amount2},
+
+            #{item.empid},
+
+            #{item.feedate},
+
+            #{item.docdate},
+
+            #{item.remark},
+
+
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectPageVo" resultType="org.dromara.system.domain.vo.IePolicyRegFormsVo">
+        SELECT a.*,
+        dz.employeename as empname
+        FROM
+        ie_policy_reg_forms a
+        LEFT JOIN v_emp dz ON dz.employeeid = a.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectExcelList" resultType="org.dromara.system.domain.vo.IePolicyRegFormsVo">
+        SELECT a.*,
+        dz.employeename as empname
+        FROM
+        ie_policy_reg_forms a
+        LEFT JOIN v_emp dz ON dz.employeeid = a.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryById" resultType="org.dromara.system.domain.vo.IePolicyRegFormsVo">
+        SELECT a.*,
+        dz.employeename as empname
+        FROM
+        ie_policy_reg_forms a
+        LEFT JOIN v_emp dz ON dz.employeeid = a.empid
+        where pkid = #{pkid}
+    </select>
+
+</mapper>

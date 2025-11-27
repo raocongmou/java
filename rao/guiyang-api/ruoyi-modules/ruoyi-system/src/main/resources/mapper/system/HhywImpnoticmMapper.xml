@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpnoticmMapper">
+
+    <insert id="saveBatchCom" keyProperty="impnoticmid" useGeneratedKeys="true">
+        insert into hhyw_impnoticm
+        (
+        pdtid,
+
+        pdtno1,
+
+        pdtcodec,
+
+        pdtnamec,
+
+        pdtnamee,
+
+        spec,
+
+        uom,
+
+        unitprice,
+
+        unitpricea,
+
+        quantity,
+
+        subprice,
+
+        subpricea,
+
+        overage,
+
+        shortage,
+
+        portshipping,
+
+        portdestination,
+
+        kzFlag,
+
+        ddFlag,
+
+        rkFlag,
+
+        comment,
+
+        impnoticsid,
+
+        amountps,
+
+        uom1,
+
+        pieces,
+
+        volume,
+
+        grossweight,
+
+        netweight,
+
+        volumeuom,
+
+        weightuom,
+
+        objectno,
+
+        atr,
+
+        trc,
+
+        trcst,
+
+        atramount,
+
+        trcamount,
+
+        trcstamount,
+
+        taxamount,
+
+        shippingdate,
+
+        impordersid,
+
+        orderno,
+
+        ordermid,
+
+        bhsdj,
+
+        hsdj,
+
+        rkSl,
+
+        rkSl1,
+
+        krkSl,
+
+        flag1,
+
+        flag2,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.pdtid},
+
+            #{item.pdtno1},
+
+            #{item.pdtcodec},
+
+            #{item.pdtnamec},
+
+            #{item.pdtnamee},
+
+            #{item.spec},
+
+            #{item.uom},
+
+            #{item.unitprice},
+
+            #{item.unitpricea},
+
+            #{item.quantity},
+
+            #{item.subprice},
+
+            #{item.subpricea},
+
+            #{item.overage},
+
+            #{item.shortage},
+
+            #{item.portshipping},
+
+            #{item.portdestination},
+
+            #{item.kzFlag},
+
+            #{item.ddFlag},
+
+            #{item.rkFlag},
+
+            #{item.comment},
+
+            #{item.impnoticsid},
+
+            #{item.amountps},
+
+            #{item.uom1},
+
+            #{item.pieces},
+
+            #{item.volume},
+
+            #{item.grossweight},
+
+            #{item.netweight},
+
+            #{item.volumeuom},
+
+            #{item.weightuom},
+
+            #{item.objectno},
+
+            #{item.atr},
+
+            #{item.trc},
+
+            #{item.trcst},
+
+            #{item.atramount},
+
+            #{item.trcamount},
+
+            #{item.trcstamount},
+
+            #{item.taxamount},
+
+            #{item.shippingdate},
+
+            #{item.impordersid},
+
+            #{item.orderno},
+
+            #{item.ordermid},
+
+            #{item.bhsdj},
+
+            #{item.hsdj},
+
+            #{item.rkSl},
+
+            #{item.rkSl1},
+
+            #{item.krkSl},
+
+            #{item.flag1},
+
+            #{item.flag2},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+
+
+<!--    <select id="sumArrivedQty" resultType="java.math.BigDecimal">-->
+<!--        SELECT COALESCE(SUM(rk_sl), 0)-->
+<!--        FROM hhyw_impnoticm-->
+<!--        WHERE ordermid = #{ordermid}-->
+<!--        AND pdtid = #{pdtid}-->
+<!--        <if test="impNoticsId != null">-->
+<!--            AND impnoticsid != #{impNoticsId}-->
+<!--        </if>-->
+<!--    </select>-->
+    <select id="sumArrivedQty" resultType="java.math.BigDecimal">
+<!--        SELECT COALESCE(SUM(m.quantity), 0)-->
+<!--        FROM hhyw_impnoticm m-->
+<!--        LEFT JOIN hhyw_impnotics n ON m.impnoticsid = n.impnoticsid-->
+<!--        WHERE ordermid = #{ordermid}-->
+<!--        AND pdtid = #{pdtid}-->
+<!--        <if test="impNoticsId != null">-->
+<!--            AND impnoticsid != #{impNoticsId}-->
+<!--        </if>-->
+<!--        AND n.objectno != 'LC04'-->
+        SELECT COALESCE(SUM(m.quantity), 0)
+        FROM hhyw_impnoticm m
+        LEFT JOIN hhyw_impnotics n ON m.impnoticsid = n.impnoticsid
+        WHERE m.ordermid = #{ordermid}
+        <if test="impnoticsid != null">
+            AND m.impnoticsid != #{impnoticsid}
+        </if>
+        AND (n.objectno IS NULL OR n.objectno != 'LC04')
+    </select>
+
+
+
+    <select id="sumInQuantityByStatus" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(m.RecQnttyPiece), 0)
+        FROM hhyw_warehouses w
+                 JOIN hhyw_warehousem m ON w.WareHsId = m.WareHsId
+        WHERE w.auditStatus = #{auditStatus}
+          AND m.impordersid = #{impordersid}
+          AND m.pdtid = #{pdtid}
+    </select>
+
+
+
+</mapper>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IePoinvoicem1Mapper">
+
+    <insert id="saveBatchCom" keyProperty="POMId" useGeneratedKeys="true">
+        insert into IE_PoinvoiceM1
+        (
+        POInvoiceNo,
+
+        PONo,
+
+        WareHsId,
+
+        WareHsNo,
+
+        TotalAmount,
+
+        Postateflag,
+
+        invoiceno,
+
+        confirmno,
+
+        consignid,
+
+        pdtname,
+
+        pdtcodec,
+
+        notequantity,
+
+        noteuom,
+
+        noteamount,
+
+        appquantity,
+
+        appuom,
+
+        dtra,
+
+        atr,
+
+        jsamount,
+
+        seamount,
+
+        dzflag,
+
+        invmid,
+
+        serverflag,
+
+        fp_dm,
+
+        fp_hm,
+
+        detailno,
+
+        gno,
+
+        entryid,
+
+        poinvm_pkid,
+
+        taxcode
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.POInvoiceNo},
+
+            #{item.PONo},
+
+            #{item.WareHsId},
+
+            #{item.WareHsNo},
+
+            #{item.TotalAmount},
+
+            #{item.Postateflag},
+
+            #{item.invoiceno},
+
+            #{item.confirmno},
+
+            #{item.consignid},
+
+            #{item.pdtname},
+
+            #{item.pdtcodec},
+
+            #{item.notequantity},
+
+            #{item.noteuom},
+
+            #{item.noteamount},
+
+            #{item.appquantity},
+
+            #{item.appuom},
+
+            #{item.dtra},
+
+            #{item.atr},
+
+            #{item.jsamount},
+
+            #{item.seamount},
+
+            #{item.dzflag},
+
+            #{item.invmid},
+
+            #{item.serverflag},
+
+            #{item.fpDm},
+
+            #{item.fpHm},
+
+            #{item.detailno},
+
+            #{item.gno},
+
+            #{item.entryid},
+
+            #{item.poinvmPkid},
+
+            #{item.taxcode}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoListWithName" resultType="org.dromara.system.domain.vo.IePoinvoicem1Vo">
+        SELECT
+            IE_PoinvoiceM1.*,
+            v_ie_invoices.EmployeeName
+        FROM
+            IE_PoinvoiceM1
+            LEFT JOIN v_ie_invoices ON IE_PoinvoiceM1.invoiceno = v_ie_invoices.InvoiceNo
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+        </where>
+    </select>
+
+</mapper>

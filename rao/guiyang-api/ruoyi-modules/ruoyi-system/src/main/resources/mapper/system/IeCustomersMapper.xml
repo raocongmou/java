@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeCustomersMapper">
+
+    <insert id="saveBatchCom" keyProperty="custno" useGeneratedKeys="true">
+        insert into ie_customers
+        (
+        conamee,
+
+        abbreviation,
+
+        coaddre,
+
+        countrye,
+
+        countryc,
+
+        phone,
+
+        fax,
+
+        email,
+
+        BP,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.conamee},
+
+            #{item.abbreviation},
+
+            #{item.coaddre},
+
+            #{item.countrye},
+
+            #{item.countryc},
+
+            #{item.phone},
+
+            #{item.fax},
+
+            #{item.email},
+
+            #{item.BP},
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryLastinfo" resultType="org.dromara.system.domain.vo.IeInvcontactinfoVo">
+        SELECT
+            c.*
+        FROM
+            IE_INVOICES a
+                LEFT JOIN
+            IE_InvContactInfo c ON a.InvoiceNo = c.InvoiceNo AND c.Controla = 'C'
+        WHERE
+            a.CoNameE = #{abbreviation}
+          AND a.InvoiceDate = ( SELECT MAX ( b.InvoiceDate ) FROM IE_INVOICES b WHERE b.CoNameE = #{abbreviation} )
+    </select>
+    <select id="selectIeCustomersVoPage" resultType="org.dromara.system.domain.vo.IeCustomersVo">
+        select
+        custno,
+        abbreviation,
+        issuedate,
+        conamee,
+        countrye,
+        statee,
+        citye,
+        contacte,
+        phone,
+        fax,
+        sharesign,
+        ic.DeptID as deptID,
+        v2.employeename managerName,
+        v1.employeename employeeName,
+        v.employeename empName,
+        v.deptname empDeptName
+        from ie_customers  ic
+        left join v_emp v on v.employeeid = ic.Empid
+        left join v_emp v1 on v1.employeeid = ic."EmployeeID"
+        left join v_emp v2 on v2.employeeid = ic."managerid"
+        <where>
+            <if test = "bo.custno != null and bo.custno != '' ">
+                AND  ic.custno like concat('%', #{bo.custno} ,'%')
+            </if>
+            <if test = "bo.abbreviation != null and bo.abbreviation != '' ">
+                AND  ic.abbreviation like concat('%',#{bo.abbreviation},'%')
+            </if>
+            <if test = "bo.conamee != null and bo.conamee != '' ">
+                AND (  ic.conamee like concat('%',#{bo.conamee},'%') or ic.conamec like concat('%',#{bo.conamee},'%') )
+            </if>
+            <if test = "bo.countrye != null and bo.countrye != '' ">
+                AND  (  ic.countrye like concat('%',#{bo.countrye},'%') or ic.countryc like concat('%',#{bo.countrye},'%') )
+            </if>
+            <if test = "bo.employeeID != null">
+                AND  ic.employeeID = #{bo.employeeID}
+            </if>
+            <if test = "bo.deptID != null">
+                AND  ic.deptID = #{bo.deptID}
+            </if>
+            <if test = "bo.empid != null">
+                AND  ic.empid = #{bo.empid}
+            </if>
+        </where>
+    </select>
+    <select id="selectIeCustomersVoById" resultType="org.dromara.system.domain.vo.IeCustomersVo">
+        select
+               ic.custno,
+               ic.conamee,
+               ic.conamec,
+               ic.abbreviation,
+               ic.coaddre,
+               ic.coaddrc,
+               ic.citye,
+               ic.cityc,
+               ic.statee,
+               ic.statec,
+               ic.countrye,
+               ic.countryc,
+               ic.zipcode,
+               ic.contacte,
+               ic.contactc,
+               ic.titlee,
+               ic.titlec,
+               ic.phone,
+               ic.fax,
+               ic.email,
+               ic.consignee,
+               ic.invoices,
+               ic.packinglist,
+               ic.havecertificate,
+               ic.certificate,
+               ic.licensee,
+               ic."type",
+               ic.category,
+               ic.status,
+               ic.salesvol,
+               ic.potentialpchs,
+               ic.marketcoverage,
+               ic.initcontact,
+               ic.custtype,
+               ic.creditrate,
+               ic.credithold,
+               ic.acctstartdate,
+               ic.collection,
+               ic.custid,
+               ic.relatedsub,
+               ic.taxno,
+               ic.accountno,
+               ic.bankname,
+               ic.creditquota,
+               ic.legalperson,
+               ic.fenlmc,
+               ic.spplyno,
+               ic.impexp,
+               ic.sharesign,
+               ic."IPName",
+               ic.controlb,
+               ic.issuedate,
+               ic.managerid,
+               ic.managedate,
+               ic.qualitynum,
+               ic."EmployeeID",
+               ic."GroupID",
+               ic."DeptID",
+               ic."UserCommit",
+               ic."DeptnameE",
+               ic."Deptname",
+               ic."BP",
+               ic."Pwd",
+               ic."Empid",
+               ic."MngFlag",
+               ic."SalesLicence",
+               ic."RegisteredCap" as registeredCap,
+               ic."WorkingArea",
+               ic.grade,
+               v.employeename managerName,
+               v.employeename employeeName,
+               v.employeename empName,
+               v.deptname empDeptName
+        from ie_customers  ic
+                 left join v_emp v on v.employeeid = ic.Empid
+        where  ic.custno = #{custno}
+    </select>
+
+</mapper>

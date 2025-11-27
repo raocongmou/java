@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInvoicesMapper">
+
+    <select id="getvInvoiceList" resultType="org.dromara.system.domain.vo.IeInvoicesVo">
+
+        select ${fields} from v_ie_invoices left join IE_INVOICES1 on v_ie_invoices.InvoiceNo = IE_INVOICES1.InvoiceNo
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+
+
+            AND UPPER(v_ie_invoices.AUDITSTATU) NOT IN ('Y', 'Y1', 'Y2')
+
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+
+        </where>
+
+
+    </select>
+    <select id="getCMMSNSIGN2Info" resultType="java.lang.String">
+        select dbo.f_emp_newinv(#{employeeid}, #{invoiceNo}, #{invoiceDate})
+    </select>
+    <select id="getBoguandan" resultType="org.dromara.system.domain.DecHead">
+        select dec_head.seqno, dec_head.entryid
+        from ie_dechead,
+             dec_head
+        where ie_dechead.invoiceno = #{invoiceNo}
+          and ie_dechead.entry_id = dec_head.entryid
+    </select>
+    <select id="pMatchBgd"  statementType="CALLABLE" resultType="java.util.HashMap">
+        {call dbo.p_match_bgd(#{ str ,mode=IN, jdbcType=VARCHAR }, #{ jobid ,mode=IN, jdbcType=INTEGER }, #{ debug ,mode=IN, jdbcType=INTEGER }, #{flag, mode=OUT, jdbcType=INTEGER},#{msg, mode=OUT, jdbcType=VARCHAR})}
+
+    </select>
+    <select id="checkXZGJBM" resultType="org.dromara.system.domain.vo.IeContactBlacklistVo">
+        SELECT
+            *
+        FROM
+        ie_contact_blacklist
+        <where>
+            doctype = 'XZGJBM'
+            AND flag1 = 1
+            And validdate > #{invoiceDate}
+            and (
+            <!-- 国家名称列表必须存在 -->
+            <if test="countrynameeList != null and countrynameeList.size() > 0">
+                countrynamee IN
+                <foreach item="item" collection="countrynameeList"
+                         open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+
+            </if>
+
+            <!-- 动态添加conamejc和hscode条件 -->
+            <if test="conamejc != null and conamejc != '' or hscode != null and hscode != ''">
+                <choose>
+                    <when test="countrynameeList != null and countrynameeList.size() > 0">
+                        and
+                    </when>
+                </choose>
+                (
+                <if test="conamejc != null and conamejc != ''">
+                    conamejc = #{conamejc}
+                </if>
+                <if test="conamejc != null and conamejc != '' and hscode != null and hscode != ''">
+                    and
+                </if>
+                <if test="hscode != null and hscode != ''">
+                    hscode like #{hscode} + '%'
+                </if>
+                )
+            </if>
+
+            )
+
+        </where>
+    </select>
+    <select id="checkXZGJ" resultType="org.dromara.system.domain.vo.IeContactBlacklistVo">
+        SELECT
+            *
+        FROM
+            ie_contact_blacklist
+        <where>
+            doctype = 'XZGJBM'
+            AND flag1 = 1
+            And validdate > #{invoiceDate}
+            And countrynamee=#{countryNameE}
+        </where>
+    </select>
+    <select id="checkBM" resultType="org.dromara.system.domain.vo.IeContactBlacklistVo">
+        SELECT
+        *
+        FROM
+        ie_contact_blacklist
+        <where>
+            doctype = 'XZGJBM'
+            AND flag1 = 1
+            And validdate > #{invoiceDate}
+            And countrynamee is null
+            And hscode like #{hscode} + '%'
+        </where>
+    </select>
+    <select id="getInvoList" resultType="org.dromara.system.domain.vo.VIeInvoicesVo">
+        select *
+        from v_ie_invoices
+
+
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+            AND UPPER ( AUDITSTATU ) IN ( 'Y', 'Y1', 'Y2' )
+            AND status != 'S'
+            AND ( invoicetype = 1 OR invoicetype = 3 )
+            AND invoiceno NOT IN ( SELECT ie_jiesuan_s.invoiceno FROM ie_jiesuan_s )
+            AND ( employeeid IN ( SELECT employeeid FROM v_emp WHERE emp_inv = #{userId} ) )
+        </where>
+
+    </select>
+</mapper>

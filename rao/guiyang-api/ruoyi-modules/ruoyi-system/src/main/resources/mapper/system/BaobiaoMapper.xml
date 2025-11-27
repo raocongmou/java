@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.BaobiaoMapper">
+
+    <select id="getSettleDeptEmpList" resultType="org.dromara.system.domain.vo.baobiao.SettleDeptEmpVO">
+        select * from f_get_statSettleDeptEmp(#{startdate},#{enddate},#{deptname},#{employeeid}) as result
+    </select>
+    <select id="getStatSettleDept" resultType="org.dromara.system.domain.vo.baobiao.StatSettleDeptVo">
+        SELECT * FROM f_get_statSettleDept(#{startdate},#{enddate},#{deptname},#{tenantId}) as result
+    </select>
+    <select id="getInvDeptEmp" resultType="org.dromara.system.domain.vo.baobiao.InvDeptEmpVo">
+        SELECT * FROM f_get_statInvDeptEmp(#{startdateday},#{enddateday},#{deptname},#{employeeid}) as result
+    </select>
+    <select id="getDecDept" resultType="org.dromara.system.domain.vo.baobiao.DecDeptVo">
+        SELECT * FROM f_get_statDecDept(#{startdateday},#{enddateday},#{deptname},#{tenantId}) as result
+    </select>
+    <select id="getBaobiaoCountry" resultType="org.dromara.system.domain.vo.baobiao.BaobiaoCountryVo">
+        SELECT * FROM f_get_statInvCountry(#{startdateday},#{enddateday},#{country},#{tenantId}) as result
+    </select>
+    <select id="getBaobiaoPdt" resultType="org.dromara.system.domain.vo.baobiao.BaobiaoPdtVo">
+        SELECT * FROM f_get_statInvPdt(#{startdateday},#{enddateday},#{pdtname},#{tenantId}) as result
+    </select>
+    <select id="getInvCompare" resultType="org.dromara.system.domain.vo.baobiao.InvCompareVo">
+        SELECT * FROM f_inv_compare(#{startdate},#{enddate},#{ctype},#{tenantId}) as result
+    </select>
+    <select id="getBaobiaoInvvip" resultType="org.dromara.system.domain.vo.baobiao.BaobiaoInvvipVo">
+        SELECT * FROM f_get_invvip(#{startdate},#{enddate},#{employeeid},#{tenantId}) as result
+    </select>
+    <select id="getConsignerInv" resultType="org.dromara.system.domain.vo.baobiao.ConsignerInvVo">
+        SELECT * FROM f_Consigner_notestat_xj(#{employeeid},'',#{startdateday},#{enddateday},#{vendorno},#{tenantId}) as result
+    </select>
+    <select id="getConsignerInvDetail" resultType="org.dromara.system.domain.vo.baobiao.ConsignerInvDetailVo">
+        SELECT * FROM f_Consigner_notestat_tmp(#{employeeid},'',#{startdateday},#{enddateday},#{vendorno}) as result
+    </select>
+    <select id="getBaobiaoSignout" resultType="org.dromara.system.domain.vo.baobiao.BaobiaoSignoutVo">
+        select * from v_stat_signout
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+        </where>
+    </select>
+    <select id="getBaobiaoJiesuan" resultType="org.dromara.system.domain.vo.baobiao.BaobiaoJiesuanVo">
+        SELECT * FROM f_JieSuan_notestat(#{year},#{tenantId}) as result
+    </select>
+    <select id="getBaobiaoAgenttax" resultType="org.dromara.system.domain.vo.baobiao.BaobiaoAgenttaxVo">
+        SELECT * FROM p_agenttax(#{startdate},#{enddate},#{ctype},#{tenantId}) as result;
+    </select>
+    <select id="getBaobiaoDrawback" resultType="org.dromara.system.domain.vo.baobiao.BaobiaoDrawbackVo">
+        SELECT * FROM p_drawback(#{startdate},#{enddate},#{ctype},#{tenantId}) as result;
+    </select>
+    <select id="getStatInvoiceDeptDZ" resultType="org.dromara.system.domain.vo.baobiao.StatInvoiceDeptDZVo">
+
+        SELECT
+            COUNT(DISTINCT CASE WHEN inv.invoiceno = '' THEN NULL ELSE inv.invoiceno END) AS invcnt,
+            COUNT(DISTINCT CASE WHEN creditno = '' THEN NULL ELSE creditno END) AS credcnt,
+            COUNT(DISTINCT emp.employeeid) AS emplcnt,
+            SUM(inv.totalpricea) AS totalprice,
+            f_get_empinfo(emp.strength, 'name') AS empname
+        FROM
+            ie_invoices inv,
+            hr_employeex emp,
+            ie_invoices1 inv1
+        WHERE
+            inv.invoiceno = inv1.invoiceno
+          AND inv.employeeid = emp.employeeid
+          AND LEFT(auditstatu, 1) = 'Y'
+          AND status != 'S'
+          AND (inv1.sbdate >= TO_DATE(#{startdate}, 'YYYYMM') AND inv1.sbdate &lt;= TO_DATE(#{enddate}, 'YYYYMM'))
+        GROUP BY
+            emp.strength
+        ORDER BY
+            totalprice DESC
+    </select>
+    <select id="getStatInvoiceDeptJS" resultType="org.dromara.system.domain.vo.baobiao.StatInvoiceDeptJSVo">
+        SELECT
+        COUNT(DISTINCT CASE WHEN inv.invoiceno = '' THEN NULL ELSE inv.invoiceno END) AS invcnt,
+        COUNT(DISTINCT CASE WHEN creditno = '' THEN NULL ELSE creditno END) AS credcnt,
+        COUNT(DISTINCT ia.employeeid) AS emplcnt,
+        SUM(inv.totalpricea) AS totalprice,
+        hr.JobDutyID,
+        f_get_empinfo(hr.JobDutyID,'name') as empname
+        FROM
+        ie_invoices inv
+        LEFT JOIN ia_employeex ia ON inv.employeeid = ia.employeeid AND ia.employeetypeid = 20
+        LEFT JOIN hr_employeex hr ON inv.employeeid = hr.employeeid,
+        ie_invoices1 inv1
+        WHERE
+        inv.invoiceno = inv1.invoiceno
+        AND LEFT(auditstatu, 1) = 'Y'
+        AND status != 'S'
+        AND (inv1.sbdate >= TO_DATE(#{startdate}, 'YYYYMM') AND inv1.sbdate &lt;= TO_DATE(#{enddate}, 'YYYYMM'))
+        GROUP BY
+        hr.JobDutyID
+        ORDER BY
+        totalprice DESC
+    </select>
+    <select id="getStatInvoiceDeptKehu"
+            resultType="org.dromara.system.domain.vo.baobiao.StatInvoiceDeptKehuVo">
+        SELECT
+        COUNT(DISTINCT CASE WHEN inv.invoiceno = '' THEN NULL ELSE inv.invoiceno END) AS invcnt,
+        SUM(inv.totalpricea) AS totalprice,
+        ROUND(SUM(inv.totalpricea) / NULLIF(COUNT(DISTINCT CASE WHEN inv.invoiceno = '' THEN NULL ELSE inv.invoiceno END), 0), 2) AS avgprice,
+        inv.employeeid,
+        f_get_deptinfo(emp.DeptID, 'name') AS deptname,
+        f_get_empinfo(inv.EmployeeID, 'no') AS employeeno,
+        f_get_empinfo ( inv.EmployeeID, 'name' ) AS employeename,
+        f_get_empinfo(emp.strength, 'name') AS empname,
+        f_get_empinfo(emp.jobdutyid, 'name') AS employeename_js
+        FROM
+        ie_invoices inv
+        INNER JOIN hr_employeex emp ON inv.employeeid = emp.employeeid,
+        ie_invoices1 inv1
+        WHERE
+        inv.invoiceno = inv1.invoiceno
+        AND LEFT(auditstatu, 1) = 'Y'
+        AND status != 'S'
+        AND (inv1.sbdate >= TO_DATE(#{startdate}, 'YYYYMM') AND inv1.sbdate &lt;= TO_DATE(#{enddate}, 'YYYYMM'))
+        GROUP BY
+        inv.employeeid,
+        emp.DeptID,
+        emp.strength,
+        emp.jobdutyid
+        ORDER BY
+        totalprice DESC
+    </select>
+    <select id="getStatInvoiceDeptYewubu"
+            resultType="org.dromara.system.domain.vo.baobiao.StatInvoiceDeptYewubuVo">
+        SELECT
+            COUNT(DISTINCT CASE WHEN ie_invoices.invoiceno = '' THEN NULL ELSE ie_invoices.invoiceno END) AS invcnt,
+            SUM(ie_invoices.totalpricea) AS totalprice,
+            f_get_deptinfo(z.DeptID, 'name') AS deptname,
+            (
+                SELECT COUNT(b.employeeid)
+                FROM (
+                         SELECT ie_invoices.employeeid
+                         FROM ie_invoices, ie_invoices1, hr_employeex
+                         WHERE ie_invoices.invoiceno = ie_invoices1.invoiceno
+                           AND ie_invoices.employeeid = hr_employeex.employeeid
+                           AND hr_employeex.deptid = z.deptid
+                           AND (ie_invoices1.sbdate >= TO_DATE(#{startdate}, 'YYYYMM') AND ie_invoices1.sbdate &lt;= TO_DATE(#{enddate}, 'YYYYMM'))
+                           AND LEFT(auditstatu, 1) = 'Y'
+                           AND status != 'S'
+                         GROUP BY hr_employeex.deptid, ie_invoices.employeeid
+                     ) AS b
+            ) AS empcnt
+        FROM
+            ie_invoices, ie_invoices1, hr_employeex z
+        WHERE
+            ie_invoices.invoiceno = ie_invoices1.invoiceno
+          AND ie_invoices.employeeid = z.employeeid
+          AND ie_invoices.tenant_id = #{tenantId}
+          AND LEFT(auditstatu, 1) = 'Y'
+          AND status != 'S'
+          AND (ie_invoices1.sbdate >= TO_DATE(#{startdate}, 'YYYYMM') AND ie_invoices1.sbdate &lt;= TO_DATE(#{enddate}, 'YYYYMM'))
+        GROUP BY
+            z.DeptID
+        ORDER BY
+            totalprice DESC
+    </select>
+</mapper>

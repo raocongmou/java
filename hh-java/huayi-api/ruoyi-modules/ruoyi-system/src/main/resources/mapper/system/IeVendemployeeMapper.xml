@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeVendemployeeMapper">
+
+    <insert id="saveBatchCom" keyProperty="vendorno" useGeneratedKeys="true">
+        insert into IE_VendEmployee
+        (
+        employeeid,
+         vendorno
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.employeeid},
+             #{item.vendorno}
+
+
+            )
+        </foreach>
+    </insert>
+    <delete id="deleteByVendorno">
+        delete from IE_VendEmployee where vendorno=#{vendorno}
+    </delete>
+    <select id="selectIeVendemployeeVoList" resultType="org.dromara.system.domain.vo.IeVendemployeeVo">
+        select
+        e.*,
+        v.employeename as employeeName,
+        v.employeeno as employeeNo,
+        v.deptid as deptId,
+        v.deptname as deptName
+        from IE_VendEmployee e left join v_emp v on e.EmployeeId = v.employeeid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

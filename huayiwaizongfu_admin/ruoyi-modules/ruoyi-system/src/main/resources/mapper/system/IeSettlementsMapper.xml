@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeSettlementsMapper">
+
+    <select id="queryPageList" resultType="org.dromara.system.domain.vo.IeSettlementsVo">
+
+
+        select
+        ${fields}
+        from ie_settlements t
+        left join v_emp e1 on e1.employeeid = t.AuditMan
+        left join v_emp e2 on e2.employeeid = t.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+
+    </select>
+
+    <select id="queryREmployeeNos" resultType="java.lang.String">
+        select employeeno from f_check_settlement_cmpid(#{cmpid}, #{pkid})
+        EXCEPT
+        (
+            select b.employeeno
+            from IE_SettlementD a
+                     inner join v_emp b on b.employeeid = a.Employeeid
+            where
+                Fpkid = #{pkid}
+        )
+    </select>
+
+    <select id="countUseByJiesuan" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM ie_jiesuan_s a,
+             ie_jesuan_set b
+        WHERE a.sid = b.sid
+          AND b.settlementno = #{settlementno}
+    </select>
+
+    <select id="countAuditSettlementmInvoice" resultType="java.lang.Long">
+        select count(1)
+        from ie_jiesuan_s
+        where invoiceno in
+        (
+            select a.invoiceno
+            from ie_settlementM a
+                inner join ie_settlements b on b.pkid = a.fpkid
+            where
+            b.pkid = #{pkid}
+        )
+        and
+        auditstatus like 'Y%'
+    </select>
+
+    <select id="queryForExportLingyong" resultType="org.dromara.system.domain.vo.IeSettlementsLingyongExportVO">
+        select
+            a.Flagchar as flag_char,
+            a.invoiceno,
+            a.Deptid,
+            g.DeptName as dept_name,
+            a.teamid,
+            a.Empid as inputer_id,
+            d.employeename as inputer_name,
+            h.DeptName as inputer_dept_name,
+            t.settlementno,
+            t.settlementdate,
+            t.cmpid,
+            t.countryname,
+            t.conamejc,
+            t.currencycode,
+            t.exchangerate,
+            t.totalmoney,
+            t.enteraccountmoney,
+            t.exchangeratestat,
+            (t.totalmoney * t.exchangeratestat) as enteraccountmoney_usd,
+            t.settlementbank,
+            t.accountno,
+            t.flag1,
+            t.sencomment,
+            c.employeeno,
+            c.employeename,
+            e.kemcode as yszkkm,
+            f.kemcode as yhckkm
+        from IE_SettlementD a
+                 inner join ie_settlements t on t.pkid = a.Fpkid
+                 left join v_emp c on c.employeeid = a.Employeeid
+                 left join v_emp d on d.employeeid = a.Empid
+                 left join ie_finan_acct_basedata e on e.kemname like '%@' + t.accountno
+                 left join ie_finan_acct_basedata f on f.kemname like c.employeeno +'@%'
+                 left join HR_DepartmentX g on g.DeptID = a.Deptid
+                 left join HR_DepartmentX h on h.DeptID = d.deptid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryExchangeRate" resultType="java.math.BigDecimal">
+        SELECT rateforrmb1
+        FROM ie_exchange_base_rate
+        where
+            currencycode = #{currencyCode}
+          and
+            convert(VARCHAR, inputdate, 23) = #{dateStr};
+    </select>
+    <select id="queryPageListForLingyong" resultType="org.dromara.system.domain.vo.IeSettlementsVo">
+        select
+        ${fields}
+        from v_ie_settlements t
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+    </select>
+
+</mapper>

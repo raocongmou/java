@@ -1,0 +1,41 @@
+# Tomcat
+server:
+  port: 9201
+
+pdf:
+#  base-path: "/www/pdftp"
+  base-path: "D:\\pdftp"
+
+
+#libreoffice-home: "D:\\Program Files\\LibreOffice\\program\\soffice.exe"
+#
+# nacos 配置
+spring:
+  application:
+    # 应用名称
+    name: ruoyi-system
+  profiles:
+    # 环境配置
+    active: @profiles.active@
+  cloud:
+    nacos:
+      # nacos 服务地址
+      server-addr: @nacos.server@
+      username: @nacos.username@
+      password: @nacos.password@
+      discovery:
+        # 注册组
+        group: @nacos.discovery.group@
+        namespace: ${spring.profiles.active}
+      config:
+        # 配置组
+        group: @nacos.config.group@
+        namespace: ${spring.profiles.active}
+  config:
+    import:
+      - optional:nacos:application-common.yml
+      - optional:nacos:datasource.yml
+      - optional:nacos:${spring.application.name}.yml
+      - optional:nacos:pdf-path.yml
+
+

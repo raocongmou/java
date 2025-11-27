@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeFinancManagementsMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_financ_managements
+        (
+        docno,
+
+        paystatus,
+
+        finatype,
+
+        startdate,
+
+        enddate,
+
+        amount1,
+
+        finamonrate,
+
+        amount2,
+
+        payamount,
+
+        payamtrest,
+
+        finayearrate,
+
+        amount3,
+
+        amount4,
+
+        employeeno,
+
+        employeeid,
+
+        deptid,
+
+        teamid,
+
+        empid,
+
+        docdate,
+
+        auditstatus,
+
+        conamejc,
+
+        remark,
+
+        auditman,
+
+        auditdate,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.docno},
+
+            #{item.paystatus},
+
+            #{item.finatype},
+
+            #{item.startdate},
+
+            #{item.enddate},
+
+            #{item.amount1},
+
+            #{item.finamonrate},
+
+            #{item.amount2},
+
+            #{item.payamount},
+
+            #{item.payamtrest},
+
+            #{item.finayearrate},
+
+            #{item.amount3},
+
+            #{item.amount4},
+
+            #{item.employeeno},
+
+            #{item.employeeid},
+
+            #{item.deptid},
+
+            #{item.teamid},
+
+            #{item.empid},
+
+            #{item.docdate},
+
+            #{item.auditstatus},
+
+            #{item.conamejc},
+
+            #{item.remark},
+
+            #{item.auditman},
+
+            #{item.auditdate},
+
+
+            )
+        </foreach>
+    </insert>
+    <insert id="insertVo" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_financ_managements
+        (pkid,
+         docno,
+         paystatus,
+         finatype,
+         startdate,
+         enddate,
+         amount1,
+         finamonrate,
+         amount2,
+         payamount,
+         payamtrest,
+         finayearrate,
+         amount3,
+         amount4,
+         employeeno,
+         employeeid,
+         deptid,
+         teamid,
+         empid,
+         docdate,
+         auditstatus,
+         conamejc,
+         remark,
+         auditman,
+         auditdate)
+
+        values (#{pkid},
+                #{docno},
+                #{paystatus},
+                #{finatype},
+                #{startdate},
+                #{enddate},
+                #{amount1},
+                #{finamonrate},
+                #{amount2},
+                #{payamount},
+                #{payamtrest},
+                #{finayearrate},
+                #{amount3},
+                #{amount4},
+                #{employeeno},
+                #{employeeid},
+                #{deptid},
+                #{teamid},
+                #{empid},
+                #{docdate},
+                #{auditstatus},
+                #{conamejc},
+                #{remark},
+                #{auditman},
+                #{auditdate}
+                )
+    </insert>
+    <delete id="deleteBoByIds" >
+        delete from ie_financ_managements where pkid in
+        <foreach item="item" collection="list" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </delete>
+    <select id="selectPageVo" resultType="org.dromara.system.domain.vo.IeFinancManagementsVo">
+        select
+            t.pkid,
+            t.docno,
+            t.paystatus,
+            t.finatype,
+            t.startdate,
+            t.enddate,
+            t.amount1,
+            t.finamonrate,
+            t.amount2,
+            t.payamount,
+            t.payamtrest,
+            t.finayearrate,
+            t.amount3,
+            t.amount4,
+            t.employeeno,
+            t.employeeid,
+            t.deptid,
+            t.teamid,
+            t.empid,
+            t.docdate,
+            t.auditstatus,
+            t.conamejc,
+            t.remark,
+            e.employeename as employeename,
+            e.deptname as deptname,
+            e.dept_team as deptTeam,
+            e1.employeename as empname
+        from ie_financ_managements t
+        left join v_emp e on e.employeeid = t.employeeid
+        left join v_emp e1 on e1.employeeid = t.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+
+    </select>
+    <select id="selectVoByPkid" resultType="org.dromara.system.domain.vo.IeFinancManagementsVo">
+            select
+                t.pkid,
+                t.docno,
+                t.paystatus,
+                t.finatype,
+                t.startdate,
+                t.enddate,
+                t.amount1,
+                t.finamonrate,
+                t.amount2,
+                t.payamount,
+                t.payamtrest,
+                t.finayearrate,
+                t.amount3,
+                t.amount4,
+                t.employeeno,
+                t.employeeid,
+                t.deptid,
+                t.teamid,
+                t.empid,
+                t.docdate,
+                t.auditstatus,
+                t.conamejc,
+                t.remark,
+                e.employeename as employeename,
+                e.deptname as deptname,
+                e.dept_team as deptTeam,
+                e1.employeename as empname
+            from ie_financ_managements t
+            left join v_emp e on e.employeeid = t.employeeid
+            left join v_emp e1 on e1.employeeid = t.empid
+            where t.pkid = #{pkid}
+    </select>
+    <select id="selectVoByPkid1" resultType="java.util.HashMap">
+        select
+            t.pkid,
+            t.docno,
+            t.paystatus,
+            t.finatype,
+            t.startdate,
+            t.enddate,
+            t.amount1,
+            t.finamonrate,
+            t.amount2,
+            t.payamount,
+            t.payamtrest,
+            t.finayearrate,
+            t.amount3,
+            t.amount4,
+            t.employeeno,
+            t.employeeid,
+            t.deptid,
+            t.teamid,
+            t.empid,
+            t.docdate,
+            t.auditstatus,
+            t.conamejc,
+            t.remark,
+            e.employeename as employeename,
+            e.deptname as deptname,
+            e.dept_team as deptTeam,
+            e1.employeename as empname
+        from ie_financ_managements t
+                 left join v_emp e on e.employeeid = t.employeeid
+                 left join v_emp e1 on e1.employeeid = t.empid
+        where t.pkid = #{pkid}
+    </select>
+
+</mapper>

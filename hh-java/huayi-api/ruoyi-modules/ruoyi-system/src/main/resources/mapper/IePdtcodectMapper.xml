@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IePdtcodectMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.IePdtcodect">
+            <id property="pdtcodec" column="PdtCodeC" jdbcType="CHAR"/>
+            <id property="pdtnamee" column="PdtNameE" jdbcType="CHAR"/>
+            <result property="pdtnamec" column="PdtNameC" jdbcType="VARCHAR"/>
+            <result property="unitc" column="UnitC" jdbcType="CHAR"/>
+            <result property="unite" column="UnitE" jdbcType="CHAR"/>
+            <result property="occurtimes" column="Occurtimes" jdbcType="INTEGER"/>
+            <result property="needuse" column="Needuse" jdbcType="CHAR"/>
+            <result property="dtra" column="DTRA" jdbcType="NUMERIC"/>
+            <result property="dtrc" column="DTRC" jdbcType="NUMERIC"/>
+            <result property="atr" column="ATR" jdbcType="NUMERIC"/>
+            <result property="trc" column="TRC" jdbcType="NUMERIC"/>
+            <result property="trcst" column="TRCst" jdbcType="NUMERIC"/>
+            <result property="contrla" column="Contrla" jdbcType="CHAR"/>
+            <result property="bclass" column="bclass" jdbcType="VARCHAR"/>
+            <result property="bclassname" column="bclassname" jdbcType="VARCHAR"/>
+            <result property="taxcode" column="taxcode" jdbcType="VARCHAR"/>
+            <result property="flag" column="flag" jdbcType="TINYINT"/>
+            <result property="taxflag" column="taxflag" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        PdtCodeC,PdtNameE,PdtNameC,
+        UnitC,UnitE,Occurtimes,
+        Needuse,DTRA,DTRC,
+        ATR,TRC,TRCst,
+        Contrla,bclass,bclassname,
+        taxcode,flag,taxflag
+    </sql>
+</mapper>

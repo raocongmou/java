@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.VStatInvinfoDetailMapper">
+
+    <insert id="saveBatchCom" keyProperty="id" useGeneratedKeys="true">
+        insert into v_stat_invinfodetail
+        (
+        clientId,
+
+        clientKey,
+
+        clientSecret,
+
+        grantType,
+
+        deviceType,
+
+        activeTimeout,
+
+        timeout,
+
+        status,
+
+        delFlag,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.clientId},
+
+            #{item.clientKey},
+
+            #{item.clientSecret},
+
+            #{item.grantType},
+
+            #{item.deviceType},
+
+            #{item.activeTimeout},
+
+            #{item.timeout},
+
+            #{item.status},
+
+            #{item.delFlag},
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryPageDetailList" resultType="org.dromara.system.domain.vo.VStatInvinfoDetailVo">
+        select * from v_stat_invinfodetail
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+    </select>
+
+</mapper>

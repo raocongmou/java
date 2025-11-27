@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInvoices1pendingMapper">
+
+    <insert id="saveBatchCom" keyProperty="InvoiceNo" useGeneratedKeys="true">
+        insert into ie_Invoices1pending
+        (
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

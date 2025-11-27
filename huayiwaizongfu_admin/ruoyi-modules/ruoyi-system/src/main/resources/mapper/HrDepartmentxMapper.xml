@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HrDepartmentxMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.HrDepartmentx">
+            <result property="deptid" column="DeptID" jdbcType="INTEGER"/>
+            <result property="dept0id" column="Dept0ID" jdbcType="SMALLINT"/>
+            <result property="deptname" column="DeptName" jdbcType="VARCHAR"/>
+            <result property="deptnameE" column="DeptName_e" jdbcType="VARCHAR"/>
+            <result property="description" column="Description" jdbcType="VARCHAR"/>
+            <result property="deptnameabbr" column="DeptNameAbbr" jdbcType="CHAR"/>
+            <result property="deptnameabbrE" column="DeptNameAbbr_e" jdbcType="CHAR"/>
+            <result property="deptno" column="DeptNo" jdbcType="CHAR"/>
+            <result property="deptlevel" column="DeptLevel" jdbcType="TINYINT"/>
+            <result property="headername" column="HeaderName" jdbcType="CHAR"/>
+            <result property="headerid" column="HeaderID" jdbcType="INTEGER"/>
+            <result property="flag" column="Flag" jdbcType="TINYINT"/>
+            <result property="kaohjc" column="Kaohjc" jdbcType="CHAR"/>
+            <result property="caiwkhf" column="Caiwkhf" jdbcType="CHAR"/>
+            <result property="flag1" column="flag1" jdbcType="INTEGER"/>
+            <result property="flag2" column="flag2" jdbcType="INTEGER"/>
+            <result property="flag3" column="flag3" jdbcType="INTEGER"/>
+            <result property="refno1" column="refno1" jdbcType="VARCHAR"/>
+            <result property="refno2" column="refno2" jdbcType="VARCHAR"/>
+            <result property="refno3" column="refno3" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        DeptID,Dept0ID,DeptName,
+        DeptName_e,Description,DeptNameAbbr,
+        DeptNameAbbr_e,DeptNo,DeptLevel,
+        HeaderName,HeaderID,Flag,
+        Kaohjc,Caiwkhf,flag1,
+        flag2,flag3,refno1,
+        refno2,refno3
+    </sql>
+</mapper>

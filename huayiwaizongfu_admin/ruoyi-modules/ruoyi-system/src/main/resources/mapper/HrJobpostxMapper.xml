@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HrJobpostxMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.HrJobpostx">
+            <id property="jobpostid" column="JobPostID" jdbcType="SMALLINT"/>
+            <result property="jobpostno" column="JobPostNo" jdbcType="CHAR"/>
+            <result property="jobpostname" column="JobPostName" jdbcType="VARCHAR"/>
+            <result property="jobpostnameE" column="JobPostName_e" jdbcType="VARCHAR"/>
+            <result property="jobdescription" column="JobDescription" jdbcType="VARCHAR"/>
+            <result property="joblevel" column="JobLevel" jdbcType="TINYINT"/>
+            <result property="refdocument" column="refdocument" jdbcType="OTHER"/>
+            <result property="education" column="Education" jdbcType="VARCHAR"/>
+            <result property="workexperience" column="WorkExperience" jdbcType="VARCHAR"/>
+            <result property="jobduty" column="JobDuty" jdbcType="VARCHAR"/>
+            <result property="jobtitle" column="JobTitle" jdbcType="VARCHAR"/>
+            <result property="specialty" column="Specialty" jdbcType="VARCHAR"/>
+            <result property="language" column="language" jdbcType="VARCHAR"/>
+            <result property="worklength" column="WorkLength" jdbcType="VARCHAR"/>
+            <result property="testno" column="TestNo" jdbcType="VARCHAR"/>
+            <result property="remark" column="Remark" jdbcType="VARCHAR"/>
+            <result property="salarymax" column="SalaryMax" jdbcType="OTHER"/>
+            <result property="salarymin" column="salaryMin" jdbcType="OTHER"/>
+            <result property="flag" column="Flag" jdbcType="TINYINT"/>
+            <result property="startsalary" column="StartSalary" jdbcType="OTHER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        JobPostID,JobPostNo,JobPostName,
+        JobPostName_e,JobDescription,JobLevel,
+        refdocument,Education,WorkExperience,
+        JobDuty,JobTitle,Specialty,
+        language,WorkLength,TestNo,
+        Remark,SalaryMax,salaryMin,
+        Flag,StartSalary
+    </sql>
+</mapper>

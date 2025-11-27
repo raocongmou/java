@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeAuditgroupMapper">
+
+    <insert id="saveBatchCom" keyProperty="AuditGroupID" useGeneratedKeys="true">
+        insert into IE_AuditGroup
+        (
+        AuditGroupNo,
+
+        DeptID,
+
+        ObjectNo,
+
+        AuditClass,
+
+        Contral,
+
+        audittype,
+
+        ConditionFlag,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.AuditGroupNo},
+
+            #{item.DeptID},
+
+            #{item.ObjectNo},
+
+            #{item.AuditClass},
+
+            #{item.Contral},
+
+            #{item.audittype},
+
+            #{item.ConditionFlag},
+
+
+            )
+        </foreach>
+    </insert>
+
+    <select id="pgetauditgroupno" resultType="java.util.HashMap">
+        {call dbo.p_getauditgroupno()}
+    </select>
+
+</mapper>

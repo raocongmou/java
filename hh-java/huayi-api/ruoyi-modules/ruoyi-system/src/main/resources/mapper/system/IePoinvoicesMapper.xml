@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IePoinvoicesMapper">
+
+    <insert id="saveBatchCom" keyProperty="POInvoiceNo" useGeneratedKeys="true">
+        insert into IE_PoinvoiceS
+        (
+        POInvoiceLoc,
+
+        InvoiceDate,
+
+        Issuedate,
+
+        InvoiceType,
+
+        VendorNo,
+
+        VendorId,
+
+        CoNameE,
+
+        ReferenceNo,
+
+        TaxNo,
+
+        AccountNo,
+
+        BankName,
+
+        Contrld,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.POInvoiceLoc},
+
+            #{item.InvoiceDate},
+
+            #{item.Issuedate},
+
+            #{item.InvoiceType},
+
+            #{item.VendorNo},
+
+            #{item.VendorId},
+
+            #{item.CoNameE},
+
+            #{item.ReferenceNo},
+
+            #{item.TaxNo},
+
+            #{item.AccountNo},
+
+            #{item.BankName},
+
+            #{item.Contrld},
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="getvPageList" resultType="org.dromara.system.domain.vo.IePoinvoicesVo">
+        select
+        ${fields},
+        dbo.f_get_deptinfo(IE_PoinvoiceS.DeptId,'name') as deptName,
+        dbo.f_get_empinfo(IE_PoinvoiceS.EmpId,'name') as empName,
+        dbo.f_get_empinfo(IE_PoinvoiceS.EmployeeId,'name') as employeeName,
+        dbo.f_get_currencycodename(IE_PoinvoiceS.CurrencyCode,'name') as currencyCodeName,
+        CASE
+        WHEN (
+        SELECT COUNT
+        ( * )
+        FROM
+        IE_PoinvoiceM1 m
+        WHERE
+        m.POInvoiceNo = IE_PoinvoiceS.POInvoiceNo
+        AND EXISTS ( SELECT 1 FROM ie_jiesuan_s j WHERE m.invoiceno= j.invoiceno )
+        ) > 0 THEN
+        1 ELSE 0
+        END AS isJiesuan
+        from IE_PoinvoiceS
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+    </select>
+
+</mapper>

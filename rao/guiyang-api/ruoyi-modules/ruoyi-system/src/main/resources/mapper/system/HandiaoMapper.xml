@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HandiaoMapper">
+
+    <insert id="saveBatchCom" keyProperty="hdid" useGeneratedKeys="true">
+        insert into handiao
+        (
+        type
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.type}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.HandiaoVo">
+        SELECT
+            h.* ,
+            f_get_empinfo(h.EmpId,'name') as empname
+        FROM
+            handiao h
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="getInvoList" resultType="org.dromara.system.domain.vo.VIeInvoicesVo">
+        select inv.*,
+        invo1.ExportDate
+        from v_ie_invoices inv
+        LEFT JOIN ie_Invoices1 invo1 ON inv.InvoiceNo = invo1.InvoiceNo
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+            AND UPPER ( inv.AUDITSTATU ) IN ( 'Y', 'Y1', 'Y2' )
+            AND inv.status != 'S'
+            AND ( inv.invoicetype = 1 OR inv.invoicetype = 3 )
+        </where>
+    </select>
+
+</mapper>

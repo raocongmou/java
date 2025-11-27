@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.VIeInvoicesMapper">
+
+
+    <select id="getvInvoiceList" resultType="org.dromara.system.domain.vo.VIeInvoicesVo">
+        select ${fields} from v_ie_invoices
+            left join IE_INVOICES1 on v_ie_invoices.InvoiceNo = IE_INVOICES1.InvoiceNo
+
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+            and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+            and ${whereOr}
+            </if>
+        </where>
+    </select>
+    <select id="getExportList" resultType="org.dromara.system.domain.excelvo.IeInvoicesExcelVo">
+        select ${fields} from v_ie_invoices
+        left join IE_INVOICES1 on v_ie_invoices.InvoiceNo = IE_INVOICES1.InvoiceNo
+
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywCriditletterMapper">
+
+    <insert id="saveBatchCom" keyProperty="impnoticsid" useGeneratedKeys="true">
+        insert into hhyw_criditletter
+        (
+        amount,
+
+        issuedate,
+
+        expireddate,
+
+        paydaysdesc,
+
+        appbank,
+
+        amountno,
+
+        advisingbank,
+
+        negobank,
+
+        creditno,
+
+        criditdate,
+
+        status,
+
+        apptext,
+
+        apptext1,
+
+        criditdesc,
+
+        bankcode
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.amount},
+
+            #{item.issuedate},
+
+            #{item.expireddate},
+
+            #{item.paydaysdesc},
+
+            #{item.appbank},
+
+            #{item.amountno},
+
+            #{item.advisingbank},
+
+            #{item.negobank},
+
+            #{item.creditno},
+
+            #{item.criditdate},
+
+            #{item.status},
+
+            #{item.apptext},
+
+            #{item.apptext1},
+
+            #{item.criditdesc},
+
+            #{item.bankcode}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectCriditdateByImpnoticsid" resultType="java.util.Date">
+        SELECT c.criditdate
+        FROM hhyw_criditletter c
+                 INNER JOIN hhyw_impnotics n ON c.impordersid = n.impordersid
+        WHERE n.impordersid = #{impordersid}
+          AND c.criditdate IS NOT NULL
+        ORDER BY c.criditdate DESC
+            LIMIT 1
+    </select>
+    <select id="selectCriditdateByImpordersid" resultType="java.util.Date">
+        SELECT c.criditdate
+        FROM hhyw_criditletter c
+                 INNER JOIN hhyw_impnotics n ON c.impnoticsid = n.impnoticsid
+        WHERE n.impordersid = #{impordersid}
+          AND c.criditdate IS NOT NULL
+        ORDER BY c.criditdate DESC
+            LIMIT 1
+    </select>
+    <select id="selectFirstCriditByImpordersid" resultType="org.dromara.system.domain.vo.HhywCriditletterVo">
+        SELECT
+            c.amount,
+            c.creditno,
+            c.criditdate,
+            n.shipvia,
+            n.exptport,
+            n.impordersid
+        FROM hhyw_criditletter c
+                 INNER JOIN hhyw_impnotics n ON c.impnoticsid = n."ImpNoticsId"
+        WHERE n.impordersid = #{impordersid}
+        ORDER BY c.criditdate DESC NULLS LAST
+            LIMIT 1
+    </select>
+
+</mapper>

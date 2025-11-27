@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.InvNewEmpMapper">
+
+    <select id="queryNewEmpPageList" resultType="org.dromara.system.domain.vo.InvNewEmpVo">
+        SELECT MIN(TO_CHAR(inv1.sbdate, 'YYYYMM')) as sbdate,
+        conamejc,
+        f_get_deptinfo(z.DeptID, 'name') AS deptname,
+        employeeno,
+        employeename,
+        f_get_empinfo(z.strength, 'name') AS empname,
+        f_get_empinfo(z.jobdutyid, 'name') AS employeenamejs
+        FROM ie_invoices inv, ie_invoices1 inv1, hr_employeex z
+        <where>
+            inv.invoiceno = inv1.invoiceno
+            AND inv.employeeid = z.employeeid
+            AND SUBSTRING(auditstatu, 1, 1) = 'Y'
+            AND status != 'S'
+            AND TO_CHAR(inv1.sbdate, 'YYYYMM') = #{empdate}
+            AND NOT EXISTS (
+            SELECT 1
+            FROM ie_invoices a, ie_invoices1 b
+            WHERE a.invoiceno = b.invoiceno
+            AND a.employeeid = inv.employeeid
+            AND   TO_CHAR(b.sbdate, 'YYYYMM') &lt; #{empdate}
+            )
+        </where>
+        GROUP BY conamejc, z.DeptID, employeeno, employeename, z.strength, z.jobdutyid
+
+    </select>
+    <select id="queryBaoguan" resultType="cn.hutool.json.JSONObject">
+        SELECT
+            ie_invoices.InvoiceNo,
+            CurrencyCode,
+            TotalPrice,
+            TotalPriceA,
+            conamejc,
+            f_get_deptinfo(z.DeptID,'name') AS deptname,
+            employeeno,
+            employeename,
+            f_get_empinfo(z.strength,'name') AS empname,
+            f_get_empinfo(z.jobdutyid,'name') AS employeename_js
+        FROM
+            ie_invoices,
+            ie_invoices1,
+            hr_employeex z
+        WHERE
+            ie_invoices.invoiceno = ie_invoices1.invoiceno
+          AND ie_invoices.employeeid = z.employeeid
+          AND  ie_invoices.tenant_id = #{tenantId}
+          AND left(auditstatu,1) = 'Y'
+          AND status != 'S'
+          AND NOT EXISTS (
+            SELECT 1
+            FROM ie_invoices a, ie_invoices1 b
+            WHERE a.invoiceno = b.invoiceno
+          AND a.employeeid = ie_invoices.employeeid
+          AND  to_char(b.sbdate,'YYYYMM') &lt;  #{empdate}
+            )
+          AND to_char(ie_invoices1.sbdate,'YYYYMM') =  #{empdate}
+        ORDER BY z.employeeid
+
+    </select>
+
+</mapper>

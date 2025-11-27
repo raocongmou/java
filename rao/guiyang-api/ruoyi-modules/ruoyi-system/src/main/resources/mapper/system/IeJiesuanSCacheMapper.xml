@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeJiesuanSCacheMapper">
+    <select id="spIeWtfWlzNew" resultType="org.dromara.system.domain.vo.jsSlzNewVo">
+        {call sp_ie_wtf_wlz_new(#{ EmployeeId ,mode=IN })}
+    </select>
+<!--    <select id="spIeInvoiceWlz" resultType="org.dromara.system.domain.vo.jsFpwlzVo">-->
+<!--        {call sp_ie_invoice_wlz(#{ EmployeeId ,mode=IN })}-->
+<!--    </select>-->
+    <select id="spIeInvoiceWlz" resultType="org.dromara.system.domain.vo.jsFpwlzVo">
+        SELECT * FROM sp_ie_invoice_wlz(#{EmployeeId}) AS result;
+    </select>
+    <select id="getxinwlz" resultType="java.util.HashMap">
+        select * from xinwlz_jiesuan
+        <where>
+            employeeid = #{EmployeeId}
+        </where>
+
+    </select>
+    <select id="getxinwlzTotal" resultType="java.lang.Integer">
+        SELECT count(*) as  total from xinwlz_jiesuan
+        <where>
+            employeeid = #{EmployeeId}
+        </where>
+    </select>
+    <select id="getxinwlzSum" resultType="java.util.HashMap">
+        SELECT employeeid,wldate,sramountrmb,zcamountrmb,oriamount from xinwlz_jiesuan
+        <where>
+            employeeid = #{EmployeeId}
+        </where>
+
+    </select>
+    <select id="getxinwlzAll" resultType="java.util.HashMap">
+        select * from xinwlz_jiesuan_all
+        <where>
+            employeeid = #{EmployeeId}
+        </where>
+    </select>
+    <select id="getxinwlzAllTotal" resultType="java.lang.Integer">
+        SELECT count(*) from xinwlz_jiesuan_all
+        <where>
+            employeeid = #{EmployeeId}
+        </where>
+
+    </select>
+    <select id="getxinwlzSumAll" resultType="java.util.HashMap">
+        SELECT employeeid,wldate,sramountrmb,zcamountrmb,oriamount from xinwlz_jiesuan_all
+        <where>
+            employeeid = #{EmployeeId}
+        </where>
+    </select>
+
+
+
+</mapper>

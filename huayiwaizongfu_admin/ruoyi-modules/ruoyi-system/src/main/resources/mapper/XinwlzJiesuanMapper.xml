@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.XinwlzJiesuanMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.XinwlzJiesuan">
+            <result property="sid" column="sid" jdbcType="INTEGER"/>
+            <result property="deptid" column="deptid" jdbcType="INTEGER"/>
+            <result property="employeeid" column="employeeid" jdbcType="INTEGER"/>
+            <result property="employeeno" column="employeeno" jdbcType="VARCHAR"/>
+            <result property="employeename" column="employeename" jdbcType="VARCHAR"/>
+            <result property="oriamount" column="oriamount" jdbcType="DECIMAL"/>
+            <result property="totalamount" column="totalamount" jdbcType="DECIMAL"/>
+            <result property="profitamount" column="profitamount" jdbcType="DECIMAL"/>
+            <result property="payamount" column="payamount" jdbcType="DECIMAL"/>
+            <result property="createdate" column="createdate" jdbcType="TIMESTAMP"/>
+            <result property="modifydate" column="modifydate" jdbcType="TIMESTAMP"/>
+            <result property="mid" column="mid" jdbcType="INTEGER"/>
+            <result property="msid" column="msid" jdbcType="INTEGER"/>
+            <result property="memployeeid" column="memployeeid" jdbcType="INTEGER"/>
+            <result property="wldate" column="wldate" jdbcType="TIMESTAMP"/>
+            <result property="wlconame" column="wlconame" jdbcType="VARCHAR"/>
+            <result property="wlno" column="wlno" jdbcType="VARCHAR"/>
+            <result property="wlname" column="wlname" jdbcType="VARCHAR"/>
+            <result property="srcurrencycode" column="srcurrencycode" jdbcType="CHAR"/>
+            <result property="sramount" column="sramount" jdbcType="NUMERIC"/>
+            <result property="srexchangerate" column="srexchangerate" jdbcType="NUMERIC"/>
+            <result property="sramountrmb" column="sramountrmb" jdbcType="NUMERIC"/>
+            <result property="zccurrencycode" column="zccurrencycode" jdbcType="CHAR"/>
+            <result property="zcamount" column="zcamount" jdbcType="NUMERIC"/>
+            <result property="zcexchangerate" column="zcexchangerate" jdbcType="NUMERIC"/>
+            <result property="zcamountrmb" column="zcamountrmb" jdbcType="NUMERIC"/>
+            <result property="yeamount" column="yeamount" jdbcType="NUMERIC"/>
+            <result property="lryeamount" column="lryeamount" jdbcType="NUMERIC"/>
+            <result property="note" column="note" jdbcType="VARCHAR"/>
+            <result property="ftnote" column="ftnote" jdbcType="VARCHAR"/>
+            <result property="invoiceno" column="invoiceno" jdbcType="VARCHAR"/>
+            <result property="xgid" column="xgid" jdbcType="INTEGER"/>
+            <result property="jlyeamount" column="jlyeamount" jdbcType="NUMERIC"/>
+            <result property="yfpshamount" column="yfpshamount" jdbcType="NUMERIC"/>
+            <result property="wfpshamount" column="wfpshamount" jdbcType="NUMERIC"/>
+            <result property="yfphkamount" column="yfphkamount" jdbcType="NUMERIC"/>
+            <result property="wfphkamount" column="wfphkamount" jdbcType="NUMERIC"/>
+            <result property="iscs" column="iscs" jdbcType="CHAR"/>
+            <result property="yfpshamountyb" column="yfpshamountyb" jdbcType="NUMERIC"/>
+            <result property="wfpshamountyb" column="wfpshamountyb" jdbcType="NUMERIC"/>
+            <result property="sortdate" column="sortdate" jdbcType="TIMESTAMP"/>
+            <result property="paytype" column="paytype" jdbcType="CHAR"/>
+            <result property="flag" column="flag" jdbcType="INTEGER"/>
+            <result property="flag1" column="flag1" jdbcType="INTEGER"/>
+            <result property="xgid1" column="xgid1" jdbcType="INTEGER"/>
+            <result property="orisetamountyb" column="orisetamountyb" jdbcType="NUMERIC"/>
+            <result property="orisetamountrmb" column="orisetamountrmb" jdbcType="NUMERIC"/>
+            <result property="oripayamountyb" column="oripayamountyb" jdbcType="NUMERIC"/>
+            <result property="oripayamountrmb" column="oripayamountrmb" jdbcType="NUMERIC"/>
+            <result property="jzzyeamount" column="jzzyeamount" jdbcType="NUMERIC"/>
+            <result property="jzlramount" column="jzlramount" jdbcType="NUMERIC"/>
+            <result property="jzhkyeamount" column="jzhkyeamount" jdbcType="NUMERIC"/>
+            <result property="flagjz" column="flagjz" jdbcType="INTEGER"/>
+            <result property="countryname" column="countryname" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        sid,deptid,employeeid,
+        employeeno,employeename,oriamount,
+        totalamount,profitamount,payamount,
+        createdate,modifydate,mid,
+        msid,memployeeid,wldate,
+        wlconame,wlno,wlname,
+        srcurrencycode,sramount,srexchangerate,
+        sramountrmb,zccurrencycode,zcamount,
+        zcexchangerate,zcamountrmb,yeamount,
+        lryeamount,note,ftnote,
+        invoiceno,xgid,jlyeamount,
+        yfpshamount,wfpshamount,yfphkamount,
+        wfphkamount,iscs,yfpshamountyb,
+        wfpshamountyb,sortdate,paytype,
+        flag,flag1,xgid1,
+        orisetamountyb,orisetamountrmb,oripayamountyb,
+        oripayamountrmb,jzzyeamount,jzlramount,
+        jzhkyeamount,flagjz,countryname
+    </sql>
+    <select id="getSumData" resultType="java.util.HashMap">
+
+    </select>
+</mapper>

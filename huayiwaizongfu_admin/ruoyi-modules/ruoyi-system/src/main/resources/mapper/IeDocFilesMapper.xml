@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeDocFilesMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.IeDocFiles">
+            <result property="pkid" column="pkid" jdbcType="INTEGER"/>
+            <result property="cono" column="cono" jdbcType="VARCHAR"/>
+            <result property="objectno" column="objectno" jdbcType="VARCHAR"/>
+            <result property="objid" column="objid" jdbcType="INTEGER"/>
+            <result property="objno" column="objno" jdbcType="VARCHAR"/>
+            <result property="type" column="type" jdbcType="VARCHAR"/>
+            <result property="objtype" column="objtype" jdbcType="VARCHAR"/>
+            <result property="filedesc" column="filedesc" jdbcType="VARCHAR"/>
+            <result property="fileinfo" column="fileinfo" jdbcType="OTHER"/>
+            <result property="rowid" column="rowid" jdbcType="INTEGER"/>
+            <result property="filename" column="filename" jdbcType="VARCHAR"/>
+            <result property="ftpPath" column="ftp_path" jdbcType="VARCHAR"/>
+            <result property="fileclass" column="fileclass" jdbcType="VARCHAR"/>
+            <result property="empid" column="empid" jdbcType="INTEGER"/>
+            <result property="inputdate" column="inputdate" jdbcType="TIMESTAMP"/>
+            <result property="sysdate" column="sysdate" jdbcType="TIMESTAMP"/>
+            <result property="flag1" column="flag1" jdbcType="INTEGER"/>
+            <result property="flag2" column="flag2" jdbcType="INTEGER"/>
+            <result property="uploaddate" column="uploaddate" jdbcType="TIMESTAMP"/>
+            <result property="remark" column="remark" jdbcType="VARCHAR"/>
+            <result property="conamejc" column="conamejc" jdbcType="VARCHAR"/>
+            <result property="signpic" column="signpic" jdbcType="VARCHAR"/>
+            <result property="signpos" column="signpos" jdbcType="VARCHAR"/>
+            <result property="signtype" column="signtype" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        pkid,cono,objectno,
+        objid,objno,type,
+        objtype,filedesc,fileinfo,
+        rowid,filename,ftp_path,
+        fileclass,empid,inputdate,
+        sysdate,flag1,flag2,
+        uploaddate,remark,conamejc,
+        signpic,signpos,signtype
+    </sql>
+    <select id="getCono" resultType="java.lang.String">
+
+        SELECT dbo.f_get_cono()
+
+    </select>
+
+    <select id="selectBakFileById" resultType="org.dromara.system.domain.IeDocFiles">
+        select * from [dbo].[ie_doc_files_bak]  where pkid = #{pkId}
+
+    </select>
+</mapper>

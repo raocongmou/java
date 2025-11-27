@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInvoicespendingMapper">
+
+    <insert id="saveBatchCom" keyProperty="InvoiceNo" useGeneratedKeys="true">
+        insert into IE_INVOICESpending
+        (
+        adminId,
+
+        adminName,
+
+        adminNickname,
+
+        liushuihao,
+
+        shouliStatus,
+
+        shouliDate,
+
+        tijiaoStatus,
+
+        tijiaoDate,
+
+        cooperationmode,
+
+        denymsg1,
+
+        denymsg2
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.adminId},
+
+            #{item.adminName},
+
+            #{item.adminNickname},
+
+            #{item.liushuihao},
+
+            #{item.shouliStatus},
+
+            #{item.shouliDate},
+
+            #{item.tijiaoStatus},
+
+            #{item.tijiaoDate},
+
+            #{item.cooperationmode},
+
+            #{item.denymsg1},
+
+            #{item.denymsg2}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="getvInvoiceList" resultType="org.dromara.system.domain.vo.IeInvoicespendingVo">
+        select * from v_ie_invpending
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.DecMatchMMapper">
+
+
+    <select id="getInvoList" resultType="org.dromara.system.domain.vo.VIeInvoicesVo">
+        select *
+        from v_ie_invoices
+
+
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+
+            AND ( employeeid IN ( SELECT employeeid FROM v_emp WHERE emp_inv = #{userId} ) )
+        </where>
+
+    </select>
+</mapper>

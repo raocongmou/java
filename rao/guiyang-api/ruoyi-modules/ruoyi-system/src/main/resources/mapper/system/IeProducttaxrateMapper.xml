@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeProducttaxrateMapper">
+
+    <insert id="saveBatchCom" keyProperty="pdtrid" useGeneratedKeys="true">
+        insert into ie_producttaxrate
+        (
+        pdtid,
+
+        dtra,
+
+        dtrc,
+
+        atr,
+
+        trc,
+
+        trcst
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.pdtid},
+
+            #{item.dtra},
+
+            #{item.dtrc},
+
+            #{item.atr},
+
+            #{item.trc},
+
+            #{item.trcst}
+
+
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectTaxRateByHsCode" parameterType="string" resultType="org.dromara.system.domain.IeProducttaxrate">
+        SELECT
+            -- 主键和商品ID返回空，因为这是默认税率模板
+            NULL AS pdtrid,
+            NULL AS pdtid,
+
+            -- 增值税退税率：ex_return_rate → dtra
+            CAST(NULLIF(regexp_replace(ex_return_rate, '%', '', 'g'), '') AS DECIMAL(10,4)) AS dtra,
+
+            -- 消费税退税率：HS 表无对应，默认 0
+            CAST(0 AS DECIMAL(10,4)) AS dtrc,
+
+            -- 增值税征税率：ex_tax_rate → atr
+            CAST(NULLIF(regexp_replace(ex_tax_rate, '%', '', 'g'), '') AS DECIMAL(10,4)) AS atr,
+
+            -- 消费税征税率：im_tax_rate → trc（可按业务调整）
+            CAST(NULLIF(regexp_replace(im_tax_rate, '%', '', 'g'), '') AS DECIMAL(10,4)) AS trc,
+
+            -- 关税税率：HS 表无对应，默认 0
+            CAST(0 AS DECIMAL(10,4)) AS trcst,
+
+            -- 额外控制字段
+            NULL AS contrl1,
+            NULL AS contrl2
+
+        FROM sys_cus_hs_code
+        WHERE hscode = #{hsCode}
+            LIMIT 1
+    </select>
+    <insert id="insertSelective" parameterType="org.dromara.system.domain.IeProducttaxrate">
+        INSERT INTO ie_producttaxrate
+            (pdtid, dtra, dtrc, atr, trc, trcst, contrl1, contrl2)
+        VALUES
+            (#{pdtid}, #{dtra}, #{dtrc}, #{atr}, #{trc}, #{trcst}, #{contrl1}, #{contrl2})
+    </insert>
+
+
+
+</mapper>

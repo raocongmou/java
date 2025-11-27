@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeJesuanPayMapper">
+
+    <insert id="saveBatchCom" keyProperty="MID" useGeneratedKeys="true">
+        insert into ie_jesuan_pay
+        (
+        SID,
+
+        PaymentMID,
+
+        payno,
+
+        duepaydate,
+
+        rcvconame,
+
+        currencycode,
+
+        exchrate,
+
+        dueamount,
+
+        payybamount,
+
+        payrmbamount,
+        note
+
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.SID},
+
+            #{item.PaymentMID},
+
+            #{item.payno},
+
+            #{item.duepaydate},
+
+            #{item.rcvconame},
+
+            #{item.currencycode},
+
+            #{item.exchrate},
+
+            #{item.dueamount},
+
+            #{item.payybamount},
+
+            #{item.payrmbamount},
+
+
+            <choose>
+                <when test="item.note == null or item.note == ''" >
+                null
+                </when>
+                <otherwise>
+                #{item.note,jdbcType=LONGVARCHAR}
+                </otherwise>
+            </choose>
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageWithCompanyno" resultType="org.dromara.system.domain.vo.IeJesuanPayVo">
+        SELECT
+            ie_jesuan_pay.MID,
+            ie_jesuan_pay.SID,
+            ie_jesuan_pay.PaymentMID,
+            ie_jesuan_pay.payno,
+            ie_jesuan_pay.duepaydate,
+            ie_jesuan_pay.rcvconame,
+            ie_jesuan_pay.currencycode,
+            ie_jesuan_pay.exchrate,
+            ie_jesuan_pay.dueamount,
+            ie_jesuan_pay.payybamount,
+            ie_jesuan_pay.payrmbamount,
+            ie_jesuan_pay.note,
+            p.companyno
+        FROM
+            ie_jesuan_pay
+                LEFT JOIN IE_PaymentS p ON p.PayNo =  ie_jesuan_pay.payno
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="getYjs" resultType="java.lang.Double">
+        SELECT
+            SUM(ISNULL(ie_jesuan_pay.payrmbamount, 0)) yjs
+        FROM
+            dbo.ie_jesuan_pay,
+            dbo.ie_jiesuan_s
+        WHERE
+            ie_jesuan_pay.SID = ie_jiesuan_s.SID
+          AND  ie_jesuan_pay.PaymentMID = #{paymentMID}
+          AND ( ie_jiesuan_s.auditstatus LIKE 'Y%' OR ie_jiesuan_s.auditstatus LIKE 'S%'
+            OR ie_jiesuan_s.auditstatus= 'UP' OR ie_jiesuan_s.auditstatus= 'U1' OR ISNULL(ie_jiesuan_s.othervarchar2, '')='Y' )
+
+    </select>
+    <select id="getPay" resultType="java.util.HashMap">
+        SELECT
+            IE_PaymentM.DueSum,
+            IE_PaymentS.ExchRate
+        FROM
+            IE_PaymentM,
+            IE_PaymentS
+        WHERE
+            IE_PaymentM.PaymentMID = #{paymentMID}
+          AND IE_PaymentS.PayNo = IE_PaymentM.PayNo
+          AND IE_PaymentS.AuditStatus LIKE 'Y%'
+    </select>
+    <select id="getYjsForAudit" resultType="java.lang.Double">
+        SELECT
+            SUM(ISNULL(ie_jesuan_pay.payrmbamount, 0)) yjs
+        FROM
+            dbo.ie_jesuan_pay,
+            dbo.ie_jiesuan_s
+        WHERE
+            ie_jesuan_pay.SID = ie_jiesuan_s.SID
+          AND  ie_jesuan_pay.PaymentMID = #{paymentMID}
+          AND ie_jiesuan_s.auditstatus LIKE 'Y%'
+    </select>
+
+
+</mapper>

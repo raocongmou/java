@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeSettlementdMapper">
+
+    <insert id="saveBatch" keyProperty="Pkdid" useGeneratedKeys="true">
+        insert into IE_SettlementD
+        (
+        Fpkid,
+        invoiceno,
+        totalmoney,
+        Deptid,
+        Employeeid,
+        Empid,
+        Flagchar,
+        objectno,
+        teamid
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.Fpkid},
+            #{item.invoiceno},
+            #{item.totalmoney},
+            #{item.Deptid},
+            #{item.Employeeid},
+            #{item.Empid},
+            #{item.Flagchar},
+            #{item.objectno},
+            #{item.teamid}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.powerbridge.tscp.filesystem.dao.AcctCurrencyCodeMapper">
+
+    <!-- 查询-->
+    <select id="queryCurrencyList" resultType="com.powerbridge.tscp.filesystem.dto.AcctCurrencyCodeDto" >
+        select pkid as pkId,
+               currencycode as currencyCode,
+               currencysym as currencySym,
+               currencyname as currencyName,
+               currencyname_e as currencyNameE,
+               jiz as jiz,
+               currencyunit as currencyUnit
+        from acct_currencycode
+    </select>
+
+</mapper>
+

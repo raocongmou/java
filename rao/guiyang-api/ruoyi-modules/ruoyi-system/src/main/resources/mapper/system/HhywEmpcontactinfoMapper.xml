@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywEmpcontactinfoMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkId" useGeneratedKeys="true">
+        insert into hhyw_empcontactinfo
+        (
+        coName,
+
+        coAddr,
+
+        country,
+
+        state,
+
+        city,
+
+        contact,
+
+        phone,
+
+        email,
+
+        zipCode,
+
+        empOrderSid,
+
+        continfoId,
+
+        controla
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.coName},
+            #{item.coAddr},
+            #{item.country},
+            #{item.state},
+            #{item.city},
+            #{item.contact},
+            #{item.phone},
+            #{item.email},
+            #{item.zipCode},
+            #{item.empOrderSid},
+            #{item.continfoId},
+            #{item.controla}
+
+            )
+        </foreach>
+    </insert>
+    <select id="getDetailByImpordersid" resultType="org.dromara.system.domain.vo.HhywEmpcontactinfoVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        WHERE
+        h.empordersid = #{empordersid}
+    </select>
+
+    <sql id="Base_Column_List">
+        select
+            pkid,
+            coname,
+            coaddr,
+            country,
+            state,
+            city,
+            contact,
+            phone,
+            email,
+            zipcode,
+            empordersid,
+            continfoid,
+            controla
+        from
+            hhyw_empcontactinfo
+    </sql>
+
+
+
+</mapper>

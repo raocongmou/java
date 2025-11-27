@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywFinancesummaryMapper">
+
+    <insert id="saveBatchCom" keyProperty="rowNumber" useGeneratedKeys="true">
+        insert into hhyw_financesummary
+        (
+        recDate,
+
+        coName,
+
+        rano,
+
+        orderNo,
+
+        itemType,
+
+        currencyCode,
+
+        amntfeeSum,
+
+        slexchRate,
+
+        amntfeeaSum,
+
+        dueAmount,
+
+        zcexchRate,
+
+        dueAmountS,
+
+        employeeId,
+
+        sysDate,
+
+        saleperSon,
+        deptId,
+        JGCityID,
+        Strength,
+        JobDutyID,
+        FirstName,
+        szType
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.recDate},
+
+            #{item.coName},
+
+            #{item.rano},
+
+            #{item.orderNo},
+
+            #{item.itemType},
+
+            #{item.currencyCode},
+
+            #{item.amntfeeSum},
+
+            #{item.slexchRate},
+
+            #{item.amntfeeaSum},
+
+            #{item.dueAmount},
+
+            #{item.zcexchRate},
+
+            #{item.dueAmountS},
+
+
+            #{item.employeeId},
+
+            #{item.sysDate} ,
+            #{item.saleperSon},
+            #{item.szType},
+            #{item.deptId},
+             #{item.JGCityID} ,
+             #{item.Strength},
+             #{item.JobDutyID},
+             #{item.FirstName}
+
+
+            )
+        </foreach>
+    </insert>
+
+
+
+    <delete id="deleteByrowNumber">
+        DELETE FROM hhyw_financesummary
+        WHERE rowNumber = #{rowNumber}
+          AND tenant_id = #{tenantId}
+    </delete>
+
+    <select id="selectAllByEmployeeIdOrderByDate" resultType="org.dromara.system.domain.HhywFinancesummary">
+        SELECT *
+        FROM hhyw_financesummary
+        WHERE employeeid = #{employeeId}
+        ORDER BY recDate ASC
+    </select>
+
+    <select id="selectVoByIdEx" resultType="org.dromara.system.domain.vo.HhywFinancesummaryVo">
+        SELECT
+            t.*,
+            SUM(
+                COALESCE(t.amntfeeaSum, 0) - COALESCE(t.dueAmountS, 0)
+            ) OVER (
+            PARTITION BY t.employeeId
+            ORDER BY t.recDate ASC, t.rowNumber
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ) AS oveRage
+
+        FROM (
+                 SELECT
+                     fx.rowNumber, fx.recDate, fx.employeeId, fx.coName, fx.raNo, fx.orderNo, fx.itemType, fx.szType,
+                     fx.currencyCode, fx.amntfeeSum, fx.slexchRate, fx.amntfeeaSum,
+                     fx.dueAmount, fx.zcexchRate, fx.dueAmountS,
+                     fx.sysDate, fx.saleperSon, fx.deptId, fx.JGCityID, fx.tenant_id,
+                     fx.Strength, fx.JobDutyID, fx.FirstName
+                 FROM hhyw_financesummary fx
+                 WHERE fx.employeeId = #{employeeId}
+                   AND fx.tenant_id = #{tenantId}
+             ) t
+
+        ORDER BY t.recDate ASC
+    </select>
+
+    <select id="getEmpInfoFromCacheOrCall" resultType="java.util.Map">
+
+    </select>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.HhywFinancesummaryVo">
+        SELECT DISTINCT
+        t.rowNumber,
+        t.recDate,
+        t.employeeId,
+        t.coName,
+        t.raNo,
+        t.orderNo,
+        t.itemType,
+        t.szType,
+        t.currencyCode,
+        t.amntfeeSum,
+        t.slexchRate,
+        t.amntfeeaSum,
+        t.dueAmount,
+        t.zcexchRate,
+        t.dueAmountS,
+        t.totalBalance,
+        t.sysDate,
+        t.saleperSon,
+        t.deptId,
+        ext."JGCityID",
+        ext."Strength",
+        ext."JobDutyID",
+        ext."FirstName",
+        emp.employeename  AS employeeName,
+        emp1.employeename AS jobDutyName,
+        emp2.employeename AS strengthName,
+        emp3.employeename AS saleperSonName,
+        emp4.deptname     AS deptName,
+        emp5.employeeno   AS employeeNo
+        FROM (
+        SELECT *
+        FROM (
+        SELECT
+        fs.*,
+
+        SUM(COALESCE(fs.amntfeeaSum, 0) - COALESCE(fs.dueAmountS, 0)) OVER (
+        PARTITION BY fs.employeeId
+        ) AS totalBalance,
+        ROW_NUMBER() OVER (
+        PARTITION BY fs.employeeId
+        ORDER BY fs.recDate DESC, fs.rowNumber DESC
+        ) AS rn
+        FROM hhyw_financesummary fs
+        ) tmp
+        WHERE tmp.rn = 1
+        ) t
+        LEFT JOIN v_emp emp ON t.employeeId = emp.employeeid
+        LEFT JOIN v_emp emp1 ON t.JobDutyID = emp1.employeeid
+        LEFT JOIN IA_EmployeeX ext ON t.employeeId = ext.employeeid
+        LEFT JOIN v_emp emp2 ON ext."Strength" = emp2.employeeid
+        LEFT JOIN v_emp emp3 ON t.saleperSon = emp3.employeeid
+        LEFT JOIN v_emp emp4 ON t.deptId = emp4.deptid
+        LEFT JOIN v_emp emp5 ON t.employeeId = emp5.employeeid
+        ${ew.customSqlSegment}
+        </select>
+
+    <select id="selectLatestVoByEmployeeId" resultType="org.dromara.system.domain.vo.HhywFinancesummaryVo">
+        SELECT *
+        FROM (
+                 SELECT
+                     fs.recDate,
+                     fs.employeeId,
+                     emp.employeename AS employeeName,
+                     emp.employeeno   AS employeeNo,
+                     SUM(COALESCE(fs.amntfeeaSum, 0) - COALESCE(fs.dueAmountS, 0)) OVER (
+                PARTITION BY fs.employeeId
+                ORDER BY fs.recDate ASC, fs.rowNumber
+                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+            ) AS totalBalance,
+
+                     ROW_NUMBER() OVER (
+                PARTITION BY fs.employeeId
+                ORDER BY fs.recDate DESC, fs.rowNumber DESC
+            ) AS rn
+                 FROM hhyw_financesummary fs
+                          LEFT JOIN v_emp emp ON fs.employeeId = emp.employeeid
+                 WHERE fs.employeeId = #{employeeId}
+             ) t
+        WHERE t.rn = 1
+    </select>
+
+    <select id="selectVoListEx" resultType="org.dromara.system.domain.vo.HhywFinancesummaryVo">
+        SELECT DISTINCT
+        t."rowNumber",
+        t."recDate",
+        t."employeeId",
+        t."coName",
+        t."raNo",
+        t."orderNo",
+        t."itemType",
+        t."szType",
+        t."currencyCode",
+        t."amntfeeSum",
+        t."slexchRate",
+        t."amntfeeaSum",
+        t."dueAmount",
+        t."zcexchRate",
+        t."dueAmountS",
+        t."sysDate",
+        t."saleperSon",
+        t."deptId",
+        t."totalBalance",
+        ext."JGCityID",
+        ext."Strength",
+        ext."JobDutyID",
+        ext."FirstName",
+        emp."employeename"  AS "employeeName",
+        emp1."employeename" AS "jobDutyName",
+        emp2."employeename" AS "strengthName",
+        emp3."employeename" AS "saleperSonName",
+        emp4."deptname"     AS "deptName",
+        emp5."employeeno"   AS "employeeNo"
+        FROM (
+        SELECT *
+        FROM (
+        SELECT
+        fs.*,
+        SUM(COALESCE(fs.amntfeeaSum, 0) - COALESCE(fs.dueAmountS, 0)) OVER (
+        PARTITION BY fs."employeeId"
+        ORDER BY fs."recDate" ASC, fs."rowNumber" ASC
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ) AS totalBalance,
+
+        ROW_NUMBER() OVER (
+        PARTITION BY fs."employeeId"
+        ORDER BY fs."recDate" DESC, fs."rowNumber" DESC
+        ) AS rn
+        FROM hhyw_financesummary fs
+        WHERE 1 = 1
+        <where>
+            <if test="bo.coName != null and bo.coName != ''">
+                AND fs."coName" LIKE CONCAT('%', #{bo.coName}, '%')
+            </if>
+            <if test="bo.employeeId != null">
+                AND fs."employeeId" = #{bo.employeeId}
+            </if>
+            <if test="bo.recDate != null">
+                AND fs."recDate" = #{bo.recDate}
+            </if>
+        </where>
+        ) tmp
+        WHERE tmp.rn = 1
+        ) t
+        LEFT JOIN "v_emp" emp  ON t."employeeId" = emp."employeeid"
+        LEFT JOIN "v_emp" emp1 ON t."JobDutyID" = emp1."employeeid"
+        LEFT JOIN "IA_EmployeeX" ext ON t."employeeId" = ext."employeeid"
+        LEFT JOIN "v_emp" emp2 ON ext."Strength" = emp2."employeeid"
+        LEFT JOIN "v_emp" emp3 ON t."saleperSon" = emp3."employeeid"
+        LEFT JOIN "v_emp" emp4 ON t."deptId" = emp4."deptid"
+        LEFT JOIN "v_emp" emp5 ON t."employeeId" = emp5."employeeid"
+</select>
+
+    <select id="selectVoAllById" resultType="org.dromara.system.domain.vo.HhywFinancesummaryVo">
+        SELECT
+            t.*,
+            SUM(COALESCE(t.amntfeeaSum, 0) - COALESCE(t.dueAmountS, 0)) OVER (
+            PARTITION BY t.employeeId
+            ORDER BY t.recDate, t.rowNumber
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ) AS oveRage,
+
+            SUM(COALESCE(t.amntfeeaSum, 0) - COALESCE(t.dueAmountS, 0)) OVER (
+            PARTITION BY t.employeeId
+        ) AS totalBalance
+
+        FROM (
+                 SELECT
+                     rowNumber,
+                     recDate,
+                     employeeId,
+                     coName,
+                     raNo,
+                     orderNo,
+                     itemType,
+                     szType,
+                     currencyCode,
+                     amntfeeSum,
+                     slexchRate,
+                     amntfeeaSum,
+                     dueAmount,
+                     zcexchRate,
+                     dueAmountS,
+                     sysDate,
+                     saleperSon,
+                     deptId,
+                     JGCityID,
+                     tenant_id,
+                     Strength,
+                     JobDutyID,
+                     FirstName
+                 FROM hhyw_financesummary
+                 WHERE employeeId = #{employeeId}
+             ) t
+        ORDER BY t.recDate DESC, t.rowNumber DESC
+    </select>
+
+</mapper>

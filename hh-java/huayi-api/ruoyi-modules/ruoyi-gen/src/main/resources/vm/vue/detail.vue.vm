@@ -1,0 +1,405 @@
+<template>
+  <div v-loading="loading" class="p-2">
+    <div class="detail-buttons-card">
+      <el-card shadow="never">
+        <div class="flex-space-end">
+          <div>
+            <el-button v-if="buttonGroup.showSaveButton" v-hasPermi="['${moduleName}:主表路由名:add']" plain type="primary" @click="submitForm">
+              保 存
+            </el-button>
+            <el-button v-if="buttonGroup.showCancelButton" v-hasPermi="['${moduleName}:主表路由名:add']" plain @click="handleCancel">取 消</el-button>
+            <el-button
+              v-if="buttonGroup.showInsertButton"
+              v-hasPermi="['${moduleName}:主表路由名:add']"
+              plain
+              icon="Plus"
+              type="primary"
+              @click="handleInsert"
+            >
+              新增
+            </el-button>
+            <el-button v-if="buttonGroup.showEditButton" v-hasPermi="['${moduleName}:主表路由名:edit']" plain icon="Edit" type="success" @click="handleEdit">修改</el-button>
+            <el-button
+              v-if="buttonGroup.showRemoveButton"
+              v-hasPermi="['${moduleName}:主表路由名:remove']"
+              plain
+              icon="Delete"
+              type="danger"
+              @click="handleDel"
+            >
+              删除
+            </el-button>
+            <span v-if="buttonGroup.showCommitApplyButton">
+              <el-button v-hasPermi="['${moduleName}:主表路由名:audit']" plain type="warning" @click="handleAddApproval">提交审批</el-button>
+            </span>
+            <span v-if="buttonGroup.showCancelApplyButton">
+              <el-button v-hasPermi="['${moduleName}:主表路由名:audit']" plain type="info" @click="cancelApproval">申请撤销</el-button>
+            </span>
+          </div>
+          <el-button v-if="buttonGroup.showBackButton" plain @click="cancel()">返 回</el-button>
+        </div>
+      </el-card>
+    </div>
+    <el-card shadow="never" class="detail-table">
+      <el-tabs v-model="tabActive">
+        <el-tab-pane label="主体" name="main">
+          <div :style="{ 'height': tableHeight + 'px', 'overflow': 'auto' }">
+            <main-info ref="mainInfoRef" v-model="form" :is-editable="isEditable" />
+            <main-table ref="mainTableRef" v-model="mainTableList" :is-editable="isEditable" />
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="标签页label" name="标签页name">
+            ##                     TODO 标签页内容
+        </el-tab-pane>
+        <!--        <el-tab-pane label="附件" name="attachments">-->
+        <!--          <div :style="{ 'height': tableHeight + 'px', 'overflow': 'auto' }">-->
+        <!--            <Attachment ref="filesRef" :docentry="${pkColumn.javaField}" :objectno="'对应的单据objectno'" />-->
+        <!--          </div>-->
+        <!--        </el-tab-pane>-->
+      </el-tabs>
+    </el-card>
+    <!-- 提交审批 -->
+    <approval-form
+      v-model="showApprovalForm"
+      :objname="'${functionName}'"
+      :objid="objid"
+      :objno="objno"
+      :objectno="objectno"
+      :auditmode="auditmode"
+      @handle-select="handleApprovalForm"
+      @handle-cancel="closeApprovalForm"
+    ></approval-form>
+    <!-- 撤销审批 -->
+    <cancel-approval-form v-model="showCancelApprovalForm" @handle-select="handleCancelApprovalForm"></cancel-approval-form>
+    <!--  审核前预警提示  -->
+    <early-warning
+      v-model="checkBeforeVisible"
+      :data="checkBeforeTips"
+      @handle-continue="handelcheckSave"
+      @handle-cancel="closeCheckSave()"
+    ></early-warning>
+  </div>
+</template>
+
+<script setup lang="ts" name="${businessName}Detail">
+  import lodash from 'lodash';
+  import moment from 'moment';
+  import { useUserStore } from '@/store/modules/user';
+  import ButtonStatus from '@/utils/ButtonStatus';
+  import { checkgetauditgroup } from '@/api/api/commonApi/approve';
+  import { get${BusinessName}, del${BusinessName}, add${BusinessName}, update${BusinessName}, submitapproval, cancelapproval } from '@/api/system/${businessName}';
+  import { list${BusinessName}m } from '@/api/system/${businessName}/details';
+  import { ${BusinessName}VO, ${BusinessName}Query, ${BusinessName}Form } from '@/api/system/${businessName}/types';
+  import mainInfo from './details/mainInfo.vue';
+  import mainTable from './details/mainTable.vue';
+
+  import useTableHeight from '@/hooks/useTableHeight';
+  const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+  const buttonGroup = reactive({
+    showSaveButton: false,
+    showCancelButton: false,
+    showCommitApplyButton: false,
+    showCancelApplyButton: false,
+    showBackButton: false,
+    showInsertButton: false,
+    showRemoveButton: false,
+    showEditButton: false
+  }); // 前端页面按钮权限控制
+  const showApprovalForm = ref(false); // 是否显示审批表单
+  const showCancelApprovalForm = ref(false); // 是否显示撤销审批表单
+  const checkBeforeVisible = ref(false); // 是否显示预警提示
+
+  const loading = ref(true);
+  const ids = ref<Array<string | number>>([]);
+  const ${BusinessName}FormRef = ref<ElFormInstance>();
+  const mainInfoRef = ref();
+  const mainTableRef = ref();
+
+  const filesRef = ref();
+  const tabActive = ref('main');
+  const { tableHeight } = useTableHeight(${BusinessName}FormRef, 216, true);
+  const isEditable = ref(true);
+  const editType = ref();
+  // 审批相关参数  objectno修改为当前模块的对应编号
+  const objectno = ref('SD01');
+  const objid = ref<number | string>();
+  const objno = ref<number | string>();
+  const auditmode = ref(); // 审批类型
+  const checkBeforeTips = ref([]); // 预警提示内容
+
+    let ${pkColumn.javaField} = ref();
+    const initFormData = {
+
+    }
+    const data = reactive<PageData<any, any>>({
+        form: { ...initFormData },
+        queryParams: {
+            pageNum: 1,
+            pageSize: 10
+        },
+        rules: {}
+
+    });
+    const {  form } = toRefs(data);
+    const mainTableList = ref([]); // 主体列表详情
+    const mainTableQueryParams = ref({
+        pageNum: 1,
+        pageSize: 10,
+        #foreach($column in $columns)
+            #if($column.query)
+                #if($column.javaField == "create_time")
+                    orderByColumn: 'create_time',
+                    isAsc: 'desc',
+
+                #elseif($column.htmlType != "datetime" || $column.queryType != "BETWEEN")
+                        ${column.javaField}: undefined,
+                #end
+            #end
+        #end
+        params: {}
+    }); // 主体列表详情
+    /** 查询${functionName}制作详情 */
+    const getList = async () => {
+      loading.value = true;
+      await getMainInfo();
+      // 判断单据是否可编辑 如果没有审批状态 第二个参数为false，第三个参数为审批字段不需要传
+      ButtonStatus.setButtonStatusByEditType(proxy._.exposed, true, form.value.IeInvoices?.AUDITSTATU);
+      loading.value = false;
+    };
+
+    /**
+     * 查询新增的时候的默认填充信息
+     */
+    const getaddList = async () => {
+      loading.value = true;
+      // TODO 这里填写请求的方法
+      const userStore = useUserStore();
+
+      // 判断单据是否可编辑 如果没有审批状态 第二个参数为false，第三个参数为审批字段不需要传
+      ButtonStatus.setButtonStatusByEditType(proxy._.exposed, true, form.value.IeInvoices?.AUDITSTATU);
+      loading.value = false;
+    };
+
+    /** 查询主体表单 */
+    const getMainInfo = async () => {
+        const res = await get${BusinessName}(objid.value);
+        form.value.${businessName} = res.data;
+        // TODO 这块要设置主键内容以及其他要初始化的信息
+    };
+
+    /** 返回按钮 */
+    const cancel = () => {
+      reset();
+      #[[proxy?.$tab.closePage();]]#
+    };
+
+    /** 表单重置 */
+    const reset = () => {
+        form.value = { ...initFormData };
+        ${BusinessName}FormRef.value?.resetFields();
+    };
+  /** 新增逻辑 */
+  const handleInsert = () => {
+    proxy.#[[$router]]#.push({
+      path: '$!{frouterName}/detail',
+      query: {
+        metaTitle: '${functionName}新增',
+        editType: 'add'
+      }
+    });
+  };
+  /** 修改逻辑 */
+  const handleEdit = () => {
+    editType.value = 'edit';
+    ButtonStatus.setButtonStatusByEditType(proxy._.exposed, true, form.value.IeInvoices?.AUDISTTATU);
+  };
+  /** 取消操作 */
+  const handleCancel = async () => {
+    await proxy?.#[[$modal]]#.confirm('确定要取消当前录入？');
+    editType.value = 'preview';
+    ButtonStatus.setButtonStatusByEditType(proxy._.exposed, true, form.value.IeInvoices?.AUDISTTATU);
+    await getList();
+  };
+    /** 保存成功按钮操作 */
+    const handleUpdate = async (row) => {
+      sessionStorage.setItem('refresh${BusinessName}', String('1'));
+      await proxy.#[[$tab]]#.closePage();
+      proxy.#[[$router]]#.push({
+        path: '$!{frouterName}/detail',
+        query: {
+          objid: row.data.${pkColumn.javaField},
+          objno: row.data.${pkColumn.javaField},
+          metaTitle: '${functionName}' + row.data.${pkColumn.javaField},
+          editType: 'preview'
+        }
+      });
+    };
+
+    /** 保存按钮 */
+    const submitForm = async () => {
+        // TODO  保存按钮提交逻辑
+        // const mainInfoForm = form.value; // 主体表单
+
+
+        // 表单校验
+        // if (!(await mainInfoRef.value.validateForm())) return;
+        // 子表校验
+        // if (!(await mainTableRef.value.validateForm())) return;
+
+        //附件
+        // form.value.IeFilesupload = filesRef.value.getRecords(); // 附件表
+        await proxy?.#[[$modal]]#.confirm('是否保存该单据？');
+        loading.value = true;
+        if (editType.value === 'edit') {
+            await update${BusinessName}(form.value)
+                .then((res) => {
+                    console.log(res);
+                    handleUpdate(res);
+                })
+                .finally(() => (loading.value = false));
+        } else {
+            await add${BusinessName}(form.value)
+                .then((res) => {
+                    console.log(res);
+                    handleUpdate(res);
+                })
+                .finally(() => (loading.value = false));
+        }
+        proxy?.#[[$modal]]#.msgSuccess('操作成功');
+    };
+
+  /** 预警提示，点击取消 */
+  const closeCheckSave = () => {
+    checkBeforeVisible.value = false;
+    loading.value = false;
+  };
+  /** 预警提示，点击继续执行 */
+  const handelcheckSave = async () => {
+    checkBeforeVisible.value = false;
+    await checkgetauditgroupApi();
+  };
+  /** 提交审批按钮 */
+  const handleAddApproval = async () => {
+    proxy?.#[[$modal]]#.msgSuccess('是否提交审批？');
+    loading.value = true;
+    // await beforeValidata(checkgetauditgroupApi);
+    await checkgetauditgroupApi();
+  };
+  /** 获取下一级审批人列表 */
+  const checkgetauditgroupApi = async () => {
+    try {
+      const res = await checkgetauditgroup({
+        objectno: objectno.value,
+        objid: objid.value,
+        objno: objno.value,
+        audittype: 1,
+        auditclass: 1
+      });
+      auditmode.value = res.data.auditmode;
+      let data = {
+        objectno: objectno.value,
+        objid: objid.value,
+        objno: objno.value,
+        proposercmnt: res.data.memo,
+        auditmode: res.data.auditmode
+      };
+      if (!res.data) return;
+      if (res.data.flag <= 0) {
+        // 报错
+        await proxy?.#[[$modal]]#.alert(res.data.memo);
+
+        loading.value = false;
+      } else if (res.data.flag === 1 || res.data.flag === 2) {
+        // 不审批
+        await proxy?.#[[$modal]]#.confirm('该文件已经设置为不审批，是否同意？');
+        await ApprovalApi(data);
+        #[[proxy?.$tab.refreshPage();]]#
+      } else if (res.data.flag === 6) {
+        // 无需上报
+        await ApprovalApi(data);
+      } else if (res.data.flag >= 3 && res.data.flag <= 5) {
+        showApprovalForm.value = true;
+      }
+    } catch (error) {
+      loading.value = false;
+    }
+  };
+  /** 审批接口 */
+  const ApprovalApi = async (data) => {
+    await submitapproval(data)
+      .then((res) => {
+        sessionStorage.setItem('refresh${BusinessName}', String('1'));
+        proxy?.#[[$modal]]#.msgSuccess('操作成功');
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  };
+  /** 提交审批 */
+  const handleApprovalForm = async (res) => {
+    let data = {
+      objectno: objectno.value,
+      objid: objid.value,
+      ...res.data
+    };
+    loading.value = true;
+    await ApprovalApi(data);
+    await getList();
+  };
+  /** 关闭审批表格 */
+  const closeApprovalForm = () => {
+    loading.value = false;
+  };
+  /** 撤销审批按钮 */
+  const cancelApproval = async () => {
+    showCancelApprovalForm.value = true;
+  };
+
+  /** 提交撤销审批 */
+  const handleCancelApprovalForm = async (res) => {
+    let data = {
+      objid: objid.value,
+      objno: objno.value,
+      objectno: objectno.value,
+      ...res.data
+    };
+    loading.value = true;
+    await cancelapproval(data).finally(() => {
+      proxy?.#[[$modal]]#.msgSuccess('撤销成功');
+      sessionStorage.setItem('refresh${BusinessName}', String('1'));
+
+    });
+    await getList();
+  };
+    /** 删单 */
+  const handleDel = async () => {
+    #[[await proxy?.$modal.confirm('是否确认删除该单据？');]]#
+        loading.value = true;
+        await del${BusinessName}(objno.value);
+    #[[proxy?.$modal.msgSuccess('删除成功');]]#
+        loading.value = false;
+        sessionStorage.setItem('refresh${BusinessName}', String('1'));
+        cancel();
+  };
+
+  onMounted(() => {
+    #[[editType.value = proxy.$route.query.editType;]]#
+
+    if (editType.value === 'edit') {
+      objid.value = proxy.$route.query.objid;
+      objno.value = proxy.$route.query.objno;
+      getList();
+    } else if (editType.value === 'add') {
+      getaddList();
+    } else if (editType.value === 'preview') {
+      objid.value = proxy.$route.query.objid;
+      objno.value = proxy.$route.query.objno;
+      getList();
+    }
+  });
+  defineExpose({
+    buttonGroup,
+    editType,
+    isEditable
+  });
+</script>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.DataPermissionsNetMapper">
+
+    <insert id="insertByListAndReplace" keyProperty="datalist.pkid" useGeneratedKeys="true">
+        replace into data_permissions_net (`permissionsu_id`,`permissions_id`)
+        VALUES
+        <foreach separator="," item="item" collection="datalist">
+            (
+            #{item.permissionsuId,jdbcType=BIGINT},
+            #{item.permissionsId,jdbcType=BIGINT}
+            )
+        </foreach>
+
+    </insert>
+</mapper>

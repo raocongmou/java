@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.VInvoicesJdMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.VInvoicesJd">
+            <result property="invoiceno" column="InvoiceNo" jdbcType="CHAR"/>
+            <result property="objectno" column="ObjectNo" jdbcType="CHAR"/>
+            <result property="invoicedate" column="InvoiceDate" jdbcType="TIMESTAMP"/>
+            <result property="orderid" column="OrderId" jdbcType="INTEGER"/>
+            <result property="contractno" column="ContractNo" jdbcType="CHAR"/>
+            <result property="orderno" column="OrderNo" jdbcType="CHAR"/>
+            <result property="ordertypno" column="OrderTypNo" jdbcType="CHAR"/>
+            <result property="ordertype" column="OrderType" jdbcType="CHAR"/>
+            <result property="prmyscny" column="PrmyScny" jdbcType="CHAR"/>
+            <result property="customerno" column="CustomerNo" jdbcType="CHAR"/>
+            <result property="customerid" column="CustomerID" jdbcType="CHAR"/>
+            <result property="creditno" column="CreditNo" jdbcType="CHAR"/>
+            <result property="bank" column="BANK" jdbcType="VARCHAR"/>
+            <result property="negobank" column="NegoBank" jdbcType="VARCHAR"/>
+            <result property="expdate" column="EXPDATE" jdbcType="TIMESTAMP"/>
+            <result property="issuedate" column="IssueDate" jdbcType="TIMESTAMP"/>
+            <result property="countrycode" column="CountryCode" jdbcType="VARCHAR"/>
+            <result property="countrynamec" column="CountryNameC" jdbcType="VARCHAR"/>
+            <result property="countrynamee" column="CountryNameE" jdbcType="VARCHAR"/>
+            <result property="conamee" column="CoNameE" jdbcType="VARCHAR"/>
+            <result property="referenceno" column="ReferenceNo" jdbcType="CHAR"/>
+            <result property="currencycode" column="CurrencyCode" jdbcType="CHAR"/>
+            <result property="exchrate" column="ExchRate" jdbcType="NUMERIC"/>
+            <result property="dlvterm" column="DLVTerm" jdbcType="CHAR"/>
+            <result property="payterm" column="PayTerm" jdbcType="CHAR"/>
+            <result property="expectdays" column="expectDays" jdbcType="CHAR"/>
+            <result property="latshipdate" column="LatShipDate" jdbcType="TIMESTAMP"/>
+            <result property="dlvport" column="DlvPort" jdbcType="VARCHAR"/>
+            <result property="portshiping" column="PortShiping" jdbcType="VARCHAR"/>
+            <result property="portshipcode" column="PortShipCode" jdbcType="VARCHAR"/>
+            <result property="portdesignation" column="PortDesignation" jdbcType="VARCHAR"/>
+            <result property="exptport" column="Exptport" jdbcType="VARCHAR"/>
+            <result property="exptportcode" column="ExptportCode" jdbcType="VARCHAR"/>
+            <result property="deliverplace" column="DeliverPlace" jdbcType="VARCHAR"/>
+            <result property="pdtresource" column="PdtResource" jdbcType="VARCHAR"/>
+            <result property="resourcecode" column="ResourceCode" jdbcType="VARCHAR"/>
+            <result property="transshipport" column="Transshipport" jdbcType="VARCHAR"/>
+            <result property="shipVia" column="SHIP_VIA" jdbcType="CHAR"/>
+            <result property="shipviacode" column="ShipViaCode" jdbcType="CHAR"/>
+            <result property="trnsmthd" column="TrnsMthd" jdbcType="CHAR"/>
+            <result property="transhipment" column="TRANSHIPMENT" jdbcType="CHAR"/>
+            <result property="isinvtakeover" column="isInvTakeOver" jdbcType="BIT"/>
+            <result property="invtakeoverman" column="InvTakeOverMan" jdbcType="INTEGER"/>
+            <result property="invtakeoverdate" column="InvTakeOverDate" jdbcType="TIMESTAMP"/>
+            <result property="partialshipment" column="PARTIALSHIPMENT" jdbcType="CHAR"/>
+            <result property="shipmark" column="ShipMark" jdbcType="VARCHAR"/>
+            <result property="isfintakeover" column="isFinTakeOver" jdbcType="BIT"/>
+            <result property="fintakeoverman" column="FinTakeOverMan" jdbcType="INTEGER"/>
+            <result property="fintakeoverdate" column="FinTakeOverDate" jdbcType="TIMESTAMP"/>
+            <result property="containcomm" column="ContainComm" jdbcType="CHAR"/>
+            <result property="commision1" column="COMMISION1" jdbcType="NUMERIC"/>
+            <result property="commamount1" column="COMMAMOUNT1" jdbcType="NUMERIC"/>
+            <result property="cmmsnsign1" column="CMMSNSIGN1" jdbcType="CHAR"/>
+            <result property="commision2" column="COMMISION2" jdbcType="NUMERIC"/>
+            <result property="commamount2" column="COMMAMOUNT2" jdbcType="NUMERIC"/>
+            <result property="cmmsnsign2" column="CMMSNSIGN2" jdbcType="CHAR"/>
+            <result property="cmmsman1" column="CMMSMAN1" jdbcType="VARCHAR"/>
+            <result property="cmmsman2" column="CMMSMAN2" jdbcType="VARCHAR"/>
+            <result property="discountrate" column="DiscountRate" jdbcType="NUMERIC"/>
+            <result property="discount1" column="DISCOUNT1" jdbcType="NUMERIC"/>
+            <result property="totalprice" column="TotalPrice" jdbcType="NUMERIC"/>
+            <result property="totalpricea" column="TotalPriceA" jdbcType="NUMERIC"/>
+            <result property="totalamountw" column="TotalAmountW" jdbcType="VARCHAR"/>
+            <result property="status" column="STATUS" jdbcType="CHAR"/>
+            <result property="auditstatu" column="AUDITSTATU" jdbcType="CHAR"/>
+            <result property="employeeid" column="EmployeeId" jdbcType="INTEGER"/>
+            <result property="groupid" column="GroupID" jdbcType="INTEGER"/>
+            <result property="deptid" column="DeptId" jdbcType="INTEGER"/>
+            <result property="empid" column="EMPID" jdbcType="INTEGER"/>
+            <result property="jhdate1" column="JHDATE1" jdbcType="TIMESTAMP"/>
+            <result property="jhdate2" column="JHDATE2" jdbcType="TIMESTAMP"/>
+            <result property="usercommit" column="UserCommit" jdbcType="VARCHAR"/>
+            <result property="otherfee" column="Otherfee" jdbcType="NUMERIC"/>
+            <result property="titlename" column="TitleName" jdbcType="VARCHAR"/>
+            <result property="refnotitle" column="RefNoTitle" jdbcType="CHAR"/>
+            <result property="settleflag" column="settleFlag" jdbcType="CHAR"/>
+            <result property="shippline" column="ShippLine" jdbcType="VARCHAR"/>
+            <result property="shippingno" column="ShippingNo" jdbcType="VARCHAR"/>
+            <result property="insurplus" column="InsurPlus" jdbcType="NUMERIC"/>
+            <result property="containerno" column="ContainerNo" jdbcType="VARCHAR"/>
+            <result property="sealno" column="SealNo" jdbcType="VARCHAR"/>
+            <result property="freightno" column="FreightNo" jdbcType="CHAR"/>
+            <result property="shipper" column="Shipper" jdbcType="VARCHAR"/>
+            <result property="consignee" column="Consignee" jdbcType="VARCHAR"/>
+            <result property="notifyparty" column="Notifyparty" jdbcType="VARCHAR"/>
+            <result property="agent" column="Agent" jdbcType="VARCHAR"/>
+            <result property="freightfee" column="Freightfee" jdbcType="CHAR"/>
+            <result property="transtool" column="TransTool" jdbcType="CHAR"/>
+            <result property="toolcode" column="ToolCode" jdbcType="CHAR"/>
+            <result property="precarriage" column="PreCarriage" jdbcType="VARCHAR"/>
+            <result property="outvesselname" column="OutVesselName" jdbcType="VARCHAR"/>
+            <result property="invesselname" column="InVesselName" jdbcType="VARCHAR"/>
+            <result property="shippingdate" column="Shippingdate" jdbcType="TIMESTAMP"/>
+            <result property="arrivedate" column="ArriveDate" jdbcType="TIMESTAMP"/>
+            <result property="shippfee" column="ShippFee" jdbcType="NUMERIC"/>
+            <result property="blno" column="BLNo" jdbcType="CHAR"/>
+            <result property="issueddate" column="IssuedDate" jdbcType="TIMESTAMP"/>
+            <result property="blnum" column="Blnum" jdbcType="CHAR"/>
+            <result property="shippfee1" column="ShippFee1" jdbcType="NUMERIC"/>
+            <result property="ladendate" column="Ladendate" jdbcType="TIMESTAMP"/>
+            <result property="assured" column="Assured" jdbcType="VARCHAR"/>
+            <result property="estiminsurfee" column="EstimInsurFee" jdbcType="NUMERIC"/>
+            <result property="insurno" column="InsurNo" jdbcType="CHAR"/>
+            <result property="insurancefee" column="InsuranceFee" jdbcType="NUMERIC"/>
+            <result property="insurancerate" column="InsuranceRate" jdbcType="NUMERIC"/>
+            <result property="insurconame" column="InsurCoName" jdbcType="VARCHAR"/>
+            <result property="applicant" column="Applicant" jdbcType="CHAR"/>
+            <result property="apptel" column="AppTel" jdbcType="CHAR"/>
+            <result property="insurer" column="Insurer" jdbcType="CHAR"/>
+            <result property="insurtel" column="InsurTel" jdbcType="CHAR"/>
+            <result property="claimaddr" column="ClaimAddr" jdbcType="VARCHAR"/>
+            <result property="refranceno" column="RefranceNo" jdbcType="CHAR"/>
+            <result property="exportdate" column="ExportDate" jdbcType="TIMESTAMP"/>
+            <result property="dealconame" column="DealCoName" jdbcType="VARCHAR"/>
+            <result property="sendconame" column="SendConame" jdbcType="VARCHAR"/>
+            <result property="confirmno" column="ConfirmNo" jdbcType="CHAR"/>
+            <result property="taxproperty" column="Taxproperty" jdbcType="CHAR"/>
+            <result property="permissionno" column="PermissionNo" jdbcType="CHAR"/>
+            <result property="custotherfee" column="CustOtherFee" jdbcType="NUMERIC"/>
+            <result property="documents" column="Documents" jdbcType="VARCHAR"/>
+            <result property="manufactory" column="Manufactory" jdbcType="VARCHAR"/>
+            <result property="expcountry" column="ExpCountry" jdbcType="CHAR"/>
+            <result property="custman" column="Custman" jdbcType="CHAR"/>
+            <result property="formarefno" column="FormARefNo" jdbcType="CHAR"/>
+            <result property="goodsfrom" column="GoodsFrom" jdbcType="VARCHAR"/>
+            <result property="goodsto" column="GoodsTo" jdbcType="VARCHAR"/>
+            <result property="transmeens" column="TransMeens" jdbcType="VARCHAR"/>
+            <result property="packingcost" column="PackingCost" jdbcType="NUMERIC"/>
+            <result property="domfrghtcharge" column="DomFrghtCharge" jdbcType="NUMERIC"/>
+            <result property="othercost" column="OtherCost" jdbcType="NUMERIC"/>
+            <result property="otherfee1" column="OtherFee1" jdbcType="NUMERIC"/>
+            <result property="otherfee2" column="OtherFee2" jdbcType="NUMERIC"/>
+            <result property="otherchar1" column="OtherChar1" jdbcType="VARCHAR"/>
+            <result property="otherchar2" column="OtherChar2" jdbcType="VARCHAR"/>
+            <result property="contral" column="Contral" jdbcType="CHAR"/>
+            <result property="licensclass" column="Licensclass" jdbcType="CHAR"/>
+            <result property="loddate" column="LODdate" jdbcType="TIMESTAMP"/>
+            <result property="contrlc" column="Contrlc" jdbcType="CHAR"/>
+            <result property="refnotitle2" column="RefNoTitle2" jdbcType="CHAR"/>
+            <result property="refnotitle3" column="RefNoTitle3" jdbcType="CHAR"/>
+            <result property="conform" column="Conform" jdbcType="CHAR"/>
+            <result property="conformdate" column="Conformdate" jdbcType="TIMESTAMP"/>
+            <result property="controld" column="Controld" jdbcType="CHAR"/>
+            <result property="disccomm" column="DiscComm" jdbcType="VARCHAR"/>
+            <result property="expnoticsid" column="ExpNoticSId" jdbcType="INTEGER"/>
+            <result property="insuramount" column="InsurAmount" jdbcType="NUMERIC"/>
+            <result property="controlb" column="controlb" jdbcType="CHAR"/>
+            <result property="invoiceno1" column="Invoiceno1" jdbcType="CHAR"/>
+            <result property="packagetype" column="PackageType" jdbcType="CHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        InvoiceNo,ObjectNo,InvoiceDate,
+        OrderId,ContractNo,OrderNo,
+        OrderTypNo,OrderType,PrmyScny,
+        CustomerNo,CustomerID,CreditNo,
+        BANK,NegoBank,EXPDATE,
+        IssueDate,CountryCode,CountryNameC,
+        CountryNameE,CoNameE,ReferenceNo,
+        CurrencyCode,ExchRate,DLVTerm,
+        PayTerm,expectDays,LatShipDate,
+        DlvPort,PortShiping,PortShipCode,
+        PortDesignation,Exptport,ExptportCode,
+        DeliverPlace,PdtResource,ResourceCode,
+        Transshipport,SHIP_VIA,ShipViaCode,
+        TrnsMthd,TRANSHIPMENT,isInvTakeOver,
+        InvTakeOverMan,InvTakeOverDate,PARTIALSHIPMENT,
+        ShipMark,isFinTakeOver,FinTakeOverMan,
+        FinTakeOverDate,ContainComm,COMMISION1,
+        COMMAMOUNT1,CMMSNSIGN1,COMMISION2,
+        COMMAMOUNT2,CMMSNSIGN2,CMMSMAN1,
+        CMMSMAN2,DiscountRate,DISCOUNT1,
+        TotalPrice,TotalPriceA,TotalAmountW,
+        STATUS,AUDITSTATU,EmployeeId,
+        GroupID,DeptId,EMPID,
+        JHDATE1,JHDATE2,UserCommit,
+        Otherfee,TitleName,RefNoTitle,
+        settleFlag,ShippLine,ShippingNo,
+        InsurPlus,ContainerNo,SealNo,
+        FreightNo,Shipper,Consignee,
+        Notifyparty,Agent,Freightfee,
+        TransTool,ToolCode,PreCarriage,
+        OutVesselName,InVesselName,Shippingdate,
+        ArriveDate,ShippFee,BLNo,
+        IssuedDate,Blnum,ShippFee1,
+        Ladendate,Assured,EstimInsurFee,
+        InsurNo,InsuranceFee,InsuranceRate,
+        InsurCoName,Applicant,AppTel,
+        Insurer,InsurTel,ClaimAddr,
+        RefranceNo,ExportDate,DealCoName,
+        SendConame,ConfirmNo,Taxproperty,
+        PermissionNo,CustOtherFee,Documents,
+        Manufactory,ExpCountry,Custman,
+        FormARefNo,GoodsFrom,GoodsTo,
+        TransMeens,PackingCost,DomFrghtCharge,
+        OtherCost,OtherFee1,OtherFee2,
+        OtherChar1,OtherChar2,Contral,
+        Licensclass,LODdate,Contrlc,
+        RefNoTitle2,RefNoTitle3,Conform,
+        Conformdate,Controld,DiscComm,
+        ExpNoticSId,InsurAmount,controlb,
+        Invoiceno1,PackageType
+    </sql>
+    <select id="selectPageEx" resultType="org.dromara.system.domain.VInvoicesJd">
+        SELECT * ,
+        f_get_empinfo(v_invoices_jd.EmployeeId,'name') as employeename
+        FROM
+        v_invoices_jd
+        <where>
+            left(AUDITSTATU, 1) = 'Y'
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+</mapper>

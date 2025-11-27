@@ -1,0 +1,78 @@
+package org.dromara.system.domain;
+
+import org.dromara.common.mybatis.core.domain.MyBaseEntity;
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import com.baomidou.dynamic.datasource.annotation.DS;
+import org.dromara.common.mybatis.core.domain.MyBaseEntity;
+
+import java.io.Serial;
+
+/**
+ * 数据共享权限对象 pub_datashares_extend
+ *
+ * @author Xsx
+ * @date 2025-06-25
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@DS("kingbase")
+@TableName("pub_datashares_extend")
+public class PubDatasharesExtend extends MyBaseEntity{
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     *
+     */
+    @TableField("pkid")
+    private Long pkid;
+
+    /**
+     *
+     */
+    @TableField("extendid")
+    private Long extendid;
+
+    /**
+     *
+     */
+    @TableField("objectno")
+    private String objectno;
+
+    /**
+     *
+     */
+    @TableField("sharingmanid")
+    private Long sharingmanid;
+
+    /**
+     *
+     */
+    @TableField("deptflag")
+    private String deptflag;
+
+    /**
+     *
+     */
+    @TableField("empid")
+    private Long empid;
+
+    /**
+     *
+     */
+    @TableField("shareedit")
+    private String shareedit;
+
+    /**
+     *
+     */
+    @TableField("shareview")
+    private String shareview;
+
+
+
+
+}

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpnoticinfoMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into hhyw_impnoticinfo
+        (
+        coname,
+
+        coaddr,
+
+        country,
+
+        state,
+
+        city,
+
+        contact,
+
+        phone,
+
+        email,
+
+        zipcode,
+
+        continfoid,
+
+        controla
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.coname},
+
+            #{item.coaddr},
+
+            #{item.country},
+
+            #{item.state},
+
+            #{item.city},
+
+            #{item.contact},
+
+            #{item.phone},
+
+            #{item.email},
+
+            #{item.zipcode},
+
+            #{item.continfoid},
+
+            #{item.controla}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

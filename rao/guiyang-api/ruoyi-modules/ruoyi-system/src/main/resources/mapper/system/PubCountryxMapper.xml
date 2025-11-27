@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.PubCountryxMapper">
+
+    <insert id="saveBatchCom" keyProperty="CountryID" useGeneratedKeys="true">
+        insert into Pub_CountryX
+        (
+        CountryName,
+
+        countrynameE,
+
+        countrycodeE,
+
+        countrycodeC,
+
+        CustomNo,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.CountryName},
+
+            #{item.countrynameE},
+
+            #{item.countrycodeE},
+
+            #{item.countrycodeC},
+
+            #{item.CustomNo},
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="getlistbyzhou" resultType="org.dromara.system.domain.vo.PubCountryxVo">
+        SELECT
+            a.CountryName,
+            a.CountryName_e,
+            b.ContinentName,
+            b.ContinentName_e
+        FROM
+            Pub_CountryX a
+                LEFT JOIN Pub_ContinentX b ON a.ContinentID = b.ContinentID
+    </select>
+
+</mapper>

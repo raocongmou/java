@@ -1,0 +1,525 @@
+<!--<?xml version="1.0" encoding="UTF-8" ?>-->
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IePoInvNetMapper">
+
+    <select id="doInvDecCheck" statementType="CALLABLE" parameterType="map">
+        {call sp_poinvdec_create(#{param.var_uuid, mode=IN, jdbcType=VARCHAR},
+                                 #{param.var_flag, mode=OUT, jdbcType=INTEGER},
+                                 #{param.var_msg, mode=OUT, jdbcType=VARCHAR})}
+    </select>
+
+
+    <select id="selectPageList" resultType="org.dromara.system.domain.vo.IePoInvNetVo">
+        select
+        case when ie_po_inv_net.flag_ly = '0' then '未核销'
+        when ie_po_inv_net.flag_ly = '2' then '完全核销'
+        when ie_po_inv_net.flag_ly = '1' then '异常核销'
+        else '未核销' end as flagLy,
+        ie_po_inv_net.rz_flag ,
+        ie_po_inv_net.pkid,
+        ie_po_inv_net.poinvoiceno,
+        ie_po_inv_net.poinvoiceCode,
+        ie_po_inv_net.poinvoiceDate,
+        ie_po_inv_net.salerName1,
+        ie_po_inv_net.buyerName,
+        ie_po_inv_net.saler_vendorno as salerVendorNo,
+        ie_po_inv_net.salerTaxNo,
+        ie_po_inv_net.amount,
+        ie_po_inv_net.amountTax,
+        ie_po_inv_net.remark,
+
+        ie_po_inv_net.rz_type,
+        ie_po_inv_net.rz_belongtime,
+        ie_po_inv_net.qty_sum,
+        ie_po_inv_net.qty_sum_gx,
+
+        ie_po_inv_net.orgcono,
+        dept.DeptName as orgNo,
+        user1.employeeName as employeeno,
+        user2.employeeName as empno,
+
+        ie_po_inv_net.rl_datetime ,
+        ie_po_inv_net.rl_type ,
+        ie_po_inv_net.amt_ws_gx,
+        ie_po_inv_net.amt_se_gx,
+        ie_po_inv_net.poinvType,
+        ie_po_inv_net.buyertaxno,
+        ie_po_inv_net.commontype,
+        isnull(ie_po_inv_net.flag_zeroRate,'') as flag_zeroRate,
+        ie_po_inv_net.failureCode,
+        ie_po_inv_net.erpInvClass,
+        ie_po_inv_net.erpInvType,
+        ie_po_inv_net.erpInvPay
+        from ie_po_inv_net
+        left join HR_DepartmentX dept on dept.deptId= ie_po_inv_net.orgNo
+        left join HR_EmployeeX user1 on user1.employeeid =ie_po_inv_net.employeeno
+        left join HR_EmployeeX user2 on user2.employeeid =ie_po_inv_net.empno
+        where 1 = 1
+
+        <if test="bean.sfrl != null and bean.sfrl == 0 ">
+            and isnull(ie_po_inv_net.empno,'')=''
+        </if>
+
+        <if test="bean.sfrl != null and bean.sfrl == 1 ">
+            and isnull(ie_po_inv_net.empno,'') &lt;&gt; ''
+        </if>
+
+        <if test="bean.deptId != 0 ">
+            and isnull(ie_po_inv_net.orgNo,'') = #{bean.deptId}
+        </if>
+
+        <if test="bean.employeeId != 0 ">
+            and isnull(ie_po_inv_net.employeeNo,'') = #{bean.employeeId}
+        </if>
+
+        <if test="bean.empId != 0 ">
+            and isnull(ie_po_inv_net.empno,'') = #{bean.empId}
+        </if>
+
+        <if test="bean.poInvoiceNo != null and bean.poInvoiceNo !=''">
+            and ie_po_inv_net.poInvoiceNo like '%${bean.poInvoiceNo}%'
+        </if>
+
+
+        <if test='bean.poInvoiceType != null and bean.poInvoiceType =="I"'>
+            and (ie_po_inv_net.poinvtype = '01' or
+            ie_po_inv_net.poinvtype = '08' or
+            ie_po_inv_net.poinvtype = '31' )
+        </if>
+
+        <if test='bean.poInvoiceType != null and bean.poInvoiceType =="C"'>
+            and ( ie_po_inv_net.poinvtype = '04' or
+            ie_po_inv_net.poinvtype = '10' )
+
+        </if>
+
+        <if test="bean.coNameJc != null and bean.coNameJc !=''">
+            and ( ie_po_inv_net.buyerName = #{bean.coNameJc})
+        </if>
+
+        <if test="bean.salerName != null and bean.salerName !=''">
+            and ( ie_po_inv_net.salername like '%${bean.salerName}%')
+        </if>
+
+        <if test="bean.salerTaxNo != null and bean.salerTaxNo !=''">
+            and ( ie_po_inv_net.salertaxno like '%${bean.salerTaxNo}%')
+        </if>
+
+        <if test="bean.rzFlag != null and bean.rzFlag !=''">
+            and ( isnull(ie_po_inv_net.rz_flag,'0') = #{bean.rzFlag})
+        </if>
+
+        <if test="bean.erpInvClass != null and bean.erpInvClass !=''">
+            and ( ie_po_inv_net.erpInvClass = #{bean.erpInvClass})
+        </if>
+
+        <if test="bean.beginRlDate != null and bean.beginRlDate !=''">
+            and ( ie_po_inv_net.rl_datetime &gt;= #{bean.beginRlDate})
+        </if>
+
+        <if test="bean.endRlDate != null and bean.endRlDate !=''">
+            and ( ie_po_inv_net.rl_datetime &lt;= #{bean.endRlDate})
+        </if>
+
+        <if test="bean.beginPoInvoiceDate != null and bean.beginPoInvoiceDate !=''">
+            and ( ie_po_inv_net.poinvoiceDate &gt;= #{bean.beginPoInvoiceDate})
+        </if>
+
+        <if test="bean.endPoInvoiceDate != null and bean.endPoInvoiceDate !=''">
+            and ( ie_po_inv_net.poinvoiceDate &lt;= #{bean.endPoInvoiceDate})
+        </if>
+
+
+        AND ${bean.dataShareStr}
+
+        <if test="bean.sqlInitStr != null and bean.sqlInitStr !=''">
+            and ${bean.sqlInitStr}
+        </if>
+
+        order by ie_po_inv_net.poinvoiceDate desc
+
+    </select>
+
+    <select id="selectItem2ByCodeNo" resultType="org.dromara.system.domain.form.ErpIePoInvm2Vo">
+        SELECT IE_PoinvoiceM1.POMId,
+               IE_PoinvoiceM1.POInvoiceNo,
+               IE_PoinvoiceM1.PONo,
+               IE_PoinvoiceM1.WareHsId,
+               IE_PoinvoiceM1.WareHsNo,
+               IE_PoinvoiceM1.TotalAmount,
+               IE_PoinvoiceM1.Postateflag,
+               IE_PoinvoiceM1.invoiceno,
+               IE_PoinvoiceM1.confirmno,
+               hr_employeex.employeeName as consignName,
+               IE_PoinvoiceM1.consignid,
+               IE_PoinvoiceM1.pdtname,
+               IE_PoinvoiceM1.pdtcodec,
+               IE_PoinvoiceM1.notequantity,
+               IE_PoinvoiceM1.noteuom,
+               IE_PoinvoiceM1.noteamount,
+               IE_PoinvoiceM1.appquantity,
+               IE_PoinvoiceM1.appuom,
+               IE_PoinvoiceM1.dtra,
+               IE_PoinvoiceM1.atr,
+               IE_PoinvoiceM1.jsamount,
+               IE_PoinvoiceM1.seamount,
+               IE_PoinvoiceM1.dzflag,
+               IE_PoinvoiceM1.invmid,
+               IE_PoinvoiceM1.serverflag
+        FROM IE_PoinvoiceM1
+                 inner join hr_employeex on hr_employeex.EmployeeID = IE_PoinvoiceM1.consignid
+        WHERE (dbo.IE_PoinvoiceM1.fp_dm = #{code} and dbo.IE_PoinvoiceM1.fp_hm = #{no})
+          AND (POInvoiceNo IS NOT NULL)
+
+    </select>
+    <select id="selectClaimList" resultType="org.dromara.system.domain.vo.IePoInvNetClaimVo">
+        select *
+        from [dbo].[f_get_inv_net](#{querySql})
+    </select>
+
+    <select id="selectCrossCheckingDecByInvoiceNo"
+            resultType="org.dromara.system.domain.form.ErpDiCheckingDecDto">
+        SELECT IE_INVOICES.invoiceNo,
+               IE_INVOICES.currencyCode,
+               IE_INVOICES.customerNo,
+               IE_INVOICES.coNameE,
+               IE_INVOICES.employeeId,
+               IE_INVOICES.deptId,
+               IE_INVOICES.empId,
+               IE_INVOICES.expNoticNo,
+               IE_INVOICES.coNameJc,
+               IE_INVOICES.invoiceNo1,
+               ie_invoicem.invoiceMid,
+               ie_invoicem.pdtId,
+               ie_invoicem.pdtNo1,
+               ie_invoicem.pdtName,
+               dbo.f_get_string_trim(ie_invoicem.pdtName) as 'hxPdtName' , ie_invoicem.pdtNameE,
+               ie_invoicem.pdtCodeC,
+               ie_invoicem.specificatione,
+               ie_invoicem.unitPrice,
+               isnull(ie_invoicem.gqty, 0.00)    as gQty,
+               isnull(ie_invoicem.gunit, '')     as gUnit,
+               isnull(ie_invoicem.qty_1, 0.00)   as qty1,
+               isnull(ie_invoicem.uom_1, '')     as uom1,
+               isnull(ie_invoicem.qty_2, 0.00)   as qty2,
+               isnull(ie_invoicem.uom_2, '')     as uom2,
+               isnull(ie_invoicem.hx_qty, 0.00)  as hxQty,
+               isnull(ie_invoicem.hx_unit, '')   as hxUnit,
+               isnull(ie_invoicem.sum_qty, 0.00) as sumQty,
+               ie_dechead.entry_id as 'entryId', 0 as 'nowQty', ie_invoices1.exportDate,
+               ie_invcontactinfo.coNameC,
+               ie_invoicem.gno,
+               hr_employeex.EmployeeName as employeeName,
+               hr_employeex.jobdutyid,
+               hr2.EmployeeName as jobDutyName,
+               hr1.EmployeeName as empName,
+               dept.deptName as deptName
+        FROM ie_invoicem
+                 inner join IE_INVOICES on ie_invoices.invoiceno = ie_invoicem.invoiceno
+                 inner join ie_dechead on ie_dechead.invoiceno = IE_INVOICES.invoiceno and ie_dechead.matchflag = 1
+                 inner join hr_employeex on hr_employeex.EmployeeID = ie_dechead.employeeid
+                 inner join hr_employeex hr2 on hr2.EmployeeID = hr_employeex.jobdutyid
+                 inner join hr_employeex hr1 on hr1.EmployeeID = IE_INVOICES.empId
+                 inner join HR_DepartmentX dept on dept.deptId =  IE_INVOICES.deptId
+                 inner join ie_Invoices1 on ie_invoices1.InvoiceNo = IE_INVOICES.InvoiceNo
+                 inner join ie_invcontactinfo
+                            on ie_invcontactinfo.Controla = 'b' and ie_invcontactinfo.InvoiceNo = IE_INVOICES.InvoiceNo
+        where ie_invoiceM.ObjectNo = 'ED11'
+          and ie_invoicem.hx_flag &lt;&gt; 3
+          and (ie_invoicem.hx_qty = 0.00 or ie_invoicem.hx_qty &lt; ie_invoicem.sum_qty)
+          and ie_dechead.employeeid &lt;&gt; 0
+          and ie_dechead.invoiceno = #{invoiceNo}
+        order by ie_invoices1.exportDate, ie_dechead.entry_id desc
+
+    </select>
+
+
+    <select id="selectCrossCheckingDec" resultType="org.dromara.system.domain.form.ErpDiCheckingDecDto">
+        SELECT IE_INVOICES.invoiceNo,
+        IE_INVOICES.currencyCode,
+        IE_INVOICES.customerNo,
+        IE_INVOICES.coNameE,
+        IE_INVOICES.employeeId,
+        IE_INVOICES.deptId,
+        IE_INVOICES.empId,
+        IE_INVOICES.expNoticNo,
+        IE_INVOICES.coNameJc,
+        IE_INVOICES.invoiceNo1,
+        ie_invoicem.invoiceMid,
+        ie_invoicem.pdtId,
+        ie_invoicem.pdtNo1,
+        ie_invoicem.pdtName,
+        dbo.f_get_string_trim(ie_invoicem.pdtName) as 'hxPdtName' ,
+        ie_invoicem.pdtNameE,
+        ie_invoicem.pdtCodeC,
+        ie_invoicem.specificatione,
+        ie_invoicem.unitPrice,
+        isnull(ie_invoicem.gqty, 0.00) as gQty,
+        isnull(ie_invoicem.gunit, '') as gUnit,
+        isnull(ie_invoicem.qty_1, 0.00) as qty1,
+        isnull(ie_invoicem.uom_1, '') as uom1,
+        isnull(ie_invoicem.qty_2, 0.00) as qty2,
+        isnull(ie_invoicem.uom_2, '') as uom2,
+        isnull(ie_invoicem.hx_qty, 0.00) as hxQty,
+        isnull(ie_invoicem.hx_unit, '') as hxUnit,
+        isnull(ie_invoicem.sum_qty, 0.00) as sumQty,
+        ie_dechead.entry_id as 'entryId',
+        0 as 'nowQty',
+        ie_invoices1.exportDate,
+        ie_invcontactinfo.coNameC,
+        ie_invoicem.gno,
+        hr_employeex.jobdutyid,
+
+        hr_employeex.EmployeeName as employeeName,
+        hr1.EmployeeName as empName,
+        hr2.EmployeeName as jobDutyName,
+        dept.deptName as deptName
+
+        FROM ie_invoicem
+        inner join IE_INVOICES on ie_invoices.invoiceno = ie_invoicem.invoiceno
+        inner join ie_dechead on ie_dechead.invoiceno = IE_INVOICES.invoiceno and ie_dechead.matchflag = 1
+        inner join hr_employeex on hr_employeex.EmployeeID = ie_dechead.employeeid
+        inner join hr_employeex hr2 on hr2.EmployeeID = hr_employeex.jobdutyid
+        inner join hr_employeex hr1 on hr1.EmployeeID = IE_INVOICES.empId
+        inner join HR_DepartmentX dept on dept.deptId =  IE_INVOICES.deptId
+        inner join ie_Invoices1 on ie_invoices1.InvoiceNo = IE_INVOICES.InvoiceNo
+
+        inner join ie_invcontactinfo
+        on ie_invcontactinfo.Controla = 'b' and ie_invcontactinfo.InvoiceNo = IE_INVOICES.InvoiceNo
+
+        where ie_invoiceM.ObjectNo='ED11' and isnull(ie_invoicem.hx_flag,0) &lt;&gt; 3
+        and (isnull(ie_invoicem.hx_qty,0) = 0.00 or isnull(ie_invoicem.hx_qty,0)  &lt; isnull(ie_invoicem.sum_qty,0) )
+
+        <if test="bean.invoiceNo != null and bean.invoiceNo !=''">
+            and ie_dechead.invoiceNo like '%${bean.invoiceNo}%'
+        </if>
+        <if test="bean.entryId != null and bean.entryId !=''">
+            and ie_dechead.entry_id like '%${bean.entryId}%'
+        </if>
+        and ie_dechead.employeeid &lt;&gt; 0
+        and ${bean.dataShareStr}
+        order by ie_invoices1.exportDate ,ie_dechead.entry_id desc
+
+    </select>
+    <select id="selectCrossCheckingInv" resultType="org.dromara.system.domain.form.ErpDiCheckingInvDto">
+        select ie_po_inv_net.pkid,
+               ie_po_inv_m_net.pkid                 as mpkid,
+               ie_po_inv_net.poinvoiceno,
+               ie_po_inv_net.poinvoiceCode,
+               ie_po_inv_net.orgcono,
+               ie_po_inv_net.orgno,
+               ie_po_inv_net.employeeno,
+               ie_po_inv_net.empno,
+               ie_po_inv_m_net.detailno,
+               ie_po_inv_net.poinvoiceDate,
+               ie_po_inv_net.erpInvType,
+               ie_po_inv_net.salerName1,
+               ie_po_inv_net.saler_vendorno,
+               ie_po_inv_m_net.pdtname,
+               ie_po_inv_m_net.detailAmount,
+               ie_po_inv_m_net.taxAmount,
+               ie_po_inv_m_net.spec,
+               ie_po_inv_m_net.unit,
+               ie_po_inv_m_net.qty,
+               ie_po_inv_m_net.taxRate,
+               ie_po_inv_m_net.unitPrice,
+               ie_po_inv_net.buyername,
+               ie_po_inv_net.poinvtype,
+               ie_po_inv_net.rl_type,
+               ie_po_inv_net.erpInvType,
+               isnull(ie_po_inv_m_net.qty_gx, 0.00) as qty_gx,
+               dbo.f_get_string_trim(ie_po_inv_m_net.pdtName) as 'hxPdtName',
+               hr_employeex.EmployeeName as employeeName,
+               hr1.EmployeeName as empName,
+               dept.deptName as deptName
+        from ie_po_inv_net
+         inner join ie_po_inv_m_net on   ie_po_inv_net.poinvoiceno = ie_po_inv_m_net.poinvoiceno
+            and ie_po_inv_net.poinvoiceCode = ie_po_inv_m_net.poinvoiceCode
+         inner join hr_employeex on ie_po_inv_net.employeeno = hr_employeex.employeeid
+         inner join hr_employeex hr1 on  ie_po_inv_net.empno = hr1.EmployeeID
+         inner join HR_DepartmentX dept on  ie_po_inv_net.orgno =  dept.deptId
+        where
+          ie_po_inv_net.poinvtype in ('01', '08', '31', '185')
+          and ie_po_inv_net.erpInvClass = '货物'
+          and ie_po_inv_net.buyername = #{coNameC}
+          and ie_po_inv_m_net.qty &gt; 0.00
+          and ie_po_inv_m_net.qty_gx = 0.00
+          and (ie_po_inv_net.employeeNo = #{userId} or ie_po_inv_net.empNo = #{userId})
+          and ie_po_inv_net.employeeno = #{employeeId}
+          and ${pdtSqlStr}
+
+    </select>
+
+
+    <select id="selectCrossCheckingInvAll" resultType="org.dromara.system.domain.form.ErpDiCheckingInvDto">
+        select ie_po_inv_net.pkid,
+               ie_po_inv_m_net.pkid                 as mpkid,
+               ie_po_inv_net.poinvoiceno,
+               ie_po_inv_net.poinvoiceCode,
+               ie_po_inv_net.orgcono,
+               ie_po_inv_net.orgno,
+               ie_po_inv_net.employeeno,
+               ie_po_inv_net.empno,
+               ie_po_inv_m_net.detailno,
+               ie_po_inv_net.poinvoiceDate,
+               ie_po_inv_net.salerName1,
+               ie_po_inv_net.saler_vendorno,
+               ie_po_inv_m_net.pdtname,
+               ie_po_inv_m_net.detailAmount,
+               ie_po_inv_net.erpInvType,
+               ie_po_inv_m_net.taxAmount,
+               ie_po_inv_m_net.spec,
+               ie_po_inv_m_net.unit,
+               ie_po_inv_m_net.qty,
+               ie_po_inv_m_net.taxRate,
+               ie_po_inv_m_net.unitPrice,
+               ie_po_inv_net.buyername,
+               ie_po_inv_net.poinvtype,
+               ie_po_inv_net.rl_type,
+               ie_po_inv_net.erpInvType,
+               isnull(ie_po_inv_m_net.qty_gx, 0.00) as qty_gx,
+               dbo.f_get_string_trim(ie_po_inv_m_net.pdtName) as 'hxPdtName',
+               hr_employeex.EmployeeName as employeeName,
+               hr1.EmployeeName as empName,
+               dept.deptName as deptName
+        from ie_po_inv_net
+                 inner join ie_po_inv_m_net on   ie_po_inv_net.poinvoiceno = ie_po_inv_m_net.poinvoiceno
+                and ie_po_inv_net.poinvoiceCode = ie_po_inv_m_net.poinvoiceCode
+                 inner join hr_employeex on ie_po_inv_net.employeeno = hr_employeex.employeeid
+                 inner join hr_employeex hr1 on  ie_po_inv_net.empno = hr1.EmployeeID
+                 inner join HR_DepartmentX dept on  ie_po_inv_net.orgno =  dept.deptId
+        where   ie_po_inv_net.poinvtype in ('01', '08', '31', '185')
+          and ie_po_inv_net.erpInvClass = '货物'
+          and ie_po_inv_m_net.qty &gt; 0.00
+          and ie_po_inv_m_net.qty_gx = 0.00
+          and (ie_po_inv_net.employeeNo = #{userId} or ie_po_inv_net.empNo = #{userId})
+    </select>
+
+
+    <select id="selectCrossCheckingInvByCodeNo"
+            resultType="org.dromara.system.domain.form.ErpDiCheckingInvDto">
+        select ie_po_inv_net.pkid,
+               ie_po_inv_m_net.pkid                 as mpkid,
+               ie_po_inv_net.poinvoiceno,
+               ie_po_inv_net.poinvoiceCode,
+               ie_po_inv_net.orgcono,
+               ie_po_inv_net.orgno,
+               ie_po_inv_net.employeeno,
+               ie_po_inv_net.empno,
+               ie_po_inv_m_net.detailno,
+               ie_po_inv_net.poinvoiceDate,
+               ie_po_inv_net.salerName1,
+               ie_po_inv_net.saler_vendorno,
+               ie_po_inv_m_net.pdtname,
+               ie_po_inv_m_net.detailAmount,
+               ie_po_inv_m_net.taxAmount,
+               ie_po_inv_m_net.spec,
+               ie_po_inv_m_net.unit,
+               ie_po_inv_m_net.qty,
+               ie_po_inv_m_net.taxRate,
+               ie_po_inv_m_net.unitPrice,
+               ie_po_inv_net.buyername,
+               ie_po_inv_net.poinvtype,
+               ie_po_inv_net.rl_type,
+               ie_po_inv_net.erpInvType,
+               isnull(ie_po_inv_m_net.qty_gx, 0.00) as qty_gx,
+               dbo.f_get_string_trim(ie_po_inv_m_net.pdtName) as 'hxPdtName',
+               hr_employeex.EmployeeName as employeeName,
+               hr1.EmployeeName as empName,
+               dept.deptName as deptName
+        from ie_po_inv_net
+                 inner join ie_po_inv_m_net on   ie_po_inv_net.poinvoiceno = ie_po_inv_m_net.poinvoiceno
+            and ie_po_inv_net.poinvoiceCode = ie_po_inv_m_net.poinvoiceCode
+                 inner join hr_employeex on ie_po_inv_net.employeeno = hr_employeex.employeeid
+                 inner join hr_employeex hr1 on  ie_po_inv_net.empno = hr1.EmployeeID
+                 inner join HR_DepartmentX dept on  ie_po_inv_net.orgno =  dept.deptId
+        where   ie_po_inv_net.poinvtype in ('01', '08', '31', '185')
+          and ie_po_inv_net.erpInvClass = '货物'
+          and ie_po_inv_net.poinvoiceCode = #{code}
+          and ie_po_inv_net.poinvoiceNo = #{no}
+          and ie_po_inv_m_net.qty &gt; 0.00
+
+
+    </select>
+    <select id="selectSalerVendorInfo" resultType="java.util.Map">
+        select *
+        from f_get_inv_vendorno(#{salerName}, #{salerTaxNo})
+    </select>
+    <select id="selectCrossCheckingDecByInvoiceNoById"
+            resultType="org.dromara.system.domain.form.ErpDiCheckingDecDto">
+        SELECT IE_INVOICES.invoiceNo,
+        IE_INVOICES.currencyCode,
+        IE_INVOICES.customerNo,
+        IE_INVOICES.coNameE,
+        IE_INVOICES.employeeId,
+        IE_INVOICES.deptId,
+        IE_INVOICES.empId,
+        IE_INVOICES.expNoticNo,
+        IE_INVOICES.coNameJc,
+        IE_INVOICES.invoiceNo1,
+        ie_invoicem.invoiceMid,
+        ie_invoicem.pdtId,
+        ie_invoicem.pdtNo1,
+        ie_invoicem.pdtName,
+        dbo.f_get_string_trim(ie_invoicem.pdtName) as 'hxPdtName' ,
+        ie_invoicem.pdtNameE,
+        ie_invoicem.pdtCodeC,
+        ie_invoicem.specificatione,
+        ie_invoicem.unitPrice,
+        isnull(ie_invoicem.gqty, 0.00) as gQty,
+        isnull(ie_invoicem.gunit, '') as gUnit,
+        isnull(ie_invoicem.qty_1, 0.00) as qty1,
+        isnull(ie_invoicem.uom_1, '') as uom1,
+        isnull(ie_invoicem.qty_2, 0.00) as qty2,
+        isnull(ie_invoicem.uom_2, '') as uom2,
+        isnull(ie_invoicem.hx_qty, 0.00) as hxQty,
+        isnull(ie_invoicem.hx_unit, '') as hxUnit,
+        isnull(ie_invoicem.sum_qty, 0.00) as sumQty,
+        ie_dechead.entry_id as 'entryId',
+        0 as 'nowQty',
+        ie_invoices1.exportDate,
+        ie_invcontactinfo.coNameC,
+        ie_invoicem.gno,
+        hr_employeex.jobdutyid
+        FROM ie_invoicem
+        inner join IE_INVOICES on ie_invoices.invoiceno = ie_invoicem.invoiceno
+        inner join ie_dechead on ie_dechead.invoiceno = IE_INVOICES.invoiceno and ie_dechead.matchflag = 1
+        inner join hr_employeex on hr_employeex.EmployeeID = ie_dechead.employeeid
+        inner join ie_Invoices1 on ie_invoices1.InvoiceNo = IE_INVOICES.InvoiceNo
+        inner join ie_invcontactinfo
+        on ie_invcontactinfo.Controla = 'b' and ie_invcontactinfo.InvoiceNo = IE_INVOICES.InvoiceNo
+        where ie_invoiceM.ObjectNo = 'ED11'
+        and ie_invoicem.hx_flag &lt;&gt; 3
+        and (ie_invoicem.hx_qty = 0.00 or ie_invoicem.hx_qty &lt; ie_invoicem.sum_qty)
+        and ie_dechead.employeeid &lt;&gt; 0
+        and ie_dechead.invoiceno = #{invoiceNo}
+        AND ie_invoicem.invoiceMid IN
+        <foreach item="item" index="index" collection="ids" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        order by ie_invoices1.exportDate, ie_dechead.entry_id desc
+    </select>
+
+    <select id="selectDtraEntity" resultType="org.dromara.system.domain.proc.HscodeDtraEntity">
+        select pkid,
+               cnt,
+               code,
+               name,
+               dwcode,
+               unit,
+               sz,
+               atr,
+               atr1,
+               dtra,
+               dtra1,
+               clde,
+               cjdl,
+               st_date,
+               end_date
+        from f_get_hscode_taxrate_new1(#{hsCode}, #{ieDate}, #{atr})
+    </select>
+
+
+</mapper>

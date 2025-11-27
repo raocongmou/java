@@ -1,0 +1,22 @@
+student: {
+       name: zhangsan,
+       age: 15
+}
+
+pets: [dog, cat, peg]
+
+person:
+#  name: 王五
+  age: 80
+  happy: false
+  maps: { key1: val1, key2: val2 }
+  #  lists: [a, b, c, d]
+  lists:
+         - a
+         - b
+         - c
+         - d
+         - f
+  dog:
+         name: 旺财
+         age: 13

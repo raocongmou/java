@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.modules.exchange.rate.mapper.ExchangeRateMapper">
+    <insert id="insertRate">
+        insert into base_exchange_rate
+        (   id,
+            currencyCode,
+            currencyName,
+            publish_time,
+            middle_rate,
+            selling_rate,
+            cash_buying_rate,
+            buying_rate,
+            cash_selling_rate,
+            publish_timestamp,
+            crdate
+        )
+        values
+        (
+         #{id},
+            #{currencyCode},
+            #{currencyName},
+            #{publishTime},
+            #{middleRate},
+            #{sellingRate},
+            #{cashBuyingRate},
+            #{buyingRate},
+            #{cashSellingRate},
+            #{publishTimestamp},
+            #{crdate}
+        )
+    </insert>
+    <update id="updateRate">
+            update base_exchange_rate
+            set
+                currencyCode = #{currencyCode},
+                currencyName = #{currencyName},
+                publish_time = #{publishTime},
+                middle_rate = #{middleRate},
+                selling_rate = #{sellingRate},
+                cash_buying_rate = #{cashBuyingRate},
+                buying_rate = #{buyingRate},
+                cash_selling_rate = #{cashSellingRate},
+                publish_timestamp = #{publishTimestamp},
+                crdate = #{crdate}
+            where id = #{id}
+    </update>
+
+
+    <select id="queryList" resultType="org.dromara.system.modules.exchange.rate.domain.BaseExchangeRateDto">
+        select * from huilv_py
+        <where>
+            <if test="date != '' and date != null">
+                CONVERT(varchar(100), publish_time, 23) =  #{date}
+            </if>
+        </where>
+    </select>
+    <select id="countRateNums" resultType="java.lang.Long">
+        select count(1) from base_exchange_rate
+    </select>
+    <select id="countById" resultType="java.lang.Integer">
+        select count(1) from base_exchange_rate where id = #{id}
+    </select>
+</mapper>

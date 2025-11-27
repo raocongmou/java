@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeJiesuanSMapper">
+
+    <insert id="saveBatchCom" keyProperty="SID" useGeneratedKeys="true">
+        insert into ie_jiesuan_s
+        (
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+
+            )
+        </foreach>
+    </insert>
+    <select id="getInvoList" resultType="org.dromara.system.domain.vo.VIeInvoicesVo">
+        select v_ie_invoices.*,
+        b.employeeid AS empid1,
+        b.employeename AS empid1name
+        from v_ie_invoices
+        LEFT JOIN v_emp a ON v_ie_invoices.EmployeeId = a.employeeid
+        LEFT JOIN v_emp b ON a.emp_settle = b.employeeid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+            AND UPPER ( AUDITSTATU ) IN ( 'Y', 'Y1', 'Y2' )
+            AND status != 'S'
+            AND ( invoicetype = 1 OR invoicetype = 3 )
+            AND invoiceno NOT IN ( SELECT ie_jiesuan_s.invoiceno FROM ie_jiesuan_s )
+            AND ( v_ie_invoices.employeeid IN ( SELECT employeeid FROM HR_EmployeeX WHERE jobdutyid = #{userId} ) )
+        </where>
+    </select>
+    <select id="getJiesuanList" resultType="org.dromara.system.domain.vo.IeJiesuanSVo">
+        select ${fields},
+        (SELECT ROUND(SUM(IE_PaymentM.DueSum * IE_PaymentS.exchrate), 2)
+
+        FROM IE_PaymentM,
+        IE_PaymentS
+        WHERE (IE_PaymentM.PayNo = IE_PaymentS.PayNo)
+        and IE_PaymentM.invoicno = ie_jiesuan_s.invoiceno) as totalDueSum,
+        IE_INVOICES.DiscComm,
+        Pub_CountryX.CountryName AS DiscCommC
+        from v_ie_jiesuan_s ie_jiesuan_s
+        LEFT JOIN IE_INVOICES ON IE_INVOICES.InvoiceNo = ie_jiesuan_s.invoiceno
+        LEFT JOIN Pub_CountryX ON IE_INVOICES.DiscComm = Pub_CountryX.CountryName_e
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+    </select>
+    <select id="queryById" resultType="org.dromara.system.domain.vo.IeJiesuanSVo">
+        SELECT v_ie_jiesuan_s.*,
+               ie_Invoices1.tddate
+        FROM v_ie_jiesuan_s
+        LEFT JOIN ie_Invoices1 ON v_ie_jiesuan_s.invoiceno = ie_Invoices1.InvoiceNo
+        where v_ie_jiesuan_s.SID = #{sid}
+    </select>
+    <select id="kaipiaolist" resultType="java.util.LinkedHashMap">
+        SELECT
+            IE_PoinvoiceS.POInvoiceNo,
+            IE_PoinvoiceS.CoNameE,
+            IE_PoinvoiceS.InvoiceDate,
+            IE_PoinvoiceM1.pdtcodec,
+            IE_PoinvoiceM1.noteamount,
+            IE_PoinvoiceM1.dtra,
+            IE_PoinvoiceM1.atr  ,
+            IE_PoinvoiceS.vendorno,
+            CONVERT(varchar(10),IE_PoinvoiceS.InvoiceDate,120) AS convert_invoiceDate,
+            CONVERT(varchar(10),IE_PoinvoiceS.InvoiceDate,120) AS Issuedate,
+            0.00 as dkmj
+        FROM
+            IE_PoinvoiceS,
+            IE_PoinvoiceM1
+        WHERE
+            ( IE_PoinvoiceS.POInvoiceNo = IE_PoinvoiceM1.POInvoiceNo )
+          AND IE_PoinvoiceM1.invoiceno = #{InvoiceNo}
+          AND (IE_PoinvoiceS.AuditStatu = 'Y' or IE_PoinvoiceS.AuditStatu = 'Y2')
+          AND isnull( IE_PoinvoiceS.contrld, 'N' ) != 'Y'
+        order by IE_PoinvoiceS.InvoiceDate asc
+
+    </select>
+    <select id="getGongsi" resultType="java.util.LinkedHashMap">
+        SELECT
+            CoNameE
+        FROM
+            IE_PoinvoiceM1
+                LEFT JOIN IE_PoinvoiceS ON IE_PoinvoiceM1.POInvoiceNo= IE_PoinvoiceS.POInvoiceNo
+        WHERE IE_PoinvoiceM1.invoiceno = #{InvoiceNo}
+    </select>
+    <select id="fkxxlistforadd" resultType="java.util.HashMap">
+        SELECT a.* FROM (
+        SELECT
+        IE_PaymentS.PayNo,
+        CONVERT(varchar(10),IE_PaymentS.DuePayDate,120) AS DuePayDate,
+        IE_PaymentS.RcvCoName,
+        IE_PaymentS.CurrencyCode,
+        IE_PaymentS.ExchRate,
+        IE_PaymentM.DueSum,
+        IE_PaymentM.PaymentMID,
+        IE_PaymentM.invoicno,
+        IE_PaymentS.companyno,
+        round(isnull(IE_PaymentM.DueSum,0.0) * case isnull(IE_PaymentS.ExchRate,0.0) when 0.0 then 1.0 else IE_PaymentS.ExchRate end,2) as dueamount,
+        dbo.f_get_empinfo(IE_PaymentM.EmployeeID, 'name')     AS EmployeeName,
+        (
+        SELECT SUM
+        ( isnull( ie_jesuan_pay.payrmbamount, 0 ) )
+        FROM
+        ie_jesuan_pay,
+        ie_jiesuan_s
+        WHERE
+        ie_jesuan_pay.sid = ie_jiesuan_s.sid
+        AND ie_jesuan_pay.PaymentMID = IE_PaymentM.PaymentMID
+        AND (
+        ie_jiesuan_s.auditstatus LIKE 'Y%'
+        OR ie_jiesuan_s.auditstatus LIKE 'S%'
+        OR ie_jiesuan_s.auditstatus = 'UP'
+        OR ie_jiesuan_s.auditstatus = 'U1'
+        OR isnull( ie_jiesuan_s.othervarchar2, '' ) = 'Y'
+        )
+        ) AS yjsamount,
+        IE_PaymentS.conamejc,
+        IE_PaymentS.remark,
+        CASE WHEN IE_PaymentM.invoicno IS NOT NULL THEN 0 ELSE 1 END AS invoicno_sort
+        FROM
+        IE_PaymentM,
+        IE_PaymentS
+
+        <where>
+            IE_PaymentM.PayNo = IE_PaymentS.PayNo
+            AND IE_PaymentS.AuditStatus LIKE 'Y%'
+            AND IE_PaymentM.AcctCode = '1'
+            AND IE_PaymentS.conamejc = #{ieInvoices.conamejc}
+            AND IE_PaymentM.Employeeid = #{ieInvoices.EmployeeId}
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+        ) a  WHERE (dueamount-ISNULL(yjsamount, 0)) > 0
+        ORDER BY a.invoicno_sort, a.DuePayDate
+
+
+    </select>
+    <select id="feiyonglist" resultType="java.util.LinkedHashMap">
+        SELECT IE_PaymentS.RcvCoName,
+               IE_PaymentM.PayItem,
+               IE_PaymentM.paytype,
+               (IE_PaymentM.DueSum * IE_PaymentS.exchrate) as DueSum,
+               dbo.f_get_empinfo(IE_PaymentM.employeeid, 'name')     AS EmployeeName,
+               dbo.f_get_empinfo ( IE_PaymentM.employeeid, 'no' ) AS Employeeno,
+               dbo.f_get_deptinfo(IE_PaymentM.deptid, 'name') AS deptname,
+               IE_PaymentS.PayNo,
+               IE_PaymentM.deptid,
+               IE_PaymentM.employeeid,
+               CONVERT(varchar(10),IE_PaymentS.DuePayDate,120) AS DuePayDate,
+               IE_PaymentS.exchrate,
+               IE_PaymentS.companyno,
+               CASE IE_PaymentM.paytype
+                   WHEN 1 THEN  N'成本支出'
+                   ELSE N'利润支出' END AS paytypetitle
+        FROM IE_PaymentM,
+             IE_PaymentS
+        WHERE (IE_PaymentM.PayNo = IE_PaymentS.PayNo)
+          and IE_PaymentS.auditstatus like 'Y%'
+          and IE_PaymentM.acctcode = '0'
+          and IE_PaymentM.invoicno = #{InvoiceNo}
+    </select>
+    <select id="qitafeiyong" resultType="java.util.LinkedHashMap">
+        SELECT SUM
+               ( isnull( ie_paymentm.duesum, 0 ) * isnull( ie_payments.exchrate, 1 ) ) AS payitemsum,
+            SUM
+               ( isnull( ie_paymentm.duesum, 0 )) AS payitemsumNoex
+             ,ie_paymentm.payitem
+        FROM
+            ie_payments,
+            ie_paymentm
+        WHERE
+            ie_payments.payno = ie_paymentm.payno
+          AND ie_payments.auditstatus LIKE 'Y%'
+          AND ie_paymentm.acctcode = '0'
+          AND ie_paymentm.invoicno = #{InvoiceNo}
+
+        GROUP BY ie_paymentm.payitem
+    </select>
+    <select id="getTsAmount" resultType="java.lang.Double">
+        SELECT sum(isnull(taxamount, 0.0) + isnull(taxamount1, 0.0)) as sunnum
+        from IE_DrawbackS_Import
+        where left (ltrim(rtrim(cusno)), 18) = #{bgdh}
+    </select>
+    <select id="spIeWtfWlzNew" resultType="java.util.LinkedHashMap">
+        {call dbo.sp_ie_wtf_wlz_new(#{ EmployeeId ,mode=IN })}
+    </select>
+    <select id="spIeInvoiceWlz" resultType="java.util.LinkedHashMap">
+        {call dbo.sp_ie_invoice_wlz(#{ EmployeeId ,mode=IN })}
+    </select>
+    <select id="sumTaxamt" resultType="java.lang.Double">
+        Select ISNULL(sum(isnull(b.ts_amt, 0.0)), 0) 'ts_amt' From ts_ckhw a,ts_jxhw b
+        Where a.sb_flag = 1 And a.relno = b.relno And a.cocode = b.cocode And Left(Rtrim(Ltrim(a.bgd)),18)= #{bgdh};
+    </select>
+    <select id="sumTaxamount" resultType="java.lang.Double">
+        Select ISNULL(sum(ISNULL(taxamount,8)),0) From IE_DrawbackS_Import
+        Where invoiceno = #{invoiceno} and LEFT(rtrim(rtrim(cusno)),18)= #{bgdh};
+    </select>
+    <select id="checkfenkongdan" resultType="java.util.LinkedHashMap">
+        SELECT COUNT(*) as llcount,
+               MAX (docno) as ls_docno
+        FROM
+            ie_windcontrols
+        WHERE
+            sourcetype = 'JSD'
+          AND isnull( auditflag, 0 ) = 0
+          AND isnull( flag1, 0 ) = 1
+          AND invoiceno = #{invoiceno}
+    </select>
+    <select id="checkpaystatus" resultType="java.util.LinkedHashMap">
+        select COUNT(*) ll_countpay
+        FROM
+            ie_payments,
+            ie_paymentm
+        WHERE
+            ie_payments.payno = ie_paymentm.payno
+          AND ie_paymentm.invoicno = #{invoiceno}
+          AND ie_payments.auditstatus IN ( 'S', 'S1', 'UP', 'U1' )
+    </select>
+    <select id="checkshuidan" resultType="java.util.HashMap">
+        SELECT
+            ie_settlements.exchangerate,
+            ie_settlementM.settlementmoney,
+            ie_settlementM.pkid,
+            (
+                SELECT SUM
+                       ( isnull( ie_jesuan_set.setrmbamount, 0 ) )
+                FROM
+                    ie_jesuan_set,
+                    ie_jiesuan_s
+                WHERE
+                    ie_jesuan_set.sid = ie_jiesuan_s.sid
+                  AND ie_jesuan_set.pkid = ie_settlementM.pkid
+                  AND (
+                    ie_jiesuan_s.auditstatus LIKE 'Y%'
+                        OR ie_jiesuan_s.auditstatus LIKE 'S%'
+                        OR ie_jiesuan_s.auditstatus = 'UP'
+                        OR ie_jiesuan_s.auditstatus = 'U1'
+                        OR isnull( ie_jiesuan_s.othervarchar2, '' ) = 'Y'
+                    )
+            ) AS yjsamount
+        FROM
+            ie_settlementM,
+            ie_settlements
+        <where>
+            ie_settlementM.fpkid = ie_settlements.pkid
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="checkfukuan" resultType="java.util.HashMap">
+        SELECT
+            round(
+                isnull( IE_PaymentM.DueSum, 0.0 ) *
+                CASE
+                    isnull( IE_PaymentS.ExchRate, 0.0 )
+                    WHEN 0.0 THEN
+                        1.0 ELSE IE_PaymentS.ExchRate
+                    END,
+                2
+            ) AS dueamount,
+            (
+                SELECT SUM
+                       ( isnull( ie_jesuan_pay.payrmbamount, 0 ) )
+                FROM
+                    ie_jesuan_pay,
+                    ie_jiesuan_s
+                WHERE
+                    ie_jesuan_pay.sid = ie_jiesuan_s.sid
+                  AND ie_jesuan_pay.PaymentMID = IE_PaymentM.PaymentMID
+                  AND (
+                    ie_jiesuan_s.auditstatus LIKE 'Y%'
+                        OR ie_jiesuan_s.auditstatus LIKE 'S%'
+                        OR ie_jiesuan_s.auditstatus = 'UP'
+                        OR ie_jiesuan_s.auditstatus = 'U1'
+                        OR isnull( ie_jiesuan_s.othervarchar2, '' ) = 'Y'
+                    )
+            ) AS yjsamount
+        FROM
+            IE_PaymentM,
+            IE_PaymentS
+        <where>
+            IE_PaymentM.PayNo = IE_PaymentS.PayNo
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+    <select id="checkfukuanForAudit" resultType="java.util.HashMap">
+        SELECT
+        round(
+        isnull( IE_PaymentM.DueSum, 0.0 ) *
+        CASE
+        isnull( IE_PaymentS.ExchRate, 0.0 )
+        WHEN 0.0 THEN
+        1.0 ELSE IE_PaymentS.ExchRate
+        END,
+        2
+        ) AS dueamount,
+        (
+        SELECT SUM
+        ( isnull( ie_jesuan_pay.payrmbamount, 0 ) )
+        FROM
+        ie_jesuan_pay,
+        ie_jiesuan_s
+        WHERE
+        ie_jesuan_pay.sid = ie_jiesuan_s.sid
+        AND ie_jesuan_pay.PaymentMID = IE_PaymentM.PaymentMID
+        AND (
+        ie_jiesuan_s.auditstatus LIKE 'Y%'
+        )
+        ) AS yjsamount
+        FROM
+        IE_PaymentM,
+        IE_PaymentS
+        <where>
+            IE_PaymentM.PayNo = IE_PaymentS.PayNo
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="initxinwlz" resultType="java.util.HashMap">
+        {call dbo.pro_ie_consign_account_view(#{ EmployeeId ,mode=IN },#{ type ,mode=IN })}
+    </select>
+    <select id="getSumData" resultType="java.util.HashMap">
+        SELECT
+            ${filed}
+        FROM
+            xinwlz_jiesuan
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+        GROUP BY
+            employeeid;
+    </select>
+    <select id="getJiezhuan" resultType="org.dromara.system.domain.IeConsignJzdetail">
+        SELECT
+        *
+        FROM
+        ie_consign_jzdetail
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+
+    </select>
+    <select id="getSumDataAll" resultType="java.util.HashMap">
+        SELECT
+        ${filed}
+        FROM
+        xinwlz_jiesuan_all
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+        GROUP BY
+        employeeid;
+    </select>
+
+
+
+</mapper>

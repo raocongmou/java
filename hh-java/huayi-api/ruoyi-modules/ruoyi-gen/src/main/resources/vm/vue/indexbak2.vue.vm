@@ -1,0 +1,496 @@
+<template>
+    <div class="p-2">
+        <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
+            <div v-show="showSearch" class="mb-[10px] form-card">
+                <el-card ref="formCardRef" shadow="hover">
+                    <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+                        <div>
+                            #foreach($column in $columns)
+                                #if($column.query)
+                                    #set($dictType=$column.dictType)
+                                    #set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+                                    #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                                    #if($parentheseIndex != -1)
+                                        #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                                    #else
+                                        #set($comment=$column.columnComment)
+                                    #end
+                                    #if($column.htmlType == "input" || $column.htmlType == "textarea")
+                                        <el-form-item label="${comment}" prop="${column.javaField}">
+                                            <el-input v-model="queryParams.${column.javaField}" placeholder="请输入${comment}" clearable @keyup.enter="handleQuery" />
+                                        </el-form-item>
+                                    #elseif(($column.htmlType == "select" || $column.htmlType == "radio") && "" != $dictType)
+                                        <el-form-item label="${comment}" prop="${column.javaField}">
+                                            <el-select v-model="queryParams.${column.javaField}" placeholder="请选择${comment}" clearable >
+                                                <el-option v-for="dict in ${dictType}" :key="dict.value" :label="dict.label" :value="dict.value"/>
+                                            </el-select>
+                                        </el-form-item>
+                                    #elseif(($column.htmlType == "select" || $column.htmlType == "radio") && $dictType)
+                                        <el-form-item label="${comment}" prop="${column.javaField}">
+                                            <el-select v-model="queryParams.${column.javaField}" placeholder="请选择${comment}" clearable >
+                                                <el-option label="请选择字典生成" value="" />
+                                            </el-select>
+                                        </el-form-item>
+                                    #elseif($column.htmlType == "datetime" && $column.queryType != "BETWEEN")
+                                        <el-form-item label="${comment}" prop="${column.javaField}">
+                                            <el-date-picker clearable
+                                                            v-model="queryParams.${column.javaField}"
+                                                            type="date"
+                                                            value-format="YYYY-MM-DD"
+                                                            placeholder="请选择${comment}"
+                                            />
+                                        </el-form-item>
+                                    #elseif($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+                                        <el-form-item label="${comment}" style="width: 308px">
+                                            <el-date-picker
+                                                v-model="dateRange${AttrName}"
+                                                value-format="YYYY-MM-DD HH:mm:ss"
+                                                type="daterange"
+                                                range-separator="-"
+                                                start-placeholder="开始日期"
+                                                end-placeholder="结束日期"
+                                                :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
+                                            />
+                                        </el-form-item>
+                                    #end
+                                #end
+                            #end
+                        </div>
+                        <el-form-item>
+                            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+                            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+                        </el-form-item>
+                    </el-form>
+                </el-card>
+            </div>
+        </transition>
+
+        <el-card shadow="hover">
+            <vxe-grid
+                ref="tableRef"
+                :height="tableHeight"
+                v-bind="gridOptions"
+                :footer-data="footerData"
+                @checkbox-change="handleSelectionChange"
+                @checkbox-all="handleSelectionAll"
+                @column-dragend="columnDragendEvent"
+            >
+
+                <template #toolbar_buttons>
+                    <el-button v-hasPermi="['${moduleName}:${businessName}:detail']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+                    <el-button v-hasPermi="['${moduleName}:${businessName}:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
+                    >修改</el-button
+                    >
+                    <el-button v-hasPermi="['${moduleName}:${businessName}:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"
+                    >删除</el-button
+                    >
+                    <el-button v-hasPermi="['${moduleName}:${businessName}:export']" type="warning" plain icon="Download" @click="handleExport">导出</el-button>
+                </template>
+                <template #tools>
+                    <right-toolbar v-model:showSearch="showSearch" @query-table="getList"></right-toolbar>
+                </template>
+
+                #foreach($column in $columns)
+                    #set($dictType=$column.dictType)
+                    #if("" != $dictType && $column.javaField == "auditstatus")
+                        <template #${column.javaField}_default="{ row }">
+                            <dict-tag v-if="row.${column.javaField}" :options="wf_business_status" :value="row.${column.javaField}" resizable />
+                            <el-tag v-if="!row.${column.javaField}" type="info">未知选项</el-tag>
+                        </template>
+                    #end
+                #end
+
+
+                <template #operate_default="{ row }">
+                    <el-tooltip content="修改" placement="top">
+                        <el-button v-hasPermi="['${moduleName}:${businessName}:edit']" link type="primary" icon="Edit" @click="handleUpdate(row)"></el-button>
+                    </el-tooltip>
+                    <el-tooltip content="删除" placement="top">
+                        <el-button v-hasPermi="['${moduleName}:${businessName}:remove']" link type="primary" icon="Delete" @click="handleDelete(row)"></el-button>
+                    </el-tooltip>
+                    <el-dropdown>
+            <span class="el-dropdown-link">
+              <el-icon><More /></el-icon>
+            </span>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item @click="handleClick">Action 1</el-dropdown-item>
+                                <el-dropdown-item>Action 2</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+                </template>
+
+            </vxe-grid>
+
+            <pagination
+                v-show="total > 0"
+                v-model:page="queryParams.pageNum"
+                v-model:limit="queryParams.pageSize"
+                :page-sizes="[10, 20, 50, 100, 300, 500, 1000]"
+                :total="total"
+                @pagination="getList"
+            />
+        </el-card>
+    </div>
+</template>
+
+<script setup name="${BusinessName}" lang="ts">
+    import { amountSum } from '@/utils/vxeTableFormats';
+    import { list${BusinessName}, del${BusinessName} } from '@/api/${moduleName}/${businessName}';
+    import { saveFieldconfig, getFieldconfig } from '@/api/fieldconfig';
+    import useTableHeight from '@/hooks/useTableHeight';
+
+    import { ${BusinessName}VO, ${BusinessName}Query, ${BusinessName}Form } from '@/api/${moduleName}/${businessName}/types';
+    const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+    import type { VxeGridProps, VxeTableInstance, VxeTableEvents, VxeToolbarInstance, VxeTableDefines } from 'vxe-table';
+
+
+        #if(${dicts} != '')
+            #set($dictsNoSymbol=$dicts.replace("'", ""))
+        const { ${dictsNoSymbol} } = toRefs<any>(proxy?.useDict(${dicts}));
+        #end
+
+    const ${businessName}List = ref<${BusinessName}VO[]>([]);
+    const selectList = ref<${BusinessName}VO[]>([]);
+    const ids = ref<Array<string | number>>([]);
+    const single = ref(true);
+    const multiple = ref(true);
+    const total = ref(0);
+    const formCardRef = ref();
+    const tableRef = ref<VxeTableInstance>();
+    const toolbarRef = ref<VxeToolbarInstance>();
+    const queryFormRef = ref<ElFormInstance>();
+
+    const { showSearch, tableHeight } = useTableHeight(formCardRef, 167);
+
+    const data = reactive<PageData<${BusinessName}Form, ${BusinessName}Query>>({
+        form: {},
+        queryParams: {
+            pageNum: 1,
+            pageSize: 10,
+
+            #foreach($column in $columns)
+                #if($column.javaField == "create_time")
+                    orderByColumn: 'create_time',
+                    isAsc: 'desc',
+                #else
+                        ${column.javaField}: undefined,
+                #end
+            #end
+            params: {
+                #foreach ($column in $columns)
+                    #if($column.query)
+                        #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+                                $column.javaField: undefined#if($foreach.count != $columns.size()),#end
+                        #end
+                    #end
+                #end
+            }
+        },
+        rules: {}
+    });
+    const { queryParams } = toRefs(data);
+
+    /** 鼠标移入显示 */
+    const renderTooltipContent = ({ row, column }) => {
+        // 禁用特定单元格的 Tooltip
+        if (column.fixed) {
+            return null; // 不显示 Tooltip
+        } else {
+            // 动态生成整行的 Tooltip 内容
+            return Object.entries(row)
+                .map(([key, value]) => `${key}:${value}`)
+                .join('\n');
+        }
+    };
+
+
+    const gridOptions = reactive<VxeGridProps<${BusinessName}VO>>({
+        id: '${businessName}',
+        padding: true,
+        loading: true,
+        showOverflow: 'tooltip',
+        // 复选框配置项
+        checkboxConfig: {
+            reserve: true // 是否保留勾选状态
+        },
+        // 列配置
+        columnConfig: {
+            resizable: false,
+            useKey: true,
+            drag: true
+        },
+        // 行配置
+        rowConfig: {
+            isCurrent: true,
+            isHover: true,
+            keyField: '${pkColumn.javaField}'
+        },
+        // 顶部工具栏
+        toolbarConfig: {
+            custom: true,
+            slots: { buttons: 'toolbar_buttons', tools: 'tools' }
+        },
+        // 移入弹出层
+        tooltipConfig: {
+            contentMethod: renderTooltipContent,
+            enterDelay: 1000,
+            leaveDelay: 500
+        },
+        // 远程列配置
+        customConfig: {
+            storage: true,
+            restoreStore({ id }) {
+                return findCustomSetting(id);
+            },
+            updateStore({ id, storeData }) {
+                // 实现服务端保存
+                return saveCustomSetting(id, storeData);
+            },
+            checkMethod({ column }) {
+                return !['checkbox', 'operate'].includes(column.field);
+            }
+        },
+        showFooter: true, // 是否显示表尾数据
+        emptyText: '暂无数据',
+        headerAlign: 'center', // 头部居中
+        columns: [
+            {
+                field: 'checkbox',
+                type: 'checkbox',
+                width: 50,
+                align: 'center',
+                fixed: 'left'
+            },
+
+#foreach($column in $columns)
+#if($column.query)
+#set($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
+#set($parentheseIndex=$column.columnComment.indexOf("（"))
+#if($parentheseIndex != -1)
+#set($comment=$column.columnComment.substring(0, $parentheseIndex))
+#else
+#set($comment=$column.columnComment)
+#end
+#if($column.javaField == "auditstatus")
+                    {
+                        field: '${column.javaField}',
+                        title: '审批状态',
+                        fixed: 'left',
+                        align: 'left',
+                        width: '120',
+                        sortable: true,
+                        resizable: true,
+                        slots: { default: '${column.javaField}_default' }
+                    },
+#elseif($column.htmlType == "input" || $column.htmlType == "textarea")
+                    {
+                        field: '${column.javaField}',
+                        title: '${comment}',
+                        fixed: 'left',
+                        align: 'left',
+                        width: '100',
+                        sortable: true,
+                        resizable: true
+                    },
+#elseif(($column.htmlType == "select" || $column.htmlType == "radio") && "" != $dictType)
+                    {
+                        field: '${column.javaField}',
+                        title: '${comment}',
+                        width: '120',
+                        sortable: true,
+                        resizable: true,
+                        slots: { default: '${column.javaField}_default' }
+                    },
+#elseif($column.htmlType == "datetime")
+                    {
+                        field: '${column.javaField}',
+                        title: '${comment}',
+                        align: 'center',
+                        width: '160',
+                        sortable: true,
+                        resizable: true,
+                        formatter: ['formatDate', 'yyyy-MM-dd']
+                    },
+#end
+#end
+#end
+            {
+                field: 'operate',
+                title: '操作',
+                width: '106',
+                align: 'center',
+                fixed: 'right',
+                slots: { default: 'operate_default' }
+            }
+        ],
+        data: []
+    });
+    const footerData = computed(() => {
+        return [{ checkbox: '合计', dueamount: amountSum(gridOptions.data || [], 'dueamount', 2) }];
+    });
+    /** 列配置查询接口 */
+    const findCustomSetting = async (id: string) => {
+        const res = await getFieldconfig(id);
+        return JSON.parse(res.data.storedata);
+    };
+
+    /** 列配置保存接口 */
+    const saveCustomSetting = async (id: string, storeData: VxeTableDefines.CustomStoreData) => {
+        let res = await saveFieldconfig({
+            storekey: id,
+            storedata: storeData
+        });
+        if (res.code === 200) {
+            proxy?.#[[$modal]]#.msgSuccess(res.msg);
+        }
+    };
+
+    /** 拖拽完成 */
+    const columnDragendEvent: VxeTableEvents.ColumnDragend = ({ newColumn, oldColumn }) => {
+        //const #[[$table]]# = tableRef.value;
+            // #[[$table]]#.saveCustom();
+    };
+    /** 查询${functionName}列表 */
+    const getList = async () => {
+        gridOptions.loading = true;
+        const res = await list${BusinessName}(queryParams.value);
+            ${businessName}List.value = res.rows;
+        gridOptions.data = res.rows;
+        total.value = res.total;
+        gridOptions.loading = false;
+    };
+
+    /** 搜索按钮操作 */
+    const handleQuery = () => {
+        queryParams.value.pageNum = 1;
+        getList();
+    };
+
+    /** 重置按钮操作 */
+    const resetQuery = () => {
+        queryFormRef.value?.resetFields();
+        handleQuery();
+    };
+
+    /** 多选框全选数据 */
+    const handleSelectionChange = (checked) => {
+        if (!multiple.value && checked.checked) {
+            tableRef.value.setCheckboxRow(selectList.value, false);
+            selectList.value = [];
+        }
+        const row = checked.row;
+        if (checked.checked) {
+            selectList.value.push(row);
+        } else {
+            selectList.value = selectList.value.filter((item) => {
+                return item.${pkColumn.javaField} !== row.${pkColumn.javaField};
+            });
+        }
+        ids.value = selectList.value.map((item) => item.${pkColumn.javaField});
+        single.value = selectList.value.length != 1;
+        multiple.value = !selectList.value.length;
+    };
+    /** 多选框全选数据 */
+    const handleSelectionAll = (checked) => {
+        const rows = ${businessName}List.value;
+        if (checked.checked) {
+            rows.forEach((row) => {
+                if (!selectList.value.some((item) => item.${pkColumn.javaField} === row.${pkColumn.javaField})) {
+                    selectList.value.push(row);
+                }
+            });
+        } else {
+            selectList.value = selectList.value.filter((item) => {
+                return !rows.some((row) => row.${pkColumn.javaField} === item.${pkColumn.javaField});
+            });
+        }
+        ids.value = selectList.value.map((item) => item.${pkColumn.javaField});
+        single.value = selectList.value.length != 1;
+        multiple.value = !selectList.value.length;
+    };
+
+    /** 其他按钮操作 */
+    const handleClick = (e) => {
+        alert('button click');
+    };
+
+    /** 新增按钮操作 */
+    const handleAdd = () => {
+        // 打开页签并指定页签标题
+        proxy.#[[$router]]#.push({
+        path: '$!{frouterName}/detail',
+        query: {
+        metaTitle: '${functionName}新增',
+        editType: 'add'
+        }
+        });
+    };
+
+    /** 修改按钮操作 */
+    const handleUpdate = async (row?: ${BusinessName}VO) => {
+        const _${pkColumn.javaField} = row?.${pkColumn.javaField} || ids.value[0];
+        proxy.#[[$router]]#.push({
+            path: '$!{frouterName}/detail',
+            query: {
+                id: _${pkColumn.javaField},
+                metaTitle: '${functionName}' + _${pkColumn.javaField},
+                editType: 'edit'
+            }
+        });
+    };
+
+    /** 删除按钮操作 */
+    const handleDelete = async (row?: ${BusinessName}VO) => {
+        const _${pkColumn.javaField}s = row?.${pkColumn.javaField} || ids.value;
+        await proxy?.#[[$modal]]#.confirm('是否确认删除${functionName}编号为"' + _${pkColumn.javaField}s + '"的数据项？').finally(() => (gridOptions.loading = false));
+        await del${BusinessName}(_${pkColumn.javaField}s);
+        proxy?.#[[$modal]]#.msgSuccess('删除成功');
+        await getList();
+    };
+
+    /** 导出按钮操作 */
+    const handleExport = () => {
+        proxy?.download('${moduleName}/${businessName}/export', { ...queryParams.value }, `${businessName}_#[[${new Date().getTime()}]]#.xlsx`);
+    };
+
+    onMounted(() => {
+        getList();
+        const #[[$table]]# = tableRef.value;
+        const #[[$toolbar]]# = toolbarRef.value;
+        if (#[[$table]]# && #[[$toolbar]]#) {
+        #[[$table]]#.connect(#[[$toolbar]]#);
+        }
+    });
+</script>
+<style>
+    .el-dialog__body {
+        max-height: calc(95vh - 111px) !important;
+    }
+
+    .custom-tooltip {
+        position: fixed;
+        background-color: rgba(0, 0, 0, 0.75);
+        color: #fff;
+        padding: 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        z-index: 9999;
+        pointer-events: none;
+        white-space: nowrap;
+        max-width: 300px;
+    }
+    .vxe-tools--operate {
+        margin-left: 7px;
+    }
+    .el-dropdown-link {
+        cursor: pointer;
+    }
+
+    .vxe-footer--row {
+        background-color: #f5f5f5;
+        font-weight: bold;
+        text-align: right;
+    }
+</style>

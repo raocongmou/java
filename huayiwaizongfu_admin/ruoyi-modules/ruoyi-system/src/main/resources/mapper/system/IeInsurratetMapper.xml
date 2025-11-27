@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInsurratetMapper">
+
+    <insert id="saveBatchCom" keyProperty="InsurRateID" useGeneratedKeys="true">
+        insert into IE_InsurRateT
+        (
+        InsurCoNo,
+
+        InsurType,
+
+        InsurRegion,
+
+        InsurGoods,
+
+        InsurRate,
+
+        InsurTerm,
+
+        remark,
+        CompensateRate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.InsurCoNo},
+
+            #{item.InsurType},
+
+            #{item.InsurRegion},
+
+            #{item.InsurGoods},
+
+            #{item.InsurRate},
+
+            #{item.InsurTerm},
+
+            #{item.remark},
+             #{item.CompensateRate}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

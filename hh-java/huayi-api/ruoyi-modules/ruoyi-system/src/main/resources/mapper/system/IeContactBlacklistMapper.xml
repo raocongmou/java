@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeContactBlacklistMapper">
+
+    <insert id="saveBatchCom" keyProperty="docid" useGeneratedKeys="true">
+        insert into ie_contact_blacklist
+        (
+        doctype,
+
+        coname,
+
+        deptid,
+
+        empid,
+
+        docdate,
+
+        auditstatus,
+
+        flag1,
+
+        remark,
+
+        employeeid,
+
+        teamid,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.doctype},
+
+            #{item.coname},
+
+            #{item.deptid},
+
+            #{item.empid},
+
+            #{item.docdate},
+
+            #{item.auditstatus},
+
+            #{item.flag1},
+
+            #{item.remark},
+
+            #{item.employeeid},
+
+            #{item.teamid},
+
+
+            )
+        </foreach>
+    </insert>
+    <insert id="insertVo" keyProperty="docid" useGeneratedKeys="true">
+        insert into ie_contact_blacklist
+        (
+        doctype,
+
+        coname,
+
+        deptid,
+
+        empid,
+
+        docdate,
+
+        auditstatus,
+
+        flag1,
+
+        remark,
+
+        employeeid,
+
+        teamid
+        )
+        values
+        (
+        #{doctype},
+
+        #{coname},
+
+        #{deptid},
+
+        #{empid},
+
+        #{docdate},
+
+        #{auditstatus},
+
+        #{flag1},
+
+        #{remark},
+
+        #{employeeid},
+
+        #{teamid}
+        )
+    </insert>
+    <update id="updateFlag1">
+        update ie_contact_blacklist
+        set flag1 = #{bo.flag1}
+        where docid = #{bo.docid}
+    </update>
+    <select id="selectPageVo" resultType="org.dromara.system.domain.vo.IeContactBlacklistVo">
+        select
+            t.docid,
+            t.doctype,
+            t.coname,
+            t.deptid,
+            t.empid,
+            t.docdate,
+            t.auditstatus,
+            t.flag1,
+            t.remark,
+            t.employeeid,
+            t.teamid,
+            e.employeename as employeename,
+            e.deptname as deptname,
+            e.dept_team as deptTeam,
+            e1.employeename as empname
+        from ie_contact_blacklist t
+        left join v_emp e on e.employeeid = t.employeeid
+        left join v_emp e1 on e1.employeeid = t.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="selectVoByDocid" resultType="org.dromara.system.domain.vo.IeContactBlacklistVo">
+            select
+                t.docid,
+                t.doctype,
+                t.coname,
+                t.deptid,
+                t.empid,
+                t.docdate,
+                t.auditstatus,
+                t.flag1,
+                t.remark,
+                t.employeeid,
+                t.teamid,
+                e.employeename as employeename,
+                e.deptname as deptname,
+                e.dept_team as deptTeam,
+                e1.employeename as empname
+            from ie_contact_blacklist t
+            left join v_emp e on e.employeeid = t.employeeid
+            left join v_emp e1 on e1.employeeid = t.empid
+            where t.docid = #{docid}
+    </select>
+    <select id="selectVoList" resultType="org.dromara.system.domain.vo.IeContactBlacklistVo">
+        select
+        t.docid,
+        t.doctype,
+        t.coname,
+        t.deptid,
+        t.empid,
+        t.docdate,
+        t.auditstatus,
+        t.flag1,
+        t.remark,
+        t.employeeid,
+        t.teamid,
+        e.employeename as employeename,
+        e.deptname as deptname,
+        e.dept_team as deptTeam,
+        e1.employeename as empname
+        from ie_contact_blacklist t
+        left join v_emp e on e.employeeid = t.employeeid
+        left join v_emp e1 on e1.employeeid = t.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

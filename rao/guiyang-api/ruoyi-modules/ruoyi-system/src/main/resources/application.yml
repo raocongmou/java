@@ -1,0 +1,52 @@
+# Tomcat
+server:
+  port: 9201
+  tongweb:
+    license:
+      path: D:\\license.dat
+    max-http-header-size: 163840  # 总头部大小限制（字节），包含trailers
+    max-swallow-size: 104857600
+    max-trailer-size: 8192
+      # 授权证书绝对路径，例如：/usr/local/tongweb/licenses/tongweb.lic
+      # 或 classpath 路径（若证书在 resources 目录下）
+      # path: classpath:license/tongweb.lic
+
+pdf:
+#  base-path: "/www/pdftp"
+  base-path: "D:\\pdftp"
+
+
+#libreoffice-home: "D:\\Program Files\\LibreOffice\\program\\soffice.exe"
+#
+# nacos 配置
+spring:
+  application:
+    # 应用名称
+    name: ruoyi-system
+  profiles:
+    # 环境配置
+    active: @profiles.active@
+  cloud:
+    nacos:
+      # nacos 服务地址
+      server-addr: @nacos.server@
+      username: @nacos.username@
+      password: @nacos.password@
+      discovery:
+        # 注册组
+        group: @nacos.discovery.group@
+        namespace: ${spring.profiles.active}
+      config:
+        # 配置组
+        group: @nacos.config.group@
+        namespace: ${spring.profiles.active}
+  config:
+    import:
+      - optional:nacos:application-common.yml
+      - optional:nacos:datasource.yml
+      - optional:nacos:filex-conifg.yml
+      - optional:nacos:ruoyi-system-test.yml
+      - optional:nacos:pdf-path.yml
+
+
+

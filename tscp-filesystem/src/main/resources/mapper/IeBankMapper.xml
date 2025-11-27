@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.powerbridge.tscp.filesystem.dao.IeBankMapper">
+
+    <sql id="Base_Column_List">
+        A.pkid as pkid ,
+        A.bankCode as bankCode ,
+        A.bankNameC as bankNameC ,
+        A.banknameE as banknameE ,
+        A.fromDate as fromDate ,
+        A.ToDate as ToDate ,
+        A.dpSum1 as dpSum1 ,
+        A.dpSum2 as dpSum2 ,
+        A.dpSum3 as dpSum3 ,
+        A.dpSum4 as dpSum4 ,
+        A.dpSum5 as dpSum5 ,
+        A.dpSum6 as dpSum6 ,
+        A.dpSum7 as dpSum7 ,
+        A.dpSum8 as dpSum8 ,
+        A.dpSum9 as dpSum9 ,
+        A.dpSum10 as dpSum10 ,
+        A.depositSum as depositSum ,
+        A.issueRate1 as issueRate1 ,
+        A.minissuefee1 as minissuefee1 ,
+        A.dpPercent1 as dpPercent1 ,
+        A.telCharge1 as telCharge1 ,
+        A.telRmk1 as telRmk1 ,
+        A.Remark1 as Remark1 ,
+        A.issueRate2 as issueRate2 ,
+        A.minIssueFee2 as minIssueFee2 ,
+        A.telCharge2 as telCharge2 ,
+        A.telRmk2 as telRmk2 ,
+        A.acFeeRate2 as acFeeRate2 ,
+        A.acfeerate21 as acfeerate21 ,
+        A.acfeerate22 as acfeerate22 ,
+        A.acfeerate23 as acfeerate23 ,
+        A.dpPercent2 as dpPercent2 ,
+        A.dpRate2 as dpRate2 ,
+        A.intrnalRate2 as intrnalRate2 ,
+        A.remark2 as remark2 ,
+        A.dpPercent3 as dpPercent3 ,
+        A.feeRate3 as feeRate3 ,
+        A.acFeeRate31 as acFeeRate31 ,
+        A.acFeeRate32 as acFeeRate32 ,
+        A.acFeeRate33 as acFeeRate33 ,
+        A.discntRate3 as discntRate3 ,
+        A.remark3 as remark3 ,
+        A.dpPercent4 as dpPercent4 ,
+        A.issueRate4 as issueRate4 ,
+        A.acFeeRate4 as acFeeRate4 ,
+        A.negoRate4 as negoRate4 ,
+        A.discntRate4 as discntRate4 ,
+        A.remark4 as remark4 ,
+        A.rate51 as rate51 ,
+        A.rate52 as rate52 ,
+        A.rate53 as rate53 ,
+        A.remark5 as remark5 ,
+        A.rate61 as rate61 ,
+        A.expectDays as expectDays ,
+        A.remark6 as remark6 ,
+        A.dpRate7 as dpRate7 ,
+        A.remark7 as remark7 ,
+        A.currencycode as currencycode ,
+        A.guaranteecond as guaranteecond ,
+        A.memo as memo ,
+        A.applyman as applyman ,
+        A.applydate as applydate ,
+        A.szno as szno ,
+        A.banknameabbr as banknameabbr ,
+        A.usedflag as usedflag ,
+        A.snapsno as snapsno ,
+        A.pkid as oid
+    </sql>
+    <sql id="Item_Column_List">
+        A.pkid as pkid ,
+        A.cono as cono ,
+        A.bankcode as bankcode ,
+        A.currencycode as currencycode ,
+        A.guaranteecond as guaranteecond ,
+        A.memo as memo ,
+        A.applyman as applyman ,
+        A.applydate as applydate ,
+        A.validate as validate ,
+        A.quota as quota ,
+        A.shareorgnos as shareorgnos ,
+        A.shareorgs as shareorgs ,
+        A.shareflag as shareflag
+    </sql>
+    <sql id="Contact_Item_Column_List">
+        A.NegoBankAbb as NegoBankAbb ,
+        A.Kembm as Kembm ,
+        A.NegoBankNameC as NegoBankNameC ,
+        A.NegoBankNameE as NegoBankNameE ,
+        A.UsageFlag as UsageFlag ,
+        A.contral as contral ,
+        A.CurrencyCode as CurrencyCode ,
+        A.CriditSum as CriditSum ,
+        A.CSDate as CSDate ,
+        A.Deposit as Deposit ,
+        A.DPDate as DPDate ,
+        A.CSflag as CSflag ,
+        A.DPinterest as DPinterest ,
+        A.accountNo as accountNo ,
+        A.depositrate as depositrate ,
+        A.depositratio as depositratio ,
+        A.rootbank as rootbank ,
+        A.exchrate1 as exchrate1 ,
+        A.exchrate2 as exchrate2 ,
+        A.discount as discount ,
+        A.bankname as bankname ,
+        A.pkid as pkid ,
+        A.szno as szno ,
+        A.bankcode as bankcode ,
+        A.guaranteecond as guaranteecond ,
+        A.memo as memo ,
+        A.applyman as applyman ,
+        A.applydate as applydate ,
+        A.bankcode1 as bankcode1 ,
+        A.orgno as orgno ,
+        A.validdate as validdate ,
+        A.yfpjxyzkm as yfpjxyzkm ,
+        A.kembm1 as kembm1 ,
+        A.mnemonic as mnemonic ,
+        A.modifyflag as modifyflag ,
+        A.export_nc as export_nc
+    </sql>
+    <select id="queryBankList" resultType="com.powerbridge.tscp.filesystem.dto.IeBankDto" >
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ie_bank A
+        where 1=1
+        <if test="bankCode != null and bankCode !=''">
+            AND A.bankCode LIKE '%${bankCode}%'
+        </if>
+        <if test="bankNameC != null and bankNameC !=''">
+            AND A.bankNameC LIKE '%${bankNameC}%'
+        </if>
+        <if test="banknameE != null and banknameE !=''">
+            AND A.banknameE LIKE '%${banknameE}%'
+        </if>
+        order by A.bankNameC
+    </select>
+
+    <select id="getBankList" resultType="com.powerbridge.tscp.filesystem.dto.IeBankDto" >
+        select
+        <include refid="Base_Column_List"/>
+        from ie_bank A
+    </select>
+
+    <select id="getBankInfo" resultType="com.powerbridge.tscp.filesystem.dto.IeBankDto" >
+        select
+        <include refid="Base_Column_List"/>
+        FROM ie_bank A
+        where  A.pkid = #{pkid}
+    </select>
+
+    <!-- 新增银行主表-->
+    <insert id="insertBank" parameterType="com.powerbridge.tscp.filesystem.entity.IeBank" >
+        insert into ie_bank
+        (pkid, bankCode, bankNameC, banknameE, fromDate, ToDate, dpSum1, dpSum2, dpSum3, dpSum4, dpSum5, dpSum6, dpSum7,
+         dpSum8, dpSum9, dpSum10, depositSum, issueRate1, minissuefee1, dpPercent1, telCharge1, telRmk1, Remark1,
+         issueRate2, minIssueFee2, telCharge2, telRmk2, acFeeRate2, acfeerate21, acfeerate22, acfeerate23, dpPercent2,
+         dpRate2, intrnalRate2, remark2, dpPercent3, feeRate3, acFeeRate31, acFeeRate32, acFeeRate33, discntRate3,
+         remark3, dpPercent4, issueRate4, acFeeRate4, negoRate4, discntRate4, remark4, rate51, rate52, rate53, remark5,
+         rate61, expectDays, remark6, dpRate7, remark7, currencycode, guaranteecond, memo, applyman, applydate, szno,
+         banknameabbr, usedflag, snapsno)
+        values (#{pkid}, #{bankCode}, #{bankNameC}, #{banknameE}, #{fromDate}, #{ToDate}, #{dpSum1}, #{dpSum2},
+                #{dpSum3}, #{dpSum4}, #{dpSum5}, #{dpSum6}, #{dpSum7}, #{dpSum8}, #{dpSum9}, #{dpSum10}, #{depositSum},
+                #{issueRate1}, #{minissuefee1}, #{dpPercent1}, #{telCharge1}, #{telRmk1}, #{Remark1}, #{issueRate2},
+                #{minIssueFee2}, #{telCharge2}, #{telRmk2}, #{acFeeRate2}, #{acfeerate21}, #{acfeerate22}, #{acfeerate23},
+                #{dpPercent2}, #{dpRate2}, #{intrnalRate2}, #{remark2}, #{dpPercent3}, #{feeRate3}, #{acFeeRate31},
+                #{acFeeRate32}, #{acFeeRate33}, #{discntRate3}, #{remark3}, #{dpPercent4}, #{issueRate4}, #{acFeeRate4},
+                #{negoRate4}, #{discntRate4}, #{remark4}, #{rate51}, #{rate52}, #{rate53}, #{remark5}, #{rate61}, #{expectDays},
+                #{remark6}, #{dpRate7}, #{remark7}, #{currencycode}, #{guaranteecond}, #{memo}, #{applyman}, #{applydate},
+                #{szno}, #{banknameabbr}, #{usedflag}, #{snapsno})
+
+    </insert>
+
+    <update id="updateBank" parameterType="com.powerbridge.tscp.filesystem.entity.IeBank" >
+        update ie_bank
+        <trim prefix="set" suffixOverrides="," suffix =" where pkid = #{pkid}" >
+            <if test="bankCode != null and bankCode.length()>0">bankCode = #{bankCode} , </if>
+            <if test="bankNameC != null and bankNameC.length()>0">bankNameC = #{bankNameC} , </if>
+            <if test="banknameE != null and banknameE.length()>0">banknameE = #{banknameE} , </if>
+        </trim>
+    </update>
+    <!-- 删除银行-->
+    <delete id="deleteBank" parameterType="Integer" >
+        DELETE ie_bank WHERE pkid = #{pkid}
+    </delete>
+
+
+</mapper>

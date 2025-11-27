@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="org.dromara.system.mapper.IeInsurcocontacttMapper">
+    <insert id="saveBatchCom">
+        insert into IE_InsurCoContactT
+        (
+
+        InsurCoNo,
+        Name,
+        Title,
+        Addr,
+        Phone,
+        Fax,
+        Email,
+        MobilPhone,
+        BP
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.InsurCoNo},
+             #{item.Name},
+             #{item.Title},
+             #{item.Addr},
+             #{item.Phone},
+             #{item.Fax},
+             #{item.Email},
+             #{item.MobilPhone},
+             #{item.BP}
+            )
+        </foreach>
+    </insert>
+</mapper>

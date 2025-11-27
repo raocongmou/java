@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.invAmountRateMapper">
+
+    <insert id="saveBatchCom" keyProperty="id" useGeneratedKeys="true">
+        insert into inv_amount_rate
+        (
+        clientId,
+
+        clientKey,
+
+        clientSecret,
+
+        grantType,
+
+        deviceType,
+
+        activeTimeout,
+
+        timeout,
+
+        status,
+
+        delFlag
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.clientId},
+
+            #{item.clientKey},
+
+            #{item.clientSecret},
+
+            #{item.grantType},
+
+            #{item.deviceType},
+
+            #{item.activeTimeout},
+
+            #{item.timeout},
+
+            #{item.status},
+
+            #{item.delFlag}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryYewu" resultType="cn.hutool.json.JSONObject">
+        select * from f_get_AmountRateDept(#{startdate},#{enddate},#{deptid},#{employeeid}) AS result
+    </select>
+    <select id="queryKehu" resultType="cn.hutool.json.JSONObject">
+
+        select * from f_get_AmountRateEmp(#{startdate},#{enddate},#{employeeid},#{empid}) AS result
+    </select>
+
+</mapper>

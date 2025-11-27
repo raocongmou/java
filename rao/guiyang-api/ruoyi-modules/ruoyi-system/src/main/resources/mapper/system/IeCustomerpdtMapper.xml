@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeCustomerpdtMapper">
+
+    <insert id="saveBatchCom" keyProperty="custid" useGeneratedKeys="true">
+        insert into ie_customerpdt
+        (
+        hscode,
+
+        pdtnamec,
+
+        pdtnamee,
+
+        district,
+
+        shipmark,
+
+        sbys,
+
+        unit1,
+
+        unit2,
+
+        atr,
+
+        dtra,
+
+        pkid,
+
+        shouliStatus,
+
+        shouliDate,
+
+        tijiaoStatus,
+
+        tijiaoDate,
+
+        denymsg1,
+
+        districtcode
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.hscode},
+
+            #{item.pdtnamec},
+
+            #{item.pdtnamee},
+
+            #{item.district},
+
+            #{item.shipmark},
+
+            #{item.sbys},
+
+            #{item.unit1},
+
+            #{item.unit2},
+
+            #{item.atr},
+
+            #{item.dtra},
+
+            #{item.pkid},
+
+            #{item.shouliStatus},
+
+            #{item.shouliDate},
+
+            #{item.tijiaoStatus},
+
+            #{item.tijiaoDate},
+
+            #{item.denymsg1},
+
+            #{item.districtcode}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.IeCustomerpdtVo">
+        select * from  v_ie_customerpdt
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

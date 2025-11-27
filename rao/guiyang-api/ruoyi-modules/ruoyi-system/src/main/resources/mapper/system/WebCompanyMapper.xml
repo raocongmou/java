@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.WebCompanyMapper">
+
+    <insert id="saveBatchCom" keyProperty="companyId" useGeneratedKeys="true">
+        insert into web_company
+        (
+        companyName,
+
+        logoUrl,
+
+        description,
+
+        address,
+
+        phone,
+
+        email,
+
+        website,
+
+        productId,
+
+        longitude,
+
+        latitude
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.companyName},
+
+            #{item.logoUrl},
+
+            #{item.description},
+
+            #{item.address},
+
+            #{item.phone},
+
+            #{item.email},
+
+            #{item.website},
+
+            #{item.productId},
+
+            #{item.longitude},
+
+            #{item.latitude}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoByIdEx" resultType="org.dromara.system.domain.vo.WebCompanyVo">
+
+    </select>
+
+</mapper>

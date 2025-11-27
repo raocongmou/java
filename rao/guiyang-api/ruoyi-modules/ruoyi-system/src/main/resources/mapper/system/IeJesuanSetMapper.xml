@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeJesuanSetMapper">
+
+    <insert id="saveBatchCom" keyProperty="MID" useGeneratedKeys="true">
+        insert into ie_jesuan_set
+        (
+        SID,
+
+        pkid,
+
+        fpkid,
+
+        settlementno,
+
+        settlementdate,
+
+        currencycode,
+
+        exchangerate,
+
+        settlementmoney,
+
+        abroadcharge,
+
+        setybamount,
+
+        setusdamount,
+
+        setrmbamount,
+
+        note,
+        cmpid,
+        countryname
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.SID},
+
+            #{item.pkid},
+
+            #{item.fpkid},
+
+            #{item.settlementno},
+
+            #{item.settlementdate},
+
+            #{item.currencycode},
+
+            #{item.exchangerate},
+
+            #{item.settlementmoney},
+
+            #{item.abroadcharge},
+
+            #{item.setybamount},
+
+            #{item.setusdamount},
+
+            #{item.setrmbamount},
+
+            #{item.note},
+            #{item.cmpid},
+             #{item.countryname}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="getShsdlist" resultType="java.util.HashMap">
+        select * from (
+        SELECT ss.settlementno,
+        ss.pkid as notinpkid,
+        ss.settlementdate,
+        ss.currencycode,
+        ss.exchangerate,
+        ss.exchangeratestat,
+        ss.settlementmoneystat,
+
+        ss.cmpid,
+        sm.abroadcharge,
+        sm.invoiceno,
+        sm.settlementmoney,
+        sm.pkid,
+        round(COALESCE(ss.settlementmoney,0.0) * case COALESCE(ss.exchangerate,0.0) when 0.0 then 1.0 else ss.exchangerate end,2) as rzrmb,
+        round(COALESCE(ss.settlementmoney,0.0) * case COALESCE(ss.exchangeratestat,0.0) when 0.0 then 1.0 else ss.exchangeratestat end,2) as rzusd,
+        (select sum(COALESCE(jset.setrmbamount,0))
+        from ie_jesuan_set jset,ie_jiesuan_s js
+        where jset.sid = js.sid
+        and jset.pkid = sm.pkid
+        and (js.auditstatus like 'Y%' or js.auditstatus like 'S%' or
+        js.auditstatus = 'UP' or js.auditstatus = 'U1' or COALESCE(js.othervarchar2,'') = 'Y')) as yjsamount,
+        ss.conamejc,
+        ss.summary,
+        ss.countryname
+        FROM ie_settlementM sm,
+        ie_settlements ss
+        <where>
+            sm.fpkid = ss.pkid
+            and   sm.empid = #{ieInvoices.EmployeeId}
+            and   ss.conamejc = #{ieInvoices.conamejc}
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+        ) a
+        WHERE	a.rzrmb-COALESCE(a.yjsamount, 0) > 0
+
+    </select>
+    <select id="fGetSettleamount" resultType="java.util.HashMap">
+        select * from f_get_settleamount( #{pkid} )
+    </select>
+    <select id="sumsrmbamount" resultType="java.lang.Double">
+        select sum(COALESCE(jset.setrmbamount,0))
+            from ie_jesuan_set jset,ie_jiesuan_s js
+        <where>
+            jset.sid = js.sid
+            and jset.pkid = #{pkid}
+            and (js.auditstatus like 'Y%' or js.auditstatus like 'S%' or
+            js.auditstatus = 'UP' or js.auditstatus = 'U1'
+            or COALESCE(js.othervarchar2,'') = 'Y' );
+        </where>
+    </select>
+
+    <select id="sumsrmbamountForAudit" resultType="java.lang.Double">
+        select sum(COALESCE(jset.setrmbamount,0))
+        from ie_jesuan_set jset,ie_jiesuan_s js
+        <where>
+            jset.sid = js.sid
+            and jset.pkid = #{pkid}
+            and js.auditstatus like 'Y%'
+        </where>
+    </select>
+
+
+</mapper>

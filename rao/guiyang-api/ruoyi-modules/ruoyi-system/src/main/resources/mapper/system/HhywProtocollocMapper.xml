@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywProtocollocMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into hhyw_protocolloc
+        (
+            protocolno,
+            conamejc,
+            bzrate,
+            validdate1,
+            deptid,
+            remark,
+            sysdate,
+            auditorid,
+            auditdate,
+            refno1,
+            refno2,
+            refno3,
+            flag1,
+            flag2,
+            flag3,
+            currencycode,
+            employeeid,
+            feetype,
+            feerate,
+            fee,
+            validdate2,
+            saleperson,
+            empid,
+            inputdate,
+            amount1,
+            signdate,
+            signsite,
+            auditstatus,
+            mainproduct
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+        (
+            #{item.protocolno},
+            #{item.conamejc},
+            #{item.bzrate},
+            #{item.validdate1},
+            #{item.deptid},
+            #{item.remark},
+            #{item.sysdate},
+            #{item.auditorid},
+            #{item.auditdate},
+            #{item.refno1},
+            #{item.refno2},
+            #{item.refno3},
+            #{item.flag1},
+            #{item.flag2},
+            #{item.flag3},
+            #{item.currencycode},
+            #{item.employeeid},
+            #{item.feetype},
+            #{item.feerate},
+            #{item.fee},
+            #{item.validdate2},
+            #{item.saleperson},
+            #{item.empid},
+            #{item.inputdate},
+            #{item.amount1},
+            #{item.signdate},
+            #{item.signsite},
+            #{item.auditstatus},
+            #{item.mainproduct}
+        )
+        </foreach>
+    </insert>
+
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywProtocollocVo">
+        SELECT
+            h.* ,
+            f_get_empinfo(h.saleperson,'name') as salepersonname,
+            f_get_empinfo(h.empid,'name') as empname,
+            e.employeeno,
+            e.employeename,
+            e.emp_level as empLevel,
+            e.deptname
+        FROM (
+            <include refid="Base_Column_List"/>
+        ) h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        WHERE
+            h.pkid = #{pkid}
+
+    </select>
+
+    <select id="selectPageVo" resultType="org.dromara.system.domain.vo.HhywProtocollocVo">
+        SELECT
+        h.protocolno,
+        h.pkid,
+        h.conamejc,
+        h.bzrate,
+        h.validdate1,
+        h.deptid,
+        h.remark,
+        h.sysdate,
+        h.auditorid,
+        h.auditdate,
+        h.refno1,
+        h.refno2,
+        h.refno3,
+        h.flag1,
+        h.flag2,
+        h.flag3,
+        h.currencycode,
+        h.employeeid,
+        h.feetype,
+        h.feerate,
+        h.fee,
+        h.validdate2,
+        h.saleperson,
+        h.empid,
+        h.inputdate,
+        h.amount1,
+        h.signdate,
+        h.signsite,
+        h.auditstatus,
+        h.mainproduct,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e.emp_level as empLevel,
+        e1.employeename as EmpName,
+        e2.employeename as salepersonname
+        FROM hhyw_protocolloc h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+
+            <if test="ew != null and ew.customSqlSegment != null and ew.customSqlSegment != ''">
+                ${ew.customSqlSegment}
+            </if>
+
+    </select>
+
+    <select id="getCoNameJc" resultType="org.dromara.system.domain.vo.HhywProtocollocVo">
+        SELECT
+            *
+        FROM hhyw_protocolloc h
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+            AND UPPER(h.auditstatus) IN ('Y', 'Y1', 'Y2')
+        </where>
+
+        order by
+            h.signdate desc
+        limit 1
+    </select>
+
+    <sql id="Base_Column_List">
+        select
+            h.protocolno,
+            h.pkid,
+            h.conamejc,
+            h.bzrate,
+            h.validdate1,
+            h.deptid,
+            h.remark,
+            h.sysdate,
+            h.auditorid,
+            h.auditdate,
+            h.refno1,
+            h.refno2,
+            h.refno3,
+            h.flag1,
+            h.flag2,
+            h.flag3,
+            h.currencycode,
+            h.employeeid,
+            h.feetype,
+            h.feerate,
+            h.fee,
+            h.validdate2,
+            h.saleperson,
+            h.empid,
+            h.inputdate,
+            h.amount1,
+            h.signdate,
+            h.signsite,
+            h.auditstatus,
+            h.mainproduct
+        from
+            hhyw_protocolloc
+    </sql>
+
+</mapper>

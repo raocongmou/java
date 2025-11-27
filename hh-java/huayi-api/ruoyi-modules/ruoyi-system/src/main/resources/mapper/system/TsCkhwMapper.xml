@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.TsCkhwMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ts_ckhw
+        (
+        cocode,
+
+        taxno,
+
+        sb_flag,
+
+        imp_flag,
+
+        sbym,
+
+        sbpc,
+
+        xh,
+
+        relno,
+
+        bgd,
+
+        dlzm,
+
+        invno,
+
+        invmid,
+
+        gno,
+
+        expdate,
+
+        taxcode,
+
+        taxname,
+
+        unit,
+
+        sbcode,
+
+        sbname,
+
+        qty,
+
+        amt,
+
+        ywlxcode,
+
+        ywlx,
+
+        notes,
+
+        tk_flag,
+
+        tk_date,
+
+        sb_date,
+
+        sbym1,
+
+        sb_flag1,
+
+        sb_date1,
+
+        empid,
+
+        qyfs,
+
+        qylx
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.cocode},
+
+            #{item.taxno},
+
+            #{item.sbFlag},
+
+            #{item.impFlag},
+
+            #{item.sbym},
+
+            #{item.sbpc},
+
+            #{item.xh},
+
+            #{item.relno},
+
+            #{item.bgd},
+
+            #{item.dlzm},
+
+            #{item.invno},
+
+            #{item.invmid},
+
+            #{item.gno},
+
+            #{item.expdate},
+
+            #{item.taxcode},
+
+            #{item.taxname},
+
+            #{item.unit},
+
+            #{item.sbcode},
+
+            #{item.sbname},
+
+            #{item.qty},
+
+            #{item.amt},
+
+            #{item.ywlxcode},
+
+            #{item.ywlx},
+
+            #{item.notes},
+
+            #{item.tkFlag},
+
+            #{item.tkDate},
+
+            #{item.sbDate},
+
+            #{item.sbym1},
+
+            #{item.sbFlag1},
+
+            #{item.sbDate1},
+
+            #{item.empid},
+
+            #{item.qyfs},
+
+            #{item.qylx}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryDeclarationMatchList" resultType="org.dromara.system.domain.dto.QueryId">
+        select t.* from ( select distinct tsc.pkid from
+        (select tmp.* from ts_ckhw tmp
+        <if test="bo.conamejc != null and bo.conamejc != ''">
+            left join
+            ie_cmpytinfot
+            iec on tmp.cocode = iec.cocode
+        </if>
+
+        <where>
+            <if test="bo.conamejc != null and bo.conamejc != ''">
+                and iec.conamejc = #{bo.conamejc}
+            </if>
+            <if test="bo.exportInvoiceNo != null and bo.exportInvoiceNo != ''">
+                and tmp.invno like '%'+ #{bo.exportInvoiceNo}+'%'
+            </if>
+            <if test="bo.customsDeclaration != null and bo.customsDeclaration != ''">
+                and tmp.bgd like '%'+ #{bo.customsDeclaration}+'%'
+            </if>
+            <if test="bo.sbym != null and bo.sbym != ''">
+                and tmp.sbym = #{bo.sbym}
+            </if>
+            <if test="bo.sbStartDate != null and bo.sbStartDate != ''">
+                and CAST(tmp.sb_date AS DATE) >= #{bo.sbStartDate}
+            </if>
+            <if test="bo.sbEndDate != null and bo.sbEndDate != ''">
+                and CAST(tmp.sb_date AS DATE) &lt;= #{bo.sbEndDate}
+            </if>
+            <if test="bo.sbpc != null and bo.sbpc != ''">
+                and tmp.sbpc = #{bo.sbpc}
+            </if>
+            <if test="bo.relno != null and bo.relno != ''">
+                and tmp.relno like '%'+ #{bo.relno}+'%'
+            </if>
+        </where>
+        ) tsc,
+        ( select * from ts_jxhw tmp1
+        <where>
+            <if test="bo.poinvno != null and bo.poinvno != ''">
+                and tmp1.poinvno like '%'+ #{bo.poinvno} +'%'
+            </if>
+            <if test="bo.exportInvoiceNo != null and bo.exportInvoiceNo != ''">
+                and tmp1.invno like '%'+ #{bo.exportInvoiceNo} +'%'
+            </if>
+        </where>
+        ) tsj
+        where tsc.invno = tsj.invno and tsc.sbym = tsj.sbym and tsc.sbpc = tsj.sbpc
+        ) t
+
+    </select>
+    <select id="selectBatchByIds" resultType="org.dromara.system.domain.TsCkhw">
+        select ve.employeename empName,iec.conamejc,tmp.* from (
+        select * from ts_ckhw
+                 where pkid in
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>) tmp
+        left join v_emp  ve on tmp.empid = ve.employeeid
+        left join ie_cmpytinfot iec on tmp.cocode = iec.cocode
+    </select>
+
+</mapper>

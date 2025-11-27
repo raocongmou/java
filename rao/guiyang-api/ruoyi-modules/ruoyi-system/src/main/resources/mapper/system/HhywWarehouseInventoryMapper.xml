@@ -1,0 +1,838 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywWarehouseInventoryMapper">
+
+    <select id="a" resultType="org.dromara.system.domain.vo.HhywWarehousesVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+    </select>
+
+    <sql id="Base_Column_List">
+        SELECT
+            WareLoc,
+            jysl,
+            jyje,
+            WareHsClss,
+            PurchaseNo,
+            relvContractno,
+            VendorName,
+            pdno1,
+            PdtNamec,
+            pdtnamee,
+            ticketno,
+            spec,
+            pmanufactory,
+            originalcountry,
+            UOM,
+            UnitCost,
+            UnitCostNT,
+            RecQnttyPiece,
+            OutQnttyPiece1,
+            outqnttypiece1Unchecked,
+            kydsl,
+            InDate,
+            kcdays,
+            retchar1,
+            DeptId,
+            saleperson,
+            protocolno,
+            Employeeeld,
+            jsjs,
+            RecQnttyItem,
+            OutQnttyItem1,
+            ordermid
+        FROM
+            hhyw_warehouses
+    </sql>
+
+    <select id="selectList" resultType="org.dromara.system.domain.vo.HhywWarehouseInventoryVo">
+        SELECT
+        b.wareloc,
+        A.WareHsId,
+        (
+        SELECT COALESCE(m1.RecQnttyPiece, 0)
+        FROM hhyw_warehousem m1
+        WHERE m1.WareHsMId = b.warehsmid
+        )
+        -
+        (
+        SELECT COALESCE(SUM(cd2.sck_sl), 0)
+        FROM hhyw_checkout_detail cd2
+        JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+        WHERE cd2.warehsid_i = b.warehsid
+        AND cd2.warehsmid_i = b.warehsmid
+        AND cd2.ys_flag = 1
+        AND wo2.WareHsW = '出'
+        ) AS jysl,
+        (
+        (
+        SELECT COALESCE(m1.RecQnttyPiece, 0)
+        FROM hhyw_warehousem m1
+        WHERE m1.WareHsMId = b.warehsmid
+        )
+        -
+        (
+        SELECT COALESCE(SUM(cd2.sck_sl), 0)
+        FROM hhyw_checkout_detail cd2
+        JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+        WHERE cd2.warehsid_i = b.warehsid
+        AND cd2.warehsmid_i = b.warehsmid
+        AND cd2.ys_flag = 1
+        AND wo2.WareHsW = '出'
+        )
+        ) * COALESCE(C.UnitCost, 0) AS jyje,
+        COALESCE ( b.jy_js, 0 ) AS jyjs,
+        A.RefNo AS reltvcontractno,
+        A.WareHsClss as wareHsClss,
+        A.WareHsNo as wareHsNo,
+        A.PurchaseNo as purchaseNo,
+        A.VendorName as vendorName,
+
+        b.pdtno1,
+        C.PdtNamec as pdtNamec,
+        C.pdtnamee as pdtnamee,
+        C.ticketno,
+        C.spec,
+        C.pmanufactory,
+        C.originalcountry,
+        C.UOM as uom,
+        C.UnitCost as unitCost,
+        C.UnitCostNT as unitCostNT,
+        C.RecQnttyPiece as recQnttyPiece,
+
+        (
+        SELECT COALESCE(SUM(cd.yck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = C.warehsid
+        AND cd.warehsmid_i = C.warehsmid
+        AND A.ys_flag = 0
+
+        ) AS OutQnttyPiece1,
+        (
+        SELECT COALESCE(SUM(cd.sck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = b.warehsid
+        AND cd.warehsmid_i = b.warehsmid
+        AND A.ys_flag = 1
+
+        ) AS OutFQnttyPiece1,
+
+        A.InDate as inDate,
+        C.RecQnttyItem as recQnttyItem,
+        (
+        SELECT COALESCE(SUM(cd.sck_js), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = b.warehsid
+        AND cd.warehsmid_i = b.warehsmid
+        AND A.ys_flag = 1
+
+        ) AS OutFQnttyItem1,
+        C.ordermid,
+        A.DeptId as deptId,
+        f_get_deptinfo( A.DeptId, 'name' ) AS deptname,
+        A.saleperson,
+        f_get_empinfo( A.saleperson, 'name' ) AS salepersonname,
+        A.EmployeeId as employeeId,
+        f_get_empinfo( A.EmployeeId, 'name' ) AS employeename,
+        A.refno1 AS retchar1,
+        d.protocolno,
+        b.jy_js AS jsjs,
+        COALESCE(b.jy_sl, 0) -
+        (
+        SELECT COALESCE(SUM(cd.sck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = b.warehsid
+        AND cd.warehsmid_i = b.warehsmid
+        AND cd.ys_flag = 0
+        AND wo.WareHsW = '出'
+        ) AS kydsl,
+        A.RecieveDate as recieveDate,
+        EXTRACT(DAY FROM AGE(NOW(), A.RecieveDate)) AS kcdays,
+        A.ExpNoticNo as expNoticNo,
+        A.custname,
+        A.empid,
+        f_get_empinfo( A.empid, 'name' ) AS empname
+
+        FROM
+        hhyw_checkin_stock b
+        INNER JOIN hhyw_warehouses A ON b.warehsid = A.WareHsId
+        INNER JOIN hhyw_warehousem C ON C.WareHsMId = b.warehsmid
+        INNER JOIN hhyw_impnotics d ON A.ExpNoticsId = d.ImpNoticsId
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+            <if test="bo.endrecieveDate != null">
+                AND A.RecieveDate &lt;= #{bo.endrecieveDate}
+            </if>
+            <if test="bo.stockStatus == 2">
+                AND (
+                (
+                SELECT COALESCE(m1.RecQnttyPiece, 0)
+                FROM hhyw_warehousem m1
+                WHERE m1.WareHsMId = b.warehsmid
+                )
+                -
+                (
+                SELECT COALESCE(SUM(cd2.sck_sl), 0)
+                FROM hhyw_checkout_detail cd2
+                JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+                WHERE cd2.warehsid_i = b.warehsid
+                AND cd2.warehsmid_i = b.warehsmid
+                AND cd2.ys_flag = 1
+                AND wo2.WareHsW = '出'
+                <if test="bo.endrecieveDate != null">
+                    AND wo2.RecieveDate &lt;= #{bo.endrecieveDate}
+                </if>
+                )
+                ) > 0
+            </if>
+            <if test="bo.stockStatus == 3">
+                AND (
+                (
+                SELECT COALESCE(m1.RecQnttyPiece, 0)
+                FROM hhyw_warehousem m1
+                WHERE m1.WareHsMId = b.warehsmid
+                )
+                -
+                (
+                SELECT COALESCE(SUM(cd2.sck_sl), 0)
+                FROM hhyw_checkout_detail cd2
+                JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+                WHERE cd2.warehsid_i = b.warehsid
+                AND cd2.warehsmid_i = b.warehsmid
+                AND cd2.ys_flag = 1
+                AND wo2.WareHsW = '出'
+                )
+                ) = 0
+            </if>
+
+        </where>
+
+    </select>
+
+    <select id="getInventoryList" resultType="org.dromara.system.domain.vo.HhywWarehouseInventoryVo">
+        SELECT
+        b.wareloc,
+        A.WareHsId,
+        (
+        SELECT COALESCE(m1.RecQnttyPiece, 0)
+        FROM hhyw_warehousem m1
+        WHERE m1.WareHsMId = b.warehsmid
+        )
+        -
+        (
+        SELECT COALESCE(SUM(cd2.sck_sl), 0)
+        FROM hhyw_checkout_detail cd2
+        JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+        WHERE cd2.warehsid_i = b.warehsid
+        AND cd2.warehsmid_i = b.warehsmid
+        AND cd2.ys_flag = 1
+        AND wo2.WareHsW = '出'
+        ) AS jysl,
+        (
+        (
+        SELECT COALESCE(m1.RecQnttyPiece, 0)
+        FROM hhyw_warehousem m1
+        WHERE m1.WareHsMId = b.warehsmid
+        )
+        -
+        (
+        SELECT COALESCE(SUM(cd2.sck_sl), 0)
+        FROM hhyw_checkout_detail cd2
+        JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+        WHERE cd2.warehsid_i = b.warehsid
+        AND cd2.warehsmid_i = b.warehsmid
+        AND cd2.ys_flag = 1
+        AND wo2.WareHsW = '出'
+        )
+        ) * COALESCE(C.UnitCost, 0) AS jyje,
+        COALESCE ( b.jy_js, 0 ) AS jyjs,
+        A.RefNo AS reltvcontractno,
+        A.WareHsClss as wareHsClss,
+        A.WareHsNo as wareHsNo,
+        A.PurchaseNo as purchaseNo,
+        A.VendorName as vendorName,
+
+        b.pdtno1,
+        C.PdtNamec as pdtNamec,
+        C.pdtnamee as pdtnamee,
+        C.ticketno,
+        C.spec,
+        C.pmanufactory,
+        C.originalcountry,
+        C.UOM as uom,
+        C.UnitCost as unitCost,
+        C.UnitCostNT as unitCostNT,
+        C.RecQnttyPiece as recQnttyPiece,
+
+        (
+        SELECT COALESCE(SUM(cd.yck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = C.warehsid
+        AND cd.warehsmid_i = C.warehsmid
+        AND cd.ys_flag = 0
+
+        ) AS OutQnttyPiece1,
+        (
+        SELECT COALESCE(SUM(cd.sck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = b.warehsid
+        AND cd.warehsmid_i = b.warehsmid
+        AND cd.ys_flag = 1
+
+        ) AS OutFQnttyPiece1,
+
+        A.InDate as inDate,
+        C.RecQnttyItem as recQnttyItem,
+        (
+        SELECT COALESCE(SUM(cd.sck_js), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = b.warehsid
+        AND cd.warehsmid_i = b.warehsmid
+        AND A.ys_flag = 1
+
+        ) AS OutFQnttyItem1,
+        C.ordermid,
+        A.DeptId as deptId,
+        f_get_deptinfo( A.DeptId, 'name' ) AS deptname,
+        A.saleperson,
+        f_get_empinfo( A.saleperson, 'name' ) AS salepersonname,
+        A.EmployeeId as employeeId,
+        f_get_empinfo( A.EmployeeId, 'name' ) AS employeename,
+        A.refno1 AS retchar1,
+        d.protocolno,
+        b.jy_js AS jsjs,
+        COALESCE(b.jy_sl, 0) -
+        (
+        SELECT COALESCE(SUM(cd.sck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = b.warehsid
+        AND cd.warehsmid_i = b.warehsmid
+        AND cd.ys_flag = 0
+        AND wo.WareHsW = '出'
+        ) AS kydsl,
+        A.RecieveDate as recieveDate,
+        EXTRACT(DAY FROM AGE(NOW(), A.RecieveDate)) AS kcdays,
+        A.ExpNoticNo as expNoticNo,
+        A.custname,
+        A.empid,
+        f_get_empinfo( A.empid, 'name' ) AS empname
+
+        FROM
+        hhyw_checkin_stock b
+        INNER JOIN hhyw_warehouses A ON b.warehsid = A.WareHsId
+        INNER JOIN hhyw_warehousem C ON C.WareHsMId = b.warehsmid
+        INNER JOIN hhyw_impnotics d ON A.ExpNoticsId = d.ImpNoticsId
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+            <if test="bo.endrecieveDate != null">
+                AND A.RecieveDate &lt;= #{bo.endrecieveDate}
+            </if>
+            <if test="bo.stockStatus == 2">
+                AND (
+                (
+                SELECT COALESCE(m1.RecQnttyPiece, 0)
+                FROM hhyw_warehousem m1
+                WHERE m1.WareHsMId = b.warehsmid
+                )
+                -
+                (
+                SELECT COALESCE(SUM(cd2.sck_sl), 0)
+                FROM hhyw_checkout_detail cd2
+                JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+                WHERE cd2.warehsid_i = b.warehsid
+                AND cd2.warehsmid_i = b.warehsmid
+                AND cd2.ys_flag = 1
+                AND wo2.WareHsW = '出'
+                <if test="bo.endrecieveDate != null">
+                    AND wo2.RecieveDate &lt;= #{bo.endrecieveDate}
+                </if>
+                )
+                ) > 0
+            </if>
+            <if test="bo.stockStatus == 3">
+                AND (
+                (
+                SELECT COALESCE(m1.RecQnttyPiece, 0)
+                FROM hhyw_warehousem m1
+                WHERE m1.WareHsMId = b.warehsmid
+                )
+                -
+                (
+                SELECT COALESCE(SUM(cd2.sck_sl), 0)
+                FROM hhyw_checkout_detail cd2
+                JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+                WHERE cd2.warehsid_i = b.warehsid
+                AND cd2.warehsmid_i = b.warehsmid
+                AND cd2.ys_flag = 1
+                AND wo2.WareHsW = '出'
+                )
+                ) = 0
+            </if>
+            <if test="bo.stockStatus == null">
+                AND (
+                (
+                SELECT COALESCE(m1.RecQnttyPiece, 0)
+                FROM hhyw_warehousem m1
+                WHERE m1.WareHsMId = b.warehsmid
+                )
+                -
+                (
+                SELECT COALESCE(SUM(cd2.sck_sl), 0)
+                FROM hhyw_checkout_detail cd2
+                JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+                WHERE cd2.warehsid_i = b.warehsid
+                AND cd2.warehsmid_i = b.warehsmid
+                AND cd2.ys_flag = 1
+                AND wo2.WareHsW = '出'
+                )
+                ) > 0
+            </if>
+            <if test="bo.stockStatus == 1">
+
+            </if>
+
+        </where>
+        ORDER BY a.WareHsNo
+    </select>
+
+
+    <select id="selectInventoryDetailList" resultType="org.dromara.system.domain.vo.HhywWarehouseInventoryVo">
+        SELECT
+        w.warehsw AS wareHsClss,
+        w.warehsno AS wareHsNo,
+        w.recievedate AS recieveDate,
+
+        -- 入库实入数量（仅入库时显示）
+        CASE
+        WHEN w.warehsw = '入' THEN cs.srk_sl
+        ELSE NULL
+        END AS recQnttyPiece,
+
+        -- 出库实出数量（仅出库时显示）
+        CASE
+        WHEN w.warehsw = '出' THEN cd.sck_sl
+        ELSE NULL
+        END AS outFQnttyPiece1,
+
+        -- 当前结余 = 当前入库srk_sl - 所有关联出库sck_sl（只在入库那条记录上显示，出库为 null）
+        CASE
+        WHEN w.warehsw = '入' THEN
+        cs.srk_sl -
+        (
+        SELECT COALESCE(SUM(cd2.sck_sl), 0)
+        FROM hhyw_checkout_detail cd2
+        JOIN hhyw_warehouses wo2 ON cd2.originalsid = wo2.warehsid
+        WHERE cd2.originalid = cs.warehsmid
+        AND cd2.originalsid = cs.warehsid
+        AND cd2.ys_flag = 1
+        AND wo2.warehsw = '出'
+        )
+        ELSE NULL
+        END AS jysl,
+
+        -- 备注字段
+        CASE
+        WHEN w.warehsw = '入' THEN w.invoiceno
+        WHEN w.warehsw = '出' THEN CONCAT(w.invoiceno, ' / ', w.custname)
+        ELSE ''
+        END AS remark
+
+        FROM hhyw_warehouses w
+        LEFT JOIN hhyw_checkin_stock cs ON w.warehsid = cs.warehsid
+        LEFT JOIN hhyw_checkout_detail cd ON cs.pkid = cd.originalid AND cd.ys_flag = 1
+
+        <where>
+            <if test="bo.warehsid != null">
+                cs.warehsid = #{bo.warehsid}
+            </if>
+            <if test="bo.warehsmid != null">
+                AND cs.warehsmid = #{bo.warehsmid}
+            </if>
+
+            AND w.ys_flag = 1
+        </where>
+
+        ORDER BY w.recievedate ASC
+    </select>
+
+    <select id="getInventoryList1" resultType="org.dromara.system.domain.vo.HhywWarehouseInventoryVo">
+    (
+    SELECT
+    b.wareloc,
+    A.WareHsId,
+        (
+        COALESCE(c.RecQnttyPiece, 0) -
+        (
+        SELECT COALESCE(SUM(cd.sck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = a.WareHsId
+        AND cd.warehsmid_i = c.WareHsMId
+        AND cd.ys_flag = 1
+        AND wo.WareHsW = '出'
+        )
+        ) AS jysl,
+    (COALESCE(b.jy_sl, 0) * COALESCE(C.UnitCost, 0)) AS jyje,
+    COALESCE(b.jy_js, 0) AS jyjs,
+    A.RefNo AS reltvcontractno,
+    A.WareHsClss,
+    A.WareHsNo,
+    A.PurchaseNo,
+    A.VendorName,
+    b.pdtno1,
+    C.PdtNamec,
+    C.pdtnamee,
+    C.ticketno,
+    C.spec,
+    C.pmanufactory,
+    C.originalcountry,
+    C.UOM,
+    C.UnitCost,
+    C.UnitCostNT,
+        b.srk_sl AS RecQnttyPiece,
+    (
+    SELECT COALESCE(SUM(cd.yck_sl), 0)
+    FROM hhyw_checkout_detail cd
+    JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+    WHERE cd.warehsid_i = A.WareHsId
+    AND cd.warehsmid_i = C.WareHsMId
+    AND A.ys_flag = 0
+    AND wo.WareHsW = '出'
+    ) AS OutQnttyPiece1,
+    (
+    SELECT COALESCE(SUM(cd.sck_sl), 0)
+    FROM hhyw_checkout_detail cd
+    JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+    WHERE cd.warehsid_i = A.WareHsId
+    AND cd.warehsmid_i = C.WareHsMId
+    AND cd.ys_flag = 1
+    AND wo.WareHsW = '出'
+    ) AS OutFQnttyPiece1,
+    A.InDate,
+    C.RecQnttyItem,
+    C.OutFQnttyItem1,
+    C.ordermid,
+    A.DeptId,
+    f_get_deptinfo(A.DeptId, 'name') AS deptname,
+    A.saleperson,
+    f_get_empinfo(A.saleperson, 'name') AS salepersonname,
+    A.EmployeeId,
+    f_get_empinfo(A.EmployeeId, 'name') AS employeename,
+    A.refno1,
+    b.jy_js AS jsjs,
+    COALESCE(b.jy_sl, 0) -
+    (
+    SELECT COALESCE(SUM(cd.sck_sl), 0)
+    FROM hhyw_checkout_detail cd
+    JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+    WHERE cd.warehsid_i = A.WareHsId
+    AND cd.warehsmid_i = C.WareHsMId
+    AND A.ys_flag = 0
+    AND wo.WareHsW = '出'
+    ) AS kydsl,
+    A.RecieveDate AS recieveDate,
+    A.ExpNoticNo,
+    A.custname,
+    A.empid,
+    f_get_empinfo(A.empid, 'name') AS empname
+    FROM hhyw_checkin_stock b
+    INNER JOIN hhyw_warehouses A ON b.warehsid = A.WareHsId
+    INNER JOIN hhyw_warehousem C ON C.WareHsMId = b.warehsmid
+    <where>
+        AND A.ys_flag = 1
+        <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+            AND ${ew.sqlSegment}
+        </if>
+        <if test="whereOr != null and whereOr != ''">
+            AND ${whereOr}
+        </if>
+        <if test="WareHsId != null">
+            AND A.WareHsId = #{WareHsId}
+        </if>
+    </where>
+    )
+
+    UNION ALL
+
+    (
+    SELECT
+    NULL AS wareloc,
+    wo.WareHsId,
+  null as jysl,
+    0 AS jyje,
+    0 AS jyjs,
+
+    wo.RefNo AS reltvcontractno,
+    wo.WareHsClss,
+    wo.WareHsNo,
+    wo.PurchaseNo,
+    wo.VendorName,
+    m.pdtno1,
+    m.PdtNamec,
+    m.pdtnamee,
+    m.ticketno,
+    m.spec,
+    m.pmanufactory,
+    m.originalcountry,
+    m.UOM,
+    m.UnitCost,
+    m.UnitCostNT,
+    null AS RecQnttyPiece,
+    cd.yck_sl AS OutQnttyPiece1,
+    cd.sck_sl AS OutFQnttyPiece1,
+    NULL AS InDate,
+    m.RecQnttyItem,
+    m.OutFQnttyItem1,
+    m.ordermid,
+    wo.DeptId,
+    f_get_deptinfo(wo.DeptId, 'name') AS deptname,
+    wo.saleperson,
+    f_get_empinfo(wo.saleperson, 'name') AS salepersonname,
+    wo.EmployeeId,
+    f_get_empinfo(wo.EmployeeId, 'name') AS employeename,
+    wo.refno1,
+        0 AS jsjs,
+        0 AS kydsl,
+    wo.RecieveDate AS recieveDate,
+        wo.ExpNoticNo,
+        wo.custname,
+    wo.empid,
+    f_get_empinfo(wo.empid, 'name') AS empname
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_o = wo.WareHsId
+        JOIN hhyw_warehousem m ON cd.warehsmid_o = m.WareHsMId
+
+    <where>
+        AND wo.ys_flag = 1
+        <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+            AND ${ew.sqlSegment}
+        </if>
+        <if test="whereOr != null and whereOr != ''">
+            AND ${whereOr}
+        </if>
+        <if test="WareHsId != null">
+            AND cd.warehsid_i = #{WareHsId}
+        </if>
+    </where>
+    )
+</select>
+
+    <select id="getInventoryListAll" resultType="org.dromara.system.domain.vo.HhywWarehouseInventoryVo">
+        SELECT
+        -- 入库字段
+        a.wareHsNo,
+        a.pdtName,
+        a.recQnttyPiece AS inQty,
+        a.recDate AS inDate,
+
+        -- 出库字段
+        b.outQnttyPiece AS outQty,
+        b.outDate AS outDate
+
+        FROM hhyw_in_inventory a
+        LEFT JOIN hhyw_out_inventory b ON a.wareHsNo = b.wareHsNo
+
+        <where>
+            <if test="ew != null">
+                ${ew.customSqlSegment}
+            </if>
+        </where>
+    </select>
+
+    <select id="sumInQtyByWarehsid" resultType="java.util.Map">
+        SELECT
+        b.warehsid AS warehsid,
+        COALESCE(SUM(b.srk_sl), 0) AS value
+        FROM hhyw_checkin_stock b
+        WHERE b.warehsid IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND b.tenant_id = #{tenantId}
+        GROUP BY b.warehsid
+    </select>
+
+    <select id="getInventoryList1NoPage" resultType="org.dromara.system.domain.vo.HhywWarehouseInventoryVo">
+        (
+        SELECT
+        b.wareloc,
+        A.WareHsId,
+        NULL AS wareHsIdI,
+        (COALESCE(b.jy_sl, 0) * COALESCE(C.UnitCost, 0)) AS jyje,
+        COALESCE(b.jy_js, 0) AS jyjs,
+        A.RefNo AS reltvcontractno,
+        A.WareHsClss,
+        A.WareHsNo,
+        A.PurchaseNo,
+        A.VendorName,
+        b.pdtno1,
+        C.PdtNamec,
+        C.pdtnamee,
+        C.ticketno,
+        C.spec,
+        C.pmanufactory,
+        C.originalcountry,
+        C.UOM,
+        C.UnitCost,
+        C.UnitCostNT,
+        C.RecQnttyPiece AS recQnttyPiece,
+        (
+        SELECT COALESCE(SUM(cd.yck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = A.WareHsId
+        AND cd.warehsmid_i = C.WareHsMId
+        AND A.ys_flag = 0
+        AND wo.WareHsW = '出'
+        ) AS OutQnttyPiece1,
+        (
+        SELECT COALESCE(SUM(cd.sck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = A.WareHsId
+        AND cd.warehsmid_i = C.WareHsMId
+        AND cd.ys_flag = 1
+        AND wo.WareHsW = '出'
+        ) AS OutFQnttyPiece1,
+        A.InDate,
+        C.RecQnttyItem,
+        C.OutFQnttyItem1,
+        C.ordermid,
+        A.DeptId,
+        f_get_deptinfo(A.DeptId, 'name') AS deptname,
+        A.saleperson,
+        f_get_empinfo(A.saleperson, 'name') AS salepersonname,
+        A.EmployeeId,
+        f_get_empinfo(A.EmployeeId, 'name') AS employeename,
+        A.refno1,
+        b.jy_js AS jsjs,
+        COALESCE(b.jy_sl, 0) -
+        (
+        SELECT COALESCE(SUM(cd.sck_sl), 0)
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_i = wo.WareHsId
+        WHERE cd.warehsid_i = A.WareHsId
+        AND cd.warehsmid_i = C.WareHsMId
+        AND A.ys_flag = 0
+        AND wo.WareHsW = '出'
+        ) AS kydsl,
+        A.RecieveDate AS recieveDate,
+        A.ExpNoticNo,
+        A.custname,
+        A.empid,
+        f_get_empinfo(A.empid, 'name') AS empname,
+        '入库' AS ioType,
+        0 AS sortflag
+        FROM hhyw_checkin_stock b
+        INNER JOIN hhyw_warehouses A ON b.warehsid = A.WareHsId
+        INNER JOIN hhyw_warehousem C ON C.WareHsMId = b.warehsmid
+        <where>
+            AND A.ys_flag = 1
+            <if test="whereOr != null and whereOr != ''">
+                AND ${whereOr}
+            </if>
+            <if test="WareHsId != null">
+                AND A.WareHsId = #{WareHsId}
+            </if>
+        </where>
+        )
+
+        UNION ALL
+
+        (
+        SELECT
+        NULL AS wareloc,
+        wo.WareHsId,
+        cd.warehsid_i AS wareHsIdI,
+        0 AS jyje,
+        0 AS jyjs,
+
+        wo.RefNo AS reltvcontractno,
+        wo.WareHsClss,
+        wo.WareHsNo,
+        wo.PurchaseNo,
+        wo.VendorName,
+        m.pdtno1,
+        m.PdtNamec,
+        m.pdtnamee,
+        m.ticketno,
+        m.spec,
+        m.pmanufactory,
+        m.originalcountry,
+        m.UOM,
+        m.UnitCost,
+        m.UnitCostNT,
+        null AS RecQnttyPiece,
+        cd.yck_sl AS OutQnttyPiece1,
+        cd.sck_sl AS OutFQnttyPiece1,
+        NULL AS InDate,
+        m.RecQnttyItem,
+        m.OutFQnttyItem1,
+        m.ordermid,
+        wo.DeptId,
+        f_get_deptinfo(wo.DeptId, 'name') AS deptname,
+        wo.saleperson,
+        f_get_empinfo(wo.saleperson, 'name') AS salepersonname,
+        wo.EmployeeId,
+        f_get_empinfo(wo.EmployeeId, 'name') AS employeename,
+        wo.refno1,
+        0 AS jsjs,
+        0 AS kydsl,
+        wo.RecieveDate AS recieveDate,
+        wo.ExpNoticNo,
+        wo.custname,
+        wo.empid,
+        f_get_empinfo(wo.empid, 'name') AS empname,
+        '出库' AS ioType,
+        1 AS sortflag
+        FROM hhyw_checkout_detail cd
+        JOIN hhyw_warehouses wo ON cd.warehsid_o = wo.WareHsId
+        JOIN hhyw_warehousem m ON cd.warehsmid_o = m.WareHsMId
+
+        <where>
+            AND wo.ys_flag = 1
+            <if test="whereOr != null and whereOr != ''">
+                AND ${whereOr}
+            </if>
+            <if test="WareHsId != null">
+                AND cd.warehsid_i = #{WareHsId}
+            </if>
+        </where>
+        )
+        ORDER BY sortflag ASC, recieveDate ASC, WareHsId ASC
+    </select>
+
+    <select id="selectInQtyByWarehsid" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(RecQnttyPiece), 0)
+        FROM hhyw_warehousem
+        WHERE warehsid = #{warehsid}
+    </select>
+
+</mapper>

@@ -1,0 +1,195 @@
+2023-09-06 10:04:18,970 INFO (Version.java:21)- HV000001: Hibernate Validator 6.1.5.Final
+2023-09-06 10:04:19,856 INFO (SpringApplication.java:651)- No active profile set, falling back to default profiles: default
+2023-09-06 10:04:21,120 INFO (GenericScope.java:295)- BeanFactory id=62b5a1cb-00d9-37b5-834e-f36c7c6f9bfc
+2023-09-06 10:04:21,516 INFO (TomcatWebServer.java:108)- Tomcat initialized with port(s): 9090 (http)
+2023-09-06 10:04:21,526 INFO (DirectJDKLog.java:173)- Initializing ProtocolHandler ["http-nio-9090"]
+2023-09-06 10:04:21,527 INFO (DirectJDKLog.java:173)- Starting service [Tomcat]
+2023-09-06 10:04:21,527 INFO (DirectJDKLog.java:173)- Starting Servlet engine: [Apache Tomcat/9.0.37]
+2023-09-06 10:04:21,681 INFO (DirectJDKLog.java:173)- Initializing Spring embedded WebApplicationContext
+2023-09-06 10:04:21,682 INFO (ServletWebServerApplicationContext.java:285)- Root WebApplicationContext: initialization completed in 1806 ms
+2023-09-06 10:04:22,725 INFO (PropertySourcedRequestMappingHandlerMapping.java:69)- Mapped URL path [/v2/api-docs] onto method [springfox.documentation.swagger2.web.Swagger2Controller#getDocumentation(String, HttpServletRequest)]
+2023-09-06 10:04:22,744 WARN (URLConfigurationSource.java:121)- No URLs will be polled as dynamic configuration sources.
+2023-09-06 10:04:22,744 INFO (URLConfigurationSource.java:122)- To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2023-09-06 10:04:22,751 WARN (URLConfigurationSource.java:121)- No URLs will be polled as dynamic configuration sources.
+2023-09-06 10:04:22,752 INFO (URLConfigurationSource.java:122)- To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2023-09-06 10:04:22,898 INFO (ExecutorConfigurationSupport.java:181)- Initializing ExecutorService 'applicationTaskExecutor'
+2023-09-06 10:04:23,496 INFO (UserDetailsServiceAutoConfiguration.java:86)- 
+
+Using generated security password: 7410d0c7-e7c4-4872-aafe-d58633130402
+
+2023-09-06 10:04:23,592 INFO (DefaultSecurityFilterChain.java:43)- Creating filter chain: OrRequestMatcher [requestMatchers=[Ant [pattern='/oauth/token'], Ant [pattern='/oauth/token_key'], Ant [pattern='/oauth/check_token']]], [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@159408a7, org.springframework.security.web.context.SecurityContextPersistenceFilter@30eee098, org.springframework.security.web.header.HeaderWriterFilter@16eb93af, org.springframework.security.web.authentication.logout.LogoutFilter@6e54bef6, org.springframework.security.oauth2.provider.client.ClientCredentialsTokenEndpointFilter@3555d804, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@2d1f9ec3, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3d8e1fa6, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7940b729, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5354bfce, org.springframework.security.web.session.SessionManagementFilter@3d763ae5, org.springframework.security.web.access.ExceptionTranslationFilter@5c945ee7, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@3fe11091]
+2023-09-06 10:04:23,602 INFO (DefaultSecurityFilterChain.java:43)- Creating filter chain: org.springframework.security.oauth2.config.annotation.web.configuration.ResourceServerConfiguration$NotOAuthRequestMatcher@586b78d7, [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@75882ac2, org.springframework.security.web.context.SecurityContextPersistenceFilter@1892865f, org.springframework.security.web.header.HeaderWriterFilter@198524ec, org.springframework.security.web.authentication.logout.LogoutFilter@71c91121, org.springframework.security.oauth2.provider.authentication.OAuth2AuthenticationProcessingFilter@3efd3302, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@460df441, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@761f1a28, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@48b01607, org.springframework.security.web.session.SessionManagementFilter@5edaa572, org.springframework.security.web.access.ExceptionTranslationFilter@5c40402c, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@4e68aede]
+2023-09-06 10:04:24,459 WARN (BlockingLoadBalancerClientAutoConfiguration.java:86)- You already have RibbonLoadBalancerClient on your classpath. It will be used by default. As Spring Cloud Ribbon is in maintenance mode. We recommend switching to BlockingLoadBalancerClient instead. In order to use it, set the value of `spring.cloud.loadbalancer.ribbon.enabled` to `false` or remove spring-cloud-starter-netflix-ribbon from your project.
+2023-09-06 10:04:24,601 INFO (InstanceInfoFactory.java:72)- Setting initial instance status as: STARTING
+2023-09-06 10:04:24,628 INFO (DiscoveryClient.java:371)- Initializing Eureka in region us-east-1
+2023-09-06 10:04:25,079 INFO (DiscoveryJerseyProvider.java:70)- Using JSON encoding codec LegacyJacksonJson
+2023-09-06 10:04:25,079 INFO (DiscoveryJerseyProvider.java:71)- Using JSON decoding codec LegacyJacksonJson
+2023-09-06 10:04:25,190 INFO (DiscoveryJerseyProvider.java:80)- Using XML encoding codec XStreamXml
+2023-09-06 10:04:25,190 INFO (DiscoveryJerseyProvider.java:81)- Using XML decoding codec XStreamXml
+2023-09-06 10:04:25,401 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:04:25,667 INFO (DiscoveryClient.java:1004)- Disable delta property : false
+2023-09-06 10:04:25,668 INFO (DiscoveryClient.java:1005)- Single vip registry refresh property : null
+2023-09-06 10:04:25,668 INFO (DiscoveryClient.java:1006)- Force full registry fetch : false
+2023-09-06 10:04:25,668 INFO (DiscoveryClient.java:1007)- Application is null : false
+2023-09-06 10:04:25,668 INFO (DiscoveryClient.java:1008)- Registered Applications size is zero : true
+2023-09-06 10:04:25,668 INFO (DiscoveryClient.java:1010)- Application version is -1: true
+2023-09-06 10:04:25,669 INFO (DiscoveryClient.java:1093)- Getting all instance registry info from the eureka server
+2023-09-06 10:04:28,936 INFO (DiscoveryClient.java:1102)- The response status is 200
+2023-09-06 10:04:28,938 INFO (DiscoveryClient.java:1317)- Starting heartbeat executor: renew interval is: 30
+2023-09-06 10:04:28,940 INFO (InstanceInfoReplicator.java:60)- InstanceInfoReplicator onDemand update allowed rate per min is 4
+2023-09-06 10:04:28,944 INFO (DiscoveryClient.java:491)- Discovery Client initialized at timestamp 1693965868942 with initial instances count: 8
+2023-09-06 10:04:28,945 INFO (EurekaServiceRegistry.java:41)- Registering application TSCP-FILESYSTEM with eureka with status UP
+2023-09-06 10:04:28,946 INFO (DiscoveryClient.java:1353)- Saw local status change event StatusChangeEvent [timestamp=1693965868946, current=UP, previous=STARTING]
+2023-09-06 10:04:28,949 INFO (DiscoveryClient.java:870)- DiscoveryClient_TSCP-FILESYSTEM/10.11.0.18:tscp-filesystem:9090: registering service...
+2023-09-06 10:04:28,949 INFO (DirectJDKLog.java:173)- Starting ProtocolHandler ["http-nio-9090"]
+2023-09-06 10:04:28,979 INFO (TomcatWebServer.java:220)- Tomcat started on port(s): 9090 (http) with context path '/tscp-filesystem'
+2023-09-06 10:04:28,980 INFO (EurekaAutoServiceRegistration.java:145)- Updating port to 9090
+2023-09-06 10:04:29,027 INFO (DiscoveryClient.java:879)- DiscoveryClient_TSCP-FILESYSTEM/10.11.0.18:tscp-filesystem:9090 - registration status: 204
+2023-09-06 10:04:29,357 INFO (DocumentationPluginsBootstrapper.java:151)- Context refreshed
+2023-09-06 10:04:29,374 INFO (DocumentationPluginsBootstrapper.java:154)- Found 1 custom documentation plugin(s)
+2023-09-06 10:04:29,418 INFO (ApiListingReferenceScanner.java:41)- Scanning for api listing references
+2023-09-06 10:04:29,542 INFO (StartupInfoLogger.java:61)- Started TscpFileSystemApplication in 11.526 seconds (JVM running for 13.099)
+2023-09-06 10:05:03,973 ERROR (RedirectingEurekaHttpClient.java:91)- Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://123.60.15.228:8870/eureka/}
+com.sun.jersey.api.client.ClientHandlerException: org.apache.http.conn.ConnectTimeoutException: Connect to 123.60.15.228:8870 timed out
+	at com.sun.jersey.client.apache4.ApacheHttpClient4Handler.handle(ApacheHttpClient4Handler.java:187)
+	at com.sun.jersey.api.client.filter.GZIPContentEncodingFilter.handle(GZIPContentEncodingFilter.java:123)
+	at com.netflix.discovery.EurekaIdentityHeaderFilter.handle(EurekaIdentityHeaderFilter.java:27)
+	at com.sun.jersey.api.client.Client.handle(Client.java:652)
+	at com.sun.jersey.api.client.WebResource.handle(WebResource.java:682)
+	at com.sun.jersey.api.client.WebResource.access$200(WebResource.java:74)
+	at com.sun.jersey.api.client.WebResource$Builder.put(WebResource.java:529)
+	at com.netflix.discovery.shared.transport.jersey.AbstractJerseyEurekaHttpClient.sendHeartBeat(AbstractJerseyEurekaHttpClient.java:103)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$3.execute(EurekaHttpClientDecorator.java:92)
+	at com.netflix.discovery.shared.transport.decorator.MetricsCollectingEurekaHttpClient.execute(MetricsCollectingEurekaHttpClient.java:73)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.sendHeartBeat(EurekaHttpClientDecorator.java:89)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$3.execute(EurekaHttpClientDecorator.java:92)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:89)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.sendHeartBeat(EurekaHttpClientDecorator.java:89)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$3.execute(EurekaHttpClientDecorator.java:92)
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.sendHeartBeat(EurekaHttpClientDecorator.java:89)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$3.execute(EurekaHttpClientDecorator.java:92)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:77)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.sendHeartBeat(EurekaHttpClientDecorator.java:89)
+	at com.netflix.discovery.DiscoveryClient.renew(DiscoveryClient.java:890)
+	at com.netflix.discovery.DiscoveryClient$HeartbeatThread.run(DiscoveryClient.java:1459)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:511)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:748)
+Caused by: org.apache.http.conn.ConnectTimeoutException: Connect to 123.60.15.228:8870 timed out
+	at org.apache.http.conn.scheme.PlainSocketFactory.connectSocket(PlainSocketFactory.java:123)
+	at org.apache.http.impl.conn.DefaultClientConnectionOperator.openConnection(DefaultClientConnectionOperator.java:180)
+	at org.apache.http.impl.conn.AbstractPoolEntry.open(AbstractPoolEntry.java:144)
+	at org.apache.http.impl.conn.AbstractPooledConnAdapter.open(AbstractPooledConnAdapter.java:134)
+	at org.apache.http.impl.client.DefaultRequestDirector.tryConnect(DefaultRequestDirector.java:605)
+	at org.apache.http.impl.client.DefaultRequestDirector.execute(DefaultRequestDirector.java:440)
+	at org.apache.http.impl.client.AbstractHttpClient.doExecute(AbstractHttpClient.java:835)
+	at org.apache.http.impl.client.CloseableHttpClient.execute(CloseableHttpClient.java:118)
+	at org.apache.http.impl.client.CloseableHttpClient.execute(CloseableHttpClient.java:56)
+	at com.sun.jersey.client.apache4.ApacheHttpClient4Handler.handle(ApacheHttpClient4Handler.java:173)
+	... 26 common frames omitted
+2023-09-06 10:05:03,975 WARN (RetryableEurekaHttpClient.java:130)- Request execution failed with message: org.apache.http.conn.ConnectTimeoutException: Connect to 123.60.15.228:8870 timed out
+2023-09-06 10:05:04,031 INFO (RetryableEurekaHttpClient.java:124)- Request execution succeeded on retry #1
+2023-09-06 10:09:25,678 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:14:25,680 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:19:25,693 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:24:25,700 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:29:25,710 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:32:05,441 INFO (DirectJDKLog.java:173)- Initializing Spring DispatcherServlet 'dispatcherServlet'
+2023-09-06 10:32:05,442 INFO (FrameworkServlet.java:525)- Initializing Servlet 'dispatcherServlet'
+2023-09-06 10:32:05,453 INFO (FrameworkServlet.java:547)- Completed initialization in 11 ms
+2023-09-06 10:32:05,756 INFO (DruidDataSource.java:928)- {dataSource-1} inited
+2023-09-06 10:34:25,716 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:39:25,722 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:44:25,733 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:49:25,742 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:54:25,751 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 10:59:25,762 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:04:25,776 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:09:25,788 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:14:25,789 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:19:25,791 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:24:25,802 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:29:25,816 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:34:25,823 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:39:25,832 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:44:25,835 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:49:25,845 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:54:25,852 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 11:59:25,861 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:04:25,871 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:09:25,876 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:14:25,887 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:19:25,895 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:24:25,909 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:29:25,925 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:34:25,931 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:39:25,941 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:44:25,953 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:49:25,955 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:54:25,961 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 12:59:25,963 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:04:25,975 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:09:25,987 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:14:25,988 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:19:26,000 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:24:26,007 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:29:26,012 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:34:26,021 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:39:26,029 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:44:26,036 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:49:26,050 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:54:26,054 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 13:59:26,062 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:04:26,067 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:09:26,069 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:14:26,080 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:19:26,093 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:24:26,103 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:29:26,108 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:34:26,117 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:39:26,121 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:44:26,127 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:49:26,142 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:54:26,144 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 14:59:26,149 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:04:26,161 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:09:26,167 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:14:26,176 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:19:26,184 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:24:26,197 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:29:26,203 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:34:26,218 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:39:26,233 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:44:26,248 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:49:26,251 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:54:26,266 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 15:59:26,267 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:04:26,273 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:09:26,276 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:14:26,280 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:19:26,296 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:24:26,309 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:29:26,320 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:34:26,325 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:39:26,330 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:44:26,341 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:49:26,351 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:54:26,356 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 16:59:26,364 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 17:04:26,381 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 17:09:26,389 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 17:14:26,393 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 17:19:26,405 INFO (ConfigClusterResolver.java:43)- Resolving eureka endpoints via configuration
+2023-09-06 17:23:40,471 INFO (EurekaServiceRegistry.java:65)- Unregistering application TSCP-FILESYSTEM with eureka with status DOWN
+2023-09-06 17:23:40,476 WARN (DiscoveryClient.java:1351)- Saw local status change event StatusChangeEvent [timestamp=1693992220476, current=DOWN, previous=UP]
+2023-09-06 17:23:40,508 INFO (DiscoveryClient.java:870)- DiscoveryClient_TSCP-FILESYSTEM/10.11.0.18:tscp-filesystem:9090: registering service...
+2023-09-06 17:23:40,601 INFO (DiscoveryClient.java:879)- DiscoveryClient_TSCP-FILESYSTEM/10.11.0.18:tscp-filesystem:9090 - registration status: 204
+2023-09-06 17:23:41,987 INFO (ExecutorConfigurationSupport.java:218)- Shutting down ExecutorService 'applicationTaskExecutor'
+2023-09-06 17:23:42,030 INFO (DruidDataSource.java:1823)- {dataSource-1} closed
+2023-09-06 17:23:42,033 INFO (DiscoveryClient.java:932)- Shutting down DiscoveryClient ...
+2023-09-06 17:23:45,054 INFO (DiscoveryClient.java:968)- Unregistering ...
+2023-09-06 17:23:45,110 INFO (DiscoveryClient.java:970)- DiscoveryClient_TSCP-FILESYSTEM/10.11.0.18:tscp-filesystem:9090 - deregister  status: 200
+2023-09-06 17:23:45,137 INFO (DiscoveryClient.java:957)- Completed shut down of DiscoveryClient

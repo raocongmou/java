@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpinvSetPayfeeMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into hhyw_impinv_set_payfee
+        (
+        settleid,
+
+        settleno,
+
+        payno,
+
+        paymentmid,
+
+        amount1,
+
+        amount2,
+
+        objectno,
+
+        docno,
+
+        payitem,
+
+        paydate,
+
+        paymode,
+
+        currencycode,
+
+        exchrate,
+
+        remark,
+
+        acctcode,
+
+        custno,
+
+        custname,
+
+        refno,
+
+        flag1,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.settleid},
+
+            #{item.settleno},
+
+            #{item.payno},
+
+            #{item.paymentmid},
+
+            #{item.amount1},
+
+            #{item.amount2},
+
+            #{item.objectno},
+
+            #{item.docno},
+
+            #{item.payitem},
+
+            #{item.paydate},
+
+            #{item.paymode},
+
+            #{item.currencycode},
+
+            #{item.exchrate},
+
+            #{item.remark},
+
+            #{item.acctcode},
+
+            #{item.custno},
+
+            #{item.custname},
+
+            #{item.refno},
+
+            #{item.flag1},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

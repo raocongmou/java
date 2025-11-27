@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywRecpayregistmMapper">
+
+    <insert id="saveBatchCom" keyProperty="recmid" useGeneratedKeys="true">
+        insert into hhyw_recpayregistm
+        (
+        control,
+
+        itemtype,
+
+        amntfeesum,
+
+        orderno,
+
+        wtCode,
+
+        wtName,
+
+        empid,
+
+        condate,
+
+        conperson,
+
+        docentry,
+
+        rano,
+
+        objectno,
+
+        ordersid,
+
+        amntfeeasum,
+
+        comment,
+
+        deptid,
+
+        saleperson,
+
+        flag1,
+
+        flag2,
+
+        flag3,
+
+        refno1,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.control},
+
+            #{item.itemtype},
+
+            #{item.amntfeesum},
+
+            #{item.orderno},
+
+            #{item.wtCode},
+
+            #{item.wtName},
+
+            #{item.empid},
+
+            #{item.condate},
+
+            #{item.conperson},
+
+            #{item.docentry},
+
+            #{item.rano},
+
+            #{item.objectno},
+
+            #{item.ordersid},
+
+            #{item.amntfeeasum},
+
+            #{item.comment},
+
+            #{item.deptid},
+
+            #{item.saleperson},
+
+            #{item.flag1},
+
+            #{item.flag2},
+
+            #{item.flag3},
+
+            #{item.refno1},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+<!--    <select id="selectDetailsByRanos" resultType="org.dromara.system.domain.vo.HhywRecpayregistmVo">-->
+<!--        SELECT * FROM hhyw_recpayregistm-->
+<!--        WHERE rano IN-->
+<!--        <foreach collection="ranos" item="rano" open="(" separator="," close=")">-->
+<!--            #{rano}-->
+<!--        </foreach>-->
+<!--        ORDER BY rano, recmid ASC-->
+<!--    </select>-->
+    <select id="selectFullDetailsByRanos" resultType="org.dromara.system.domain.vo.HhywRecpayregistmVo">
+
+        SELECT
+        m.*,
+        r.rano,
+        r.paymentcoNo,
+        r.currencyCode,
+        r.remark,
+        r.docentry,
+        r.deptid,
+        r.employeeid,
+        r.comform,
+        r.recdate,
+        r.acctorid,
+        r.flag1,
+        r.flag2,
+        r.sysdate,
+        r.paymentco,
+        r.raclass,
+        r.recieveDate,
+        r.amntfeeSum,
+        r.paymode,
+        r.bankname1,
+        r.exchrate,
+        r.empid,
+        r.coNameJc,
+        r.acountno1,
+        r.amntfeeasum,
+        r.issuedate,
+        r.empname,
+        r.deptname
+        FROM hhyw_recpayregistm m
+        LEFT JOIN v_hhyw_recpayregists r ON m.recid = r.recid
+        WHERE r.rano IN
+        <foreach collection="ranos" item="rano" open="(" separator="," close=")">
+            #{rano}
+        </foreach>
+        ORDER BY r.rano, m.recmid ASC
+    </select>
+<!--    <select id="selectContractByOrderno" resultType="map">-->
+<!--        SELECT currencycode, deptid, conamejc, exchrate-->
+<!--        FROM hhyw_impcontracts-->
+<!--        WHERE orderno = #{orderno}-->
+<!--    </select>-->
+
+    <select id="selectContractByOrderno" resultType="map">
+        SELECT   employeeid,
+                 deptid,
+                 saleperson,
+                 orderno
+        FROM hhyw_impcontracts
+        WHERE orderno = #{orderno}
+            LIMIT 1
+    </select>
+    <select id="selectContractWithNamesByOrderno" resultType="map">
+        SELECT
+            c.employeeid,
+            c.deptid,
+            c.saleperson,
+            c.orderno,
+            e1.employeename AS employeeName,
+            e2.employeename AS salespersonName
+        FROM hhyw_impcontracts c
+                 LEFT JOIN v_emp e1 ON c.employeeid = e1.employeeid
+                 LEFT JOIN v_emp e2 ON c.saleperson = e2.employeeid
+        WHERE c.orderno = #{orderno}
+            LIMIT 1
+    </select>
+    <select id="selectContractWithNamesByOrdernos" resultType="java.util.Map">
+<!--        SELECT-->
+<!--        h.orderno,-->
+<!--        h.saleperson,-->
+<!--        e.employeename AS employeeName,-->
+<!--        e.employeeno AS employeeNo-->
+<!--        FROM hhyw_impcontracts h-->
+<!--        LEFT JOIN v_emp e ON h.employeeid = e.employeeid-->
+<!--        WHERE h.orderno IN-->
+<!--        <foreach collection="list" item="item" open="(" separator="," close=")">-->
+<!--            #{item}-->
+<!--        </foreach>-->
+        SELECT
+        h.orderno,
+        h.employeeid,
+        e1.employeename AS employeeName,
+        e1.employeeno AS employeeNo,
+
+        h.saleperson,
+        e2.employeename AS salespersonName
+        FROM hhyw_impcontracts h
+        LEFT JOIN v_emp e1 ON h.employeeid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        WHERE h.orderno IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+    <select id="selectListByRano" resultType="org.dromara.system.domain.HhywRecpayregistm">
+        SELECT
+            recmid,
+            rano,
+            itemtype,
+            amntfeesum,
+            orderno,
+            amntfeeasum,
+            wt_code,
+            wt_name,
+            empid,
+            deptid,
+            saleperson
+        FROM hhyw_recpayregistm
+        WHERE rano = #{rano}
+    </select>
+
+
+</mapper>

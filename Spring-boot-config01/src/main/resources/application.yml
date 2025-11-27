@@ -1,0 +1,21 @@
+server:
+  port: 91
+spring:
+  profiles:
+    active: prod
+---
+server:
+  port: 92
+spring:
+  profiles: dev
+---
+server:
+  port: 93
+spring:
+  profiles: test
+---
+server:
+  port: 94
+spring:
+  profiles: prod
+debug: true

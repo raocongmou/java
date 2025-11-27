@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.VEmpMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.VEmp">
+            <result property="employeeid" column="employeeid" jdbcType="INTEGER"/>
+            <result property="employeetypeid" column="employeetypeid" jdbcType="TINYINT"/>
+            <result property="deptid" column="deptid" jdbcType="INTEGER"/>
+            <result property="deptno" column="deptno" jdbcType="VARCHAR"/>
+            <result property="deptname" column="deptname" jdbcType="VARCHAR"/>
+            <result property="deptnameabbr" column="deptnameabbr" jdbcType="VARCHAR"/>
+            <result property="deptFlag" column="dept_flag" jdbcType="INTEGER"/>
+            <result property="deptTeamid" column="dept_teamid" jdbcType="INTEGER"/>
+            <result property="deptTeam" column="dept_team" jdbcType="VARCHAR"/>
+            <result property="employeeno" column="employeeno" jdbcType="VARCHAR"/>
+            <result property="employeename" column="employeename" jdbcType="VARCHAR"/>
+            <result property="empLevel" column="emp_level" jdbcType="VARCHAR"/>
+            <result property="empFlag" column="emp_flag" jdbcType="SMALLINT"/>
+            <result property="empHealthid" column="emp_healthid" jdbcType="TINYINT"/>
+            <result property="empInv" column="emp_inv" jdbcType="VARCHAR"/>
+            <result property="empSettle" column="emp_settle" jdbcType="SMALLINT"/>
+            <result property="empPersonid" column="emp_personid" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        employeeid,employeetypeid,deptid,
+        deptno,deptname,deptnameabbr,
+        dept_flag,dept_teamid,dept_team,
+        employeeno,employeename,emp_level,
+        emp_flag,emp_healthid,emp_inv,
+        emp_settle,emp_personid
+    </sql>
+    <select id="getTuanduiInfo" resultType="org.dromara.system.domain.VEmp">
+        select a.*
+        from v_emp a, v_emp b
+        <where>
+            b.employeeid = #{employeeid}
+            and a.employeeid = b.emp_inv
+        </where>
+    </select>
+
+    <select id="getDocAndPayName" resultType="java.util.Map">
+        SELECT
+        v1.employeeid,
+        v1.employeeno,
+        v1.deptname,
+        v1.employeename,
+        v2.employeename AS doc_name,
+        v3.employeename AS pay_name
+        FROM
+        v_emp v1
+        LEFT JOIN
+        v_emp v2 ON v1.emp_inv = v2.employeeid
+        LEFT JOIN
+        v_emp v3 ON v1.emp_settle = v3.employeeid
+        WHERE
+        v1.employeeid IN
+        <foreach item="id" index="index" collection="ids"
+                 open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+</mapper>

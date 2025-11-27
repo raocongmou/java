@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeJesuanPayMapper">
+
+    <insert id="saveBatchCom" keyProperty="MID" useGeneratedKeys="true">
+        insert into ie_jesuan_pay
+        (
+        SID,
+
+        PaymentMID,
+
+        payno,
+
+        duepaydate,
+
+        rcvconame,
+
+        currencycode,
+
+        exchrate,
+
+        dueamount,
+
+        payybamount,
+
+        payrmbamount,
+        companyno,
+        note
+
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.SID},
+
+            #{item.PaymentMID},
+
+            #{item.payno},
+
+            #{item.duepaydate},
+
+            #{item.rcvconame},
+
+            #{item.currencycode},
+
+            #{item.exchrate},
+
+            #{item.dueamount},
+
+            #{item.payybamount},
+
+            #{item.payrmbamount},
+            #{item.companyno},
+
+
+            <choose>
+                <when test="item.note == null or item.note == ''" >
+                null
+                </when>
+                <otherwise>
+                #{item.note,jdbcType=LONGVARCHAR}
+                </otherwise>
+            </choose>
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageWithCompanyno" resultType="org.dromara.system.domain.vo.IeJesuanPayVo">
+        SELECT
+            jp.MID,
+            jp.SID,
+            jp.PaymentMID,
+            jp.payno,
+            jp.duepaydate,
+            jp.rcvconame,
+            jp.currencycode,
+            jp.exchrate,
+            jp.dueamount,
+            jp.payybamount,
+            jp.payrmbamount,
+            jp.note,
+            p.companyno
+        FROM
+            ie_jesuan_pay jp
+                LEFT JOIN IE_PaymentS p ON p.PayNo =  jp.payno
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="getYjs" resultType="java.lang.Double">
+        SELECT
+            SUM(COALESCE(jp.payrmbamount, 0)) yjs
+        FROM
+            ie_jesuan_pay jp,
+            ie_jiesuan_s js
+        WHERE
+            jp.SID = js.SID
+          AND  jp.PaymentMID = #{paymentMID}
+          AND ( js.auditstatus LIKE 'Y%' OR js.auditstatus LIKE 'S%'
+            OR js.auditstatus= 'UP' OR js.auditstatus= 'U1' OR COALESCE(js.othervarchar2, '')='Y' )
+
+    </select>
+    <select id="getPay" resultType="java.util.HashMap">
+        SELECT
+            pm.DueSum,
+            ps.ExchRate
+        FROM
+            IE_PaymentM pm,
+            IE_PaymentS ps
+        WHERE
+            pm.PaymentMID = #{paymentMID}
+          AND ps.PayNo = pm.PayNo
+          AND ps.AuditStatus LIKE 'Y%'
+    </select>
+    <select id="getYjsForAudit" resultType="java.lang.Double">
+        SELECT
+            SUM(COALESCE(jp.payrmbamount, 0)) yjs
+        FROM
+            ie_jesuan_pay jp,
+            ie_jiesuan_s js
+        WHERE
+            jp.SID = js.SID
+          AND  jp.PaymentMID = #{paymentMID}
+          AND js.auditstatus LIKE 'Y%'
+    </select>
+
+
+</mapper>

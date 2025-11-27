@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeVendemployeependingMapper">
+
+    <insert id="saveBatchCom" keyProperty="vendorno" useGeneratedKeys="true">
+        insert into ie_vendemployeepending
+        (
+        employeeid
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.employeeid}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryListEx" resultType="org.dromara.system.domain.vo.IeVendemployeependingVo">
+        select * from v_vendemployeepending
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

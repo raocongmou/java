@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.PubDatasharegrpMapper">
+
+    <insert id="saveBatchCom" keyProperty="sharegrpid" useGeneratedKeys="true">
+        insert into pub_datasharegrp
+        (
+        sharegrpname,
+
+        remark,
+
+        control,
+
+        deptflag,
+
+        deptid
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.sharegrpname},
+
+            #{item.remark},
+
+            #{item.control},
+
+            #{item.deptflag},
+
+            #{item.deptid}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.PubDatasharegrpVo">
+        SELECT
+        pub_datasharegrp.*,
+        dept.DeptName AS deptname
+        FROM
+        dbo.pub_datasharegrp
+        LEFT JOIN dbo.HR_DepartmentX AS dept ON pub_datasharegrp.deptid = dept.DeptID
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

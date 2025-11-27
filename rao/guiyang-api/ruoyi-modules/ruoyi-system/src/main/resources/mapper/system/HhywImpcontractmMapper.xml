@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpcontractmMapper">
+
+    <insert id="saveBatchCom" keyProperty="ordermid" useGeneratedKeys="true">
+        insert into hhyw_impcontractm
+        (
+            pdtid,
+            pdtno1,
+            pdtcodec,
+            pdtnamec,
+            pdtnamee,
+            spec,
+            uom,
+            unitprice,
+            quantity,
+            subprice,
+            overage,
+            shortage,
+            portshipping,
+            portdestination,
+            kz_flag,
+            dd_flag,
+            rk_flag,
+            remark,
+            impordersid,
+            uom1,
+            amountps,
+            unitpricea,
+            subpricea,
+            volume,
+            grossweight,
+            netweight,
+            volumeuom,
+            weightuom,
+            atr,
+            dtra,
+            trcst,
+            trc,
+            dtrc,
+            pieces,
+            dd_sl,
+            dd_sl1,
+            rk_sl,
+            rk_sl1,
+            kz_sl,
+            orderno,
+            auditstatus,
+            yd_sl,
+            yd_sl1,
+            bh_sl,
+            zt_sl,
+            kyd_sl,
+            rk_amount,
+            rk_amount1,
+            flag1,
+            flag2,
+            flag3
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.pdtid},
+                #{item.pdtno1},
+                #{item.pdtcodec},
+                #{item.pdtnamec},
+                #{item.pdtnamee},
+                #{item.spec},
+                #{item.uom},
+                #{item.unitprice},
+                #{item.quantity},
+                #{item.subprice},
+                #{item.overage},
+                #{item.shortage},
+                #{item.portshipping},
+                #{item.portdestination},
+                #{item.kzFlag},
+                #{item.ddFlag},
+                #{item.rkFlag},
+                #{item.remark},
+                #{item.impordersid},
+                #{item.uom1},
+                #{item.amountps},
+                #{item.unitpricea},
+                #{item.subpricea},
+                #{item.volume},
+                #{item.grossweight},
+                #{item.netweight},
+                #{item.volumeuom},
+                #{item.weightuom},
+                #{item.atr},
+                #{item.dtra},
+                #{item.trcst},
+                #{item.trc},
+                #{item.dtrc},
+                #{item.pieces},
+                #{item.ddSl},
+                #{item.ddSl1},
+                #{item.rkSl},
+                #{item.rkSl1},
+                #{item.kzSl},
+                #{item.orderno},
+                #{item.auditstatus},
+                #{item.ydSl},
+                #{item.ydSl1},
+                #{item.bhSl},
+                #{item.ztSl},
+                #{item.kydSl},
+                #{item.rkAmount},
+                #{item.rkAmount1},
+                #{item.flag1},
+                #{item.flag2},
+                #{item.flag3}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywImpcontractmVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        WHERE
+        h.ordermid = #{ordermid}
+    </select>
+
+    <select id="getDetailByImpordersid" resultType="org.dromara.system.domain.vo.HhywImpcontractmVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        WHERE
+        h.impordersid = #{impordersid}
+    </select>
+    <select id="selectByOrdermidAndPdtidList" resultType="org.dromara.system.domain.HhywImpcontractm">
+        SELECT *
+        FROM hhyw_impcontractm
+        WHERE ordermid = #{ordermid}
+        AND pdtid IN
+        <foreach collection="pdtidList" item="pdtid" open="(" separator="," close=")">
+            #{pdtid}
+        </foreach>
+    </select>
+
+    <select id="selectByOrdermidAndPdtid" resultType="org.dromara.system.domain.HhywImpcontractm">
+        SELECT * FROM hhyw_impcontractm
+        WHERE ordermid = #{ordermid}
+          AND pdtid = #{pdtid}
+            LIMIT 1
+    </select>
+
+    <sql id="Base_Column_List">
+        select
+            ordermid,
+            pdtid,
+            pdtno1,
+            pdtcodec,
+            pdtnamec,
+            pdtnamee,
+            spec,
+            uom,
+            unitprice,
+            quantity,
+            subprice,
+            overage,
+            shortage,
+            portshipping,
+            portdestination,
+            kz_flag AS kzFlag,
+            dd_flag AS ddFlag,
+            rk_flag AS rkFlag,
+            remark,
+            impordersid,
+            uom1,
+            amountps,
+            unitpricea,
+            subpricea,
+            volume,
+            grossweight,
+            netweight,
+            volumeuom,
+            weightuom,
+            atr,
+            dtra,
+            trcst,
+            trc,
+            dtrc,
+            pieces,
+            dd_sl AS ddSl,
+            dd_sl1 AS ddSl1,
+            rk_sl AS rkSl,
+            rk_sl1 AS rkSl1,
+            kz_sl AS kzSl,
+            orderno,
+            auditstatus,
+            yd_sl AS ydSl,
+            yd_sl1 AS ydSl1,
+            bh_sl AS bhSl,
+            zt_sl AS ztSl,
+            kyd_sl AS kydSl,
+            rk_amount AS rkAmount,
+            rk_amount1 AS rkAmount1,
+            flag1,
+            flag2,
+            flag3
+        from
+            hhyw_impcontractm
+    </sql>
+
+</mapper>

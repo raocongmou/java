@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeLcdocMapper">
+
+    <select id="selectVoByIdEx" resultType="org.dromara.system.domain.vo.IeLcdocVo">
+        SELECT
+            b.*
+        FROM
+            v_ie_lcdoc b
+        <where>
+            b.CreditNo = #{creditNo}
+        </where>
+    </select>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.IeLcdocVo">
+        SELECT
+        b.*
+        FROM
+        v_ie_lcdoc b
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

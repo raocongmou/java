@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeFilesuploadMapper">
+
+    <select id="selectVoListEx" resultType="org.dromara.system.domain.vo.IeFilesuploadVo">
+        SELECT
+            f.*,
+            u.nick_name
+        FROM
+            ie_filesupload f
+                LEFT JOIN "public".sys_user u ON f.create_by = u.user_id
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+        </where>
+    </select>
+</mapper>

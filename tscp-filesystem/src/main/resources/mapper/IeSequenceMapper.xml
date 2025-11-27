@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.powerbridge.tscp.filesystem.dao.IeSequenceMapper">
+
+    <parameterMap id="param" type="java.util.Map">
+        <parameter property="sequenceName" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="autoNumber" mode="OUT" jdbcType="INTEGER"/>
+    </parameterMap>
+
+    <!-- 自动分配id-->
+    <select id="getNextNumber" statementType="CALLABLE"  >
+        {call usp_autonumber(#{param.sequenceName, mode=IN, jdbcType=VARCHAR},#{param.sequenceStep, mode=IN, jdbcType=INTEGER},#{param.autoNumber, mode=OUT, jdbcType=INTEGER})}
+    </select>
+
+</mapper>

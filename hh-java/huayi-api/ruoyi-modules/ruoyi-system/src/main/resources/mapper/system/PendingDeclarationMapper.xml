@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.PendingDeclarationMapper">
+
+    <update id="updateInvoicingAndTaxRefund" parameterType="org.dromara.system.domain.vo.PendingDeclarationVo">
+       update dec_bgd_hx
+        <set>
+        <if test="invoicingFlag != null">
+            kpflag = #{invoicingFlag},
+        </if>
+        <if test="taxRefundFlag != null"  >
+            taxflag = #{taxRefundFlag}
+       </if>
+        </set>
+        where pkid = #{pkId}
+    </update>
+
+    <select id="selectPendingDeclarationListByPage" parameterType="org.dromara.system.domain.bo.PendingDeclarationBo"
+            resultType="org.dromara.system.domain.vo.PendingDeclarationVo">
+        SELECT
+	            dec_bgd_h.pkid pkId,
+                dec_bgd_h.seqno declaration,
+               dec_bgd_h.entryid customsDeclaration,
+               dec_bgd_h.gno gNo,
+               dec_bgd_h.invno exportInvoiceNo,
+               dec_bgd_h.kpflag invoicingFlag,
+               dec_bgd_h.taxflag taxRefundFlag,
+               dec_bgd_h.hxflag inputVerifiFlag,
+               dec_bgd_h.rzflag inputCertFlag,
+               dec_bgd_h.taxcode taxCode,
+               dec_bgd_h.taxname taxItemName,
+               dec_bgd_h.atr taxRate,
+               dec_bgd_h.dtra refundRate,
+               dec_bgd_h.guni unit,
+               dec_bgd_h.unit1 legalUnit,
+               dec_bgd_h.unit2 secondaryUnit,
+               dec_bgd_h.inv_sl inputQuantity,
+               dec_bgd_h.inv_unit inputUnit,
+               dec_bgd_h.inv_unit1 ,
+               dec_bgd_h.inv_unit2 ,
+               dec_bgd_h.unitrate ,
+               dec_bgd_h.unitflag ,
+                dech.expdate exportDate,
+               dec_list.gName gName,
+               dec_list.gModel ,
+               dec_list.gQty quantity,
+               dec_list.gUnit ,
+               dec_list.codeTs customsCode,
+               dec_list.firstQty legalQuantity,
+               dec_list.firstUnit ,
+               dec_list.secondQty secondaryQuantity,
+               dec_list.secondUnit ,
+               dec_list.tradeCurr ,
+               dec_list.usdPrice ,
+                iede.hxflag ,
+                iede.rzflag ,
+                iede.taxflag ,
+                iede.sbflag sbFlag,
+               iec.conamejc companyShortName,
+                dech.tradeCode ,
+                dech.tradeName ,
+               dec_list.usdprice1 usdOffshorePrice,
+               dec_bgd_h.taxunit
+        FROM
+        (select * from dec_bgd_hx
+                <where>
+                      <if test="bo.exportInvoiceNo != null">
+                           invno like '%'+ #{bo.exportInvoiceNo} +'%'
+                      </if>
+                      <if   test="bo.getFilterExportInvoiceNo != null">
+                           and invno not in (
+                                <foreach item="item" index="index" collection="bo.getFilterExportInvoiceNo" separator="," >
+                                    #{item}
+                                </foreach>
+                            )
+                      </if>
+                     <if test="bo.customsDeclaration != null">
+                        and  entryid  like '%'+  #{bo.customsDeclaration} +'%'
+                     </if>
+                    <if test="bo.inputVerifiFlag != null ">
+                        and hxflag = #{bo.inputVerifiFlag}
+                    </if>
+                    <if test="bo.inputVerifiFlag == null ">
+                        and hxflag &lt;> 0
+                    </if>
+                  </where>  ) dec_bgd_h,
+        ( select * from dec_head
+                   <where>
+                        <if test="bo.exportStartDate != null">
+                            and expdate >= #{bo.exportStartDate}
+                        </if>
+                        <if test="bo.exportEndDate != null">
+                            and expdate &lt;= #{bo.exportEndDate}
+                        </if>
+
+                   </where>
+                   )    dech   ,
+            dec_list,
+          (
+            select * from ie_dechead where sbflag = 0
+            <if test="bo.employeeId != null">AND empid = #{bo.employeeId}</if>
+            <if test="bo.deptId != null">AND deptid = #{bo.deptId}</if>
+            ) iede,
+        (select * from ie_cmpytinfot
+            <where>
+                     <if test="bo.companyShortName != null">
+                         conamejc = #{bo.companyShortName}
+                     </if>
+            </where> ) iec,
+            ie_Invoices1
+        WHERE
+            ( dec_bgd_h.seqno = dech.seqNo )
+          AND ( dec_bgd_h.seqno = dec_list.seqno )
+          AND ( dec_bgd_h.gno = dec_list.gNo )
+          AND ( dec_bgd_h.entryid = iede.entry_id )
+          AND ( dech.tradeCode = iec.cocode )
+          AND ( iec.sbflag = 1 )
+          AND ( dec_bgd_h.invno = ie_Invoices1.InvoiceNo )
+          AND dech.ddate >= dateadd( mm, - 20, CONVERT ( datetime, CONVERT ( VARCHAR ( 6 ), getdate( ), 112 ) + '01', 112 ) )
+        ORDER BY
+            dec_bgd_h.invno ASC,
+            dec_bgd_h.gno ASC
+
+    </select>
+    <select id="selectExportImportInvoiceVo" resultType="org.dromara.system.domain.vo.ExportImportInvoiceVo">
+        SELECT
+            dbh.seqno,
+            dbh.entryid,
+            dbh.gno gNo,
+            dbh.invno exportInvoice,
+            IE_PoinvoiceM1.TotalAmount,
+            IE_PoinvoiceM1.Postateflag,
+            IE_PoinvoiceM1.notequantity quantity,
+            IE_PoinvoiceM1.noteuom unit,
+            IE_PoinvoiceM1.noteamount,
+            IE_PoinvoiceM1.dtra,
+            IE_PoinvoiceM1.atr vatRate,
+            IE_PoinvoiceM1.jsamount taxableAmount,
+            IE_PoinvoiceM1.seamount seaAmount,
+            IE_PoinvoiceM1.fp_dm invoiceCode,
+            IE_PoinvoiceM1.fp_hm invoiceNo,
+            IE_PoinvoiceM1.detailno invoiceItemNo,
+            IE_PoinvoiceM1.taxflag,
+            ie_po_inv_m_net.pdtname,
+            ie_po_inv_m_net.pdtname_all itemName,
+            ie_po_inv_m_net.spec,
+<!--            ie_po_inv_m_net.unit,-->
+            ie_po_inv_m_net.qty,
+            ie_po_inv_m_net.unitPrice,
+            ie_po_inv_m_net.detailAmount,
+            ie_po_inv_m_net.taxRate,
+            ie_po_inv_m_net.taxAmount,
+            ie_po_inv_m_net.unit1,
+            ie_po_inv_m_net.qty1,
+            ie_po_inv_net.rz_flag rzFlag,
+            ie_po_inv_net.poinvoiceDate invoiceDate,
+            ie_po_inv_net.salerName supplier,
+            0 'procflag',
+            ie_po_inv_net.salerTaxNo
+        FROM
+            (select * from dec_bgd_hx where invno = #{exportInvoiceNo}) dbh ,
+            IE_PoinvoiceM1,
+            ie_po_inv_m_net,
+            ie_po_inv_net,
+            ie_dechead,
+            dec_head,
+            ie_Invoices1
+        WHERE
+            ( dbh.entryid = IE_PoinvoiceM1.entryid )
+          AND ( dbh.gno = IE_PoinvoiceM1.gno )
+          AND ( IE_PoinvoiceM1.fp_dm = ie_po_inv_m_net.poinvoiceCode )
+          AND ( IE_PoinvoiceM1.fp_hm = ie_po_inv_m_net.poinvoiceNo )
+          AND ( IE_PoinvoiceM1.detailno = ie_po_inv_m_net.detailno )
+          AND ( ie_po_inv_m_net.poinvoiceCode = ie_po_inv_net.poinvoiceCode )
+          AND ( ie_po_inv_m_net.poinvoiceNo = ie_po_inv_net.poinvoiceNo )
+          AND ie_po_inv_net.rz_flag NOT IN ( 200, 300 )
+          AND NOT EXISTS (
+            SELECT
+                1
+            FROM
+                ie_po_inv_hl_log
+            WHERE
+                (
+                    ie_po_inv_net.poinvoicecode = ie_po_inv_hl_log.hz_code
+                        AND ie_po_inv_net.poinvoiceno = ie_po_inv_hl_log.hz_no
+                        OR ie_po_inv_net.poinvoicecode = ie_po_inv_hl_log.lz_code
+                        AND ie_po_inv_net.poinvoiceno = ie_po_inv_hl_log.lz_no
+                    )
+        )
+          AND ( dbh.entryid = ie_dechead.entry_id )
+          AND ( dbh.entryid = dec_head.entryId )
+          AND ( dbh.invno = ie_Invoices1.InvoiceNo )
+          AND ie_dechead.sbflag = 0
+
+          AND dec_head.ddate >= dateadd( mm, - 20, CONVERT ( datetime, CONVERT ( VARCHAR ( 6 ), getdate( ), 112 ) + '01', 112 ) )
+        ORDER BY
+            dbh.invno ASC,
+            dbh.gno ASC,
+            IE_PoinvoiceM1.fp_dm ASC,
+            IE_PoinvoiceM1.fp_hm ASC,
+            IE_PoinvoiceM1.detailno ASC
+
+    </select>
+    <select id="queryInvoiceNoList" resultType="org.dromara.system.domain.vo.QueryLabel">
+        select * from (select distinct invno as label,invno as value from dec_bgd_hx  <if test="keyword != null">
+                                                                     where invno like '%'+ #{keyword} +'%'
+                                                                     </if>
+                                                                     ) tmp
+    </select>
+    <select id="queryCustomsDeclarationList" resultType="org.dromara.system.domain.vo.QueryLabel">
+        select * from ( select distinct entryid  as label,entryid as value  from dec_bgd_hx
+                                                                            <if test="keyword != null">
+                                                                            where entryid like '%'+ #{keyword} +'%'
+                                                                            </if>
+                                                                            ) tmp
+    </select>
+    <select id="queryCompanyShortNameList" resultType="org.dromara.system.domain.vo.QueryLabel">
+        select distinct rtrim(conamejc) as label,rtrim(conamejc)  as value  from ie_cmpytinfot where conamejc is not null <if test="keyword != null">  and conamejc like '%'+ #{keyword} +'%'  </if>
+    </select>
+    <select id="getLatestBatchNo" resultType="java.lang.Integer">
+        select top 1 sbpc from ts_ckhw where sbym = #{yearMonth} ORDER BY sbpc desc
+    </select>
+    <select id="createDeclarationBatch" resultType="org.dromara.system.domain.dto.GenerateTsSbDbFuncDto">
+        select rtrim(iec.conamejc) conamejc,tmp.* from
+            (select * from dbo.f_generate_tssb(#{yearMonth},#{batchNo},#{index},#{exportInvoiceNo})) tmp
+                left join
+            ie_cmpytinfot  iec on tmp.cocode = iec.cocode
+    </select>
+    <select id="checkExportInvoiceNo" resultType="org.dromara.system.domain.vo.ExportInvoiceCheckVo">
+        select flag,msg from dbo.f_check_inv_tssb(#{exportInvoiceNo})
+    </select>
+</mapper>

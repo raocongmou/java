@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.DecHeadMapper">
+
+    <insert id="saveBatchCom" keyProperty="entryId" useGeneratedKeys="true">
+        insert into dec_head
+        (
+        seqNo,
+        agentCode,
+        agentName,
+        apprNo,
+        billNo,
+        contrNo,
+        copCode,
+        copName,
+        customMaster,
+        cutMode,
+        dataSource,
+        declTrnRel,
+        declCiqCode,
+        distinatePort,
+        ediId,
+        entryType,
+        entyPortCode,
+        feeCurr,
+        feeMark,
+        feeRate,
+        grossWet,
+        iEDate,
+        iEFlag,
+        iEPort,
+        inputerName,
+        insurCurr,
+        insurMark,
+        insurRate,
+        licenseNo,
+        manualNo,
+        netWt,
+        noteS,
+        otherCurr,
+        otherMark,
+        otherRate,
+        ownerCode,
+        ownerName,
+        packNo,
+        partenerID,
+        pDate,
+        preEntryId,
+        risk,
+        tgdNo,
+        tradeCountry,
+        tradeMode,
+        tradeCode,
+        tradeName,
+        trafMode,
+        trafName,
+        transMode,
+        type,
+        typistNo,
+        wrapType,
+        chkSurety,
+        billType,
+        copCodeScc,
+        tradeCoScc,
+        agentCodeScc,
+        ownerCodeScc,
+        promisItems,
+        tradeAreaCode,
+        checkFlow,
+        taxAaminMark,
+        markNo,
+        despPortCode,
+        goodsPlace,
+        bLNo,
+        inspOrgCode,
+        specDeclFlag,
+        purpOrgCode,
+        despDate,
+        cmplDschrgDt,
+        correlationReasonFlag,
+        vsaOrgCode,
+        origBoxFlag,
+        declareName,
+        noOtherPack,
+        orgCode,
+        overseasConsignorCode,
+        overseasConsignorCname,
+        overseasConsignorEname,
+        overseasConsignorAddr,
+        overseasConsigneeCode,
+        overseasConsigneeEname,
+        domesticConsigneeEname,
+        correlationNo,
+        ediRemark,
+        ediRemark2,
+        tradeCiqCode,
+        ownerCiqCode,
+        expdate,
+        containers,
+        spname,
+        currency,
+        amount,
+        ddate,
+        voyageNo,
+        contaCount,
+        modifyDate
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.seqNo},
+            #{item.agentCode},
+            #{item.agentName},
+            #{item.apprNo},
+            #{item.billNo},
+            #{item.contrNo},
+            #{item.copCode},
+            #{item.copName},
+            #{item.customMaster},
+            #{item.cutMode},
+            #{item.dataSource},
+            #{item.declTrnRel},
+            #{item.declCiqCode},
+            #{item.distinatePort},
+            #{item.ediId},
+            #{item.entryType},
+            #{item.entyPortCode},
+            #{item.feeCurr},
+            #{item.feeMark},
+            #{item.feeRate},
+            #{item.grossWet},
+            #{item.iEDate},
+            #{item.iEFlag},
+            #{item.iEPort},
+            #{item.inputerName},
+            #{item.insurCurr},
+            #{item.insurMark},
+            #{item.insurRate},
+            #{item.licenseNo},
+            #{item.manualNo},
+            #{item.netWt},
+            #{item.noteS},
+            #{item.otherCurr},
+            #{item.otherMark},
+            #{item.otherRate},
+            #{item.ownerCode},
+            #{item.ownerName},
+            #{item.packNo},
+            #{item.partenerID},
+            #{item.pDate},
+            #{item.preEntryId},
+            #{item.risk},
+            #{item.tgdNo},
+            #{item.tradeCountry},
+            #{item.tradeMode},
+            #{item.tradeCode},
+            #{item.tradeName},
+            #{item.trafMode},
+            #{item.trafName},
+            #{item.transMode},
+            #{item.type},
+            #{item.typistNo},
+            #{item.wrapType},
+            #{item.chkSurety},
+            #{item.billType},
+            #{item.copCodeScc},
+            #{item.tradeCoScc},
+            #{item.agentCodeScc},
+            #{item.ownerCodeScc},
+            #{item.promisItems},
+            #{item.tradeAreaCode},
+            #{item.checkFlow},
+            #{item.taxAaminMark},
+            #{item.markNo},
+            #{item.despPortCode},
+            #{item.goodsPlace},
+            #{item.bLNo},
+            #{item.inspOrgCode},
+            #{item.specDeclFlag},
+            #{item.purpOrgCode},
+            #{item.despDate},
+            #{item.cmplDschrgDt},
+            #{item.correlationReasonFlag},
+            #{item.vsaOrgCode},
+            #{item.origBoxFlag},
+            #{item.declareName},
+            #{item.noOtherPack},
+            #{item.orgCode},
+            #{item.overseasConsignorCode},
+            #{item.overseasConsignorCname},
+            #{item.overseasConsignorEname},
+            #{item.overseasConsignorAddr},
+            #{item.overseasConsigneeCode},
+            #{item.overseasConsigneeEname},
+            #{item.domesticConsigneeEname},
+            #{item.correlationNo},
+            #{item.ediRemark},
+            #{item.ediRemark2},
+            #{item.tradeCiqCode},
+            #{item.ownerCiqCode},
+            #{item.expdate},
+            #{item.containers},
+            #{item.spname},
+            #{item.currency},
+            #{item.amount},
+            #{item.ddate},
+            #{item.voyageNo},
+            #{item.contaCount},
+            #{item.modifyDate}
+            )
+        </foreach>
+    </insert>
+    <select id="selectDecHeadPageList" resultType="org.dromara.system.domain.vo.DecHeadPageVo">
+        SELECT *
+        FROM v_dec_head
+        <where>
+            <if test="otherWhere != null and otherWhere != ''">
+                and ${otherWhere}
+            </if>
+            <if test="qo.iEFlag != null and qo.iEFlag != ''">
+                and iEFlag = #{qo.iEFlag}
+            </if>
+            <if test="qo.invoiceno != null and qo.invoiceno != ''">
+                and invoiceno like CONCAT('%', #{qo.invoiceno}, '%')
+            </if>
+            <if test="qo.ddateStart != null">
+                and ddate &gt;= #{qo.ddateStart}
+            </if>
+            <if test="qo.ddateEnd != null">
+                and ddate &lt; #{qo.ddateEnd}
+            </if>
+            <if test="qo.iEDateStart != null">
+                and iEDate &gt;= #{qo.iEDateStart}
+            </if>
+            <if test="qo.iEDateEnd != null">
+                and iEDate &lt; #{qo.iEDateEnd}
+            </if>
+            <if test="qo.confirmdateStart != null">
+                and confirmdate &gt;= #{qo.confirmdateStart}
+            </if>
+            <if test="qo.confirmdateEnd != null">
+                and confirmdate &lt; #{qo.confirmdateEnd}
+            </if>
+            <if test="qo.invTakeOverDateStart != null">
+                and invtakeoverdate &gt;= #{qo.invTakeOverDateStart}
+            </if>
+            <if test="qo.invTakeOverDateEnd != null">
+                and invtakeoverdate &lt; #{qo.invTakeOverDateEnd}
+            </if>
+            <if test="qo.seqNo != null and qo.seqNo != ''">
+                and seqNo like '%'+#{qo.seqNo}+'%'
+            </if>
+            <if test="qo.entryId != null and qo.entryId != ''">
+                and entry_id like '%'+#{qo.entryId}+'%'
+            </if>
+            <if test="qo.billNo != null and qo.billNo != ''">
+                and billNo like '%'+#{qo.billNo}+'%'
+            </if>
+            <if test="qo.contrNo != null and qo.contrNo != ''">
+                and contrNo like '%'+#{qo.contrNo}+'%'
+            </if>
+            <if test="qo.matchflag != null">
+                and matchflag = #{qo.matchflag}
+            </if>
+            <if test="qo.docstatus != null and qo.docstatus != ''">
+                and docstatus = #{qo.docstatus}
+            </if>
+            <if test="qo.isInvTakeOver != null and qo.isInvTakeOver != ''">
+                and isinvtakeover = #{qo.isInvTakeOver}
+            </if>
+            <if test="qo.employeeid != null">
+                and employeeid = #{qo.employeeid}
+            </if>
+            <if test="qo.empid != null">
+                and empid = #{qo.empid}
+            </if>
+            <if test="qo.tradeCode != null and qo.tradeCode != ''">
+                and tradeCode = #{qo.tradeCode}
+            </if>
+            <if test="qo.tradeShortNames != null and qo.tradeShortNames.size() != 0">
+                and tradeCode in <foreach collection="qo.tradeShortNames" item="item" index="index" open="(" close=")" separator=",">#{item}</foreach>
+            </if>
+        </where>
+    </select>
+    <select id="match" resultType="java.util.HashMap">
+        select * from p_match_bgd(#{param}, 0, 0) as result
+    </select>
+
+</mapper>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInvoiceAttach1Mapper">
+
+    <insert id="saveBatchCom" keyProperty="attchid" useGeneratedKeys="true">
+        insert into ie_invoice_attach1
+        (
+        invoiceno,
+
+        objectno,
+
+        refdocno,
+
+        docdate,
+
+        ObjText,
+
+        TitleName,
+
+        uniqueid
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.invoiceno},
+            #{item.objectno},
+            #{item.refdocno},
+            #{item.docdate},
+            #{item.ObjText},
+            #{item.TitleName},
+            #{item.uniqueid}
+            )
+        </foreach>
+    </insert>
+    <select id="getListWithNameC" resultType="org.dromara.system.domain.vo.IeInvoiceAttach1Vo">
+        SELECT ie_invoice_attach1.*,IE_StandardDoc.ObjNameC FROM dbo.ie_invoice_attach1
+            LEFT JOIN  dbo.IE_StandardDoc ON ie_invoice_attach1.objectno=IE_StandardDoc.ObjectNo WHERE ie_invoice_attach1.invoiceno=#{invoiceno}
+
+
+    </select>
+    <select id="selectVoListWithObjname" resultType="org.dromara.system.domain.vo.IeInvoiceAttach1Vo">
+        SELECT
+            ie_invoice_attach1.* , IE_StandardDoc.ObjNameC
+        FROM
+            ie_invoice_attach1,
+            IE_StandardDoc
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+            AND ie_invoice_attach1.objectno = IE_StandardDoc.ObjectNo
+        </where>
+
+
+    </select>
+
+</mapper>

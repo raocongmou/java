@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeVendcontpersonMapper">
+
+    <insert id="saveBatchCom" keyProperty="VendorConperId" useGeneratedKeys="true">
+        insert into IE_VendContPerson
+        (
+        VendorNo,
+
+        Name,
+
+        PerTitle,
+
+        Addr,
+        Phone,
+        Fax,
+        MobilPhone,
+         BP,
+        Email
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+           #{item.VendorNo},
+
+           #{item.Name},
+
+           #{item.PerTitle},
+
+           #{item.Addr},
+           #{item.Phone},
+           #{item.Fax},
+           #{item.MobilPhone},
+           #{item.BP},
+           #{item.Email}
+
+
+            )
+        </foreach>
+    </insert>
+    <update id="updateBatch">
+<foreach collection="list" item="item" separator=";">
+    update IE_VendContPerson
+    <set>
+        <if test="item.VendorNo != null and item.VendorNo != ''">
+            VendorNo = #{item.VendorNo},
+        </if>
+        <if test="item.Name != null and item.Name != ''">
+            Name = #{item.Name},
+        </if>
+        <if test="item.PerTitle != null and item.PerTitle != ''">
+            PerTitle = #{item.PerTitle},
+        </if>
+        <if test="item.Addr != null and item.Addr != ''">
+            Addr = #{item.Addr},
+        </if>
+        <if test="item.Phone != null and item.Phone != ''">
+            Phone = #{item.Phone},
+        </if>
+        <if test="item.Fax != null and item.Fax != ''">
+            Fax = #{item.Fax},
+        </if>
+        <if test="item.MobilPhone != null and item.MobilPhone != ''">
+            MobilPhone = #{item.MobilPhone},
+        </if>
+        <if test="item.BP != null and item.BP != ''">
+            BP = #{item.BP},
+        </if>
+        <if test="item.Email != null and item.Email != ''">
+            Email = #{item.Email},
+        </if>
+    </set>
+        where VendorConperId = #{item.VendorConperId}
+</foreach>
+
+    </update>
+
+</mapper>

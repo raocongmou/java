@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.TMiddlegroundDataobjsMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into t_middleground_dataobjs
+        (
+        dataobj,
+
+        dataobjname,
+
+        scopeflag,
+
+        dataobjdesc
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.dataobj},
+
+            #{item.dataobjname},
+
+            #{item.scopeflag},
+
+            #{item.dataobjdesc}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywIsinvoicesMapper">
+
+    <insert id="saveBatchCom" keyProperty="docentry" useGeneratedKeys="true">
+        insert into hhyw_isinvoices
+        (
+        conamejc,
+
+        ISInvoiceNo,
+
+        isinvoiceloc,
+
+        InvoiceDate,
+
+        Issuedate,
+
+        ISNo,
+
+        InvoiceType,
+
+        OrderTypeNo,
+
+        Ordertype,
+
+        VendorNo,
+
+        VendorId,
+
+        CoNameE,
+
+        ReferenceNo,
+
+        taxno,
+
+        accountno,
+
+        bankname,
+
+        address,
+
+        CurrencyCode,
+
+        ExchRate,
+
+        TotalPrice,
+
+        TotalPriceA,
+
+        TotalPriceNt,
+
+        TotalAmountW,
+
+        Status,
+
+        EmployeeId,
+
+        saleperson,
+
+        DeptId,
+
+        UserCommit,
+
+        EmpId,
+
+        Contrla,
+
+        ISInvoiceNo1,
+
+        ISInvoiceNo2,
+
+        ISInvoiceNo3,
+
+        auditorid,
+
+        auditstatus,
+
+        auditdate,
+
+        quantity,
+
+        sysdate,
+
+        TaxAmount
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.conamejc},
+
+            #{item.ISInvoiceNo},
+
+            #{item.isinvoiceloc},
+
+            #{item.InvoiceDate},
+
+            #{item.Issuedate},
+
+            #{item.ISNo},
+
+            #{item.InvoiceType},
+
+            #{item.OrderTypeNo},
+
+            #{item.Ordertype},
+
+            #{item.VendorNo},
+
+            #{item.VendorId},
+
+            #{item.CoNameE},
+
+            #{item.ReferenceNo},
+
+            #{item.taxno},
+
+            #{item.accountno},
+
+            #{item.bankname},
+
+            #{item.address},
+
+            #{item.CurrencyCode},
+
+            #{item.ExchRate},
+
+            #{item.TotalPrice},
+
+            #{item.TotalPriceA},
+
+            #{item.TotalPriceNt},
+
+            #{item.TotalAmountW},
+
+            #{item.Status},
+
+            #{item.EmployeeId},
+
+            #{item.saleperson},
+
+            #{item.DeptId},
+
+            #{item.UserCommit},
+
+            #{item.EmpId},
+
+            #{item.Contrla},
+
+            #{item.ISInvoiceNo1},
+
+            #{item.ISInvoiceNo2},
+
+            #{item.ISInvoiceNo3},
+
+            #{item.auditorid},
+
+            #{item.auditstatus},
+
+            #{item.auditdate},
+
+            #{item.quantity},
+
+            #{item.sysdate},
+
+            #{item.TaxAmount}
+
+
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.HhywIsinvoicesVo">
+        SELECT
+        <include refid="ISinvoices_Column_List"/>,
+        e1.employeename AS salepersonName,
+        e2.employeename AS empName,
+        e3.employeename AS employeeName,
+        e4.employeename AS auditmanname,
+        dept.DeptName   AS deptName,
+        e3.employeeno   AS employeeNo
+        FROM
+       hhyw_isinvoices h
+        LEFT JOIN v_emp e1 ON h.saleperson = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.EmpId = e2.employeeid
+        LEFT JOIN v_emp e3 ON h.EmployeeId = e3.employeeid
+        LEFT JOIN v_emp e4 ON h.auditorid = e4.employeeid
+        LEFT JOIN IA_DepartmentX dept ON h.DeptId = dept.DeptID
+        <where>
+
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+               AND ${ew.sqlSegment.replace("tenant_id", "h.tenant_id")}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                AND ${whereOr}
+            </if>
+        </where>
+    </select>
+
+    <sql id="ISinvoices_Column_List">
+        h.docentry,
+    h.conamejc,
+    h.ISInvoiceNo,
+    h.isinvoiceloc,
+    h.InvoiceDate,
+    h.Issuedate,
+    h.ISNo,
+    h.InvoiceType,
+    h.OrderTypeNo,
+    h.Ordertype,
+    h.VendorNo,
+    h.VendorId,
+    h.CoNameE,
+    h.ReferenceNo,
+    h.taxno,
+    h.accountno,
+    h.bankname,
+    h.address,
+    h.CurrencyCode,
+    h.ExchRate,
+    h.TotalPrice,
+    h.TotalPriceA,
+    h.TotalPriceNt,
+    h.TotalAmountW,
+    h.Status,
+    h.EmployeeId,
+    h.saleperson,
+    h.DeptId,
+    h.UserCommit,
+    h.EmpId,
+    h.Contrla,
+    h.ISInvoiceNo1,
+    h.ISInvoiceNo2,
+    h.ISInvoiceNo3,
+    h.auditorid,
+    h.auditstatus,
+    h.auditdate,
+    h.quantity,
+    h.sysdate,
+    h.TaxAmount
+    </sql>
+
+
+
+
+</mapper>

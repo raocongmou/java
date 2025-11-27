@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeCertOriginRegFormsMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_cert_origin_reg_forms
+        (
+        docno,
+
+        signdate,
+
+        certorino,
+
+        certno,
+
+        conamejc,
+
+        invoiceno,
+
+        amount1,
+
+        amount2,
+
+        employeeno,
+
+        empid1,
+
+        empid,
+
+        remark,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.docno},
+
+            #{item.signdate},
+
+            #{item.certorino},
+
+            #{item.certno},
+
+            #{item.conamejc},
+
+            #{item.invoiceno},
+
+            #{item.amount1},
+
+            #{item.amount2},
+
+            #{item.employeeno},
+
+            #{item.empid1},
+
+            #{item.empid},
+
+            #{item.remark},
+
+
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectPageVo" resultType="org.dromara.system.domain.vo.IeCertOriginRegFormsVo">
+        SELECT a.*,
+        kehu.employeename AS employeename,
+        zhidan.employeename AS empname,
+        dz.employeename as empname1,
+        js.employeename as printmanname
+        FROM
+        ie_cert_origin_reg_forms a
+        LEFT JOIN v_emp kehu ON kehu.employeeid = a.employeeid
+        LEFT JOIN v_emp zhidan ON zhidan.employeeid = a.empid
+        LEFT JOIN v_emp dz ON kehu.emp_inv = dz.employeeid
+        LEFT JOIN v_emp js ON kehu.emp_settle = dz.employeeid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryById" resultType="org.dromara.system.domain.vo.IeCertOriginRegFormsVo">
+        SELECT a.*,
+        kehu.employeename AS employeename,
+        zhidan.employeename AS empname,
+        dz.employeename as empname1,
+        js.employeename as printmanname
+        FROM
+        ie_cert_origin_reg_forms a
+        LEFT JOIN v_emp kehu ON kehu.employeeid = a.employeeid
+        LEFT JOIN v_emp zhidan ON zhidan.employeeid = a.empid
+        LEFT JOIN v_emp dz ON kehu.emp_inv = dz.employeeid
+        LEFT JOIN v_emp js ON kehu.emp_settle = dz.employeeid
+        where pkid = #{pkid}
+    </select>
+
+    <select id="selectExcelList" resultType="org.dromara.system.domain.vo.IeCertOriginRegFormsVo">
+        SELECT a.*,
+        kehu.employeename AS employeename,
+        zhidan.employeename AS empname,
+        dz.employeename as empname1,
+        js.employeename as printmanname
+        FROM
+        ie_cert_origin_reg_forms a
+        LEFT JOIN v_emp kehu ON kehu.employeeid = a.employeeid
+        LEFT JOIN v_emp zhidan ON zhidan.employeeid = a.empid
+        LEFT JOIN v_emp dz ON kehu.emp_inv = dz.employeeid
+        LEFT JOIN v_emp js ON kehu.emp_settle = dz.employeeid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

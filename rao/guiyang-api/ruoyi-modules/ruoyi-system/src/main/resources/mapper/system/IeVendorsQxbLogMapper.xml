@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeVendorsQxbLogMapper">
+
+    <insert id="saveBatchCom" keyProperty="logid" useGeneratedKeys="true">
+        insert into ie_vendors_qxb_log
+        (
+        eid,
+
+        name,
+
+        changeDate,
+
+        changeType,
+
+        changeTablename,
+
+        changeFields,
+
+        changeBefore,
+
+        changeAfter,
+
+        insertDate,
+
+        readflag,
+
+        readdate,
+
+        readman
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.eid},
+
+            #{item.name},
+
+            #{item.changeDate},
+
+            #{item.changeType},
+
+            #{item.changeTablename},
+
+            #{item.changeFields},
+
+            #{item.changeBefore},
+
+            #{item.changeAfter},
+
+            #{item.insertDate},
+
+            #{item.readflag},
+
+            #{item.readdate},
+
+            #{item.readman}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

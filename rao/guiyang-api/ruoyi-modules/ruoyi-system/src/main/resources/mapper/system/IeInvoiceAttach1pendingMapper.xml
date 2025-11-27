@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInvoiceAttach1pendingMapper">
+
+    <insert id="saveBatchCom" keyProperty="attchid" useGeneratedKeys="true">
+        insert into ie_invoice_attach1pending
+        (
+        uniqueid
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.uniqueid}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoListWithObjname" resultType="org.dromara.system.domain.vo.IeInvoiceAttach1pendingVo">
+        SELECT
+        inv1.* , doc.ObjNameC
+        FROM
+        ie_invoice_attach1pending inv1,
+        IE_StandardDoc doc
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+            AND inv1.objectno = doc.ObjectNo
+        </where>
+    </select>
+
+</mapper>

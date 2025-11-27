@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpnoticsMapper">
+
+    <insert id="saveBatchCom" keyProperty="ImpNoticsId" useGeneratedKeys="true">
+        insert into hhyw_impnotics
+        (
+        ImpNoticNo,
+
+        orderno,
+
+        custno,
+
+        conamee,
+
+        reltvcontractno,
+
+        conamejc,
+
+        employeeid,
+
+        employeename,
+
+        deptid,
+
+        dlvterm,
+
+        dlvport,
+
+        payterm,
+
+        expectdays,
+
+        countrycode,
+
+        countrynamec,
+
+        countrynamee,
+
+        shipvia,
+
+        lastshipdate,
+
+        partialshipment,
+
+        transhipment,
+
+        portshipping,
+
+        portdesignation,
+
+        exptport,
+
+        transshipport,
+
+        currencycode,
+
+        exchrate,
+
+        totalprice,
+
+        totalpricea,
+
+        auditstatus,
+
+        remark,
+
+        saleperson,
+
+        empid,
+
+        inputdate,
+
+        impordersid,
+
+        Controlb,
+
+        auditorid,
+
+        auditdate,
+
+        objectno,
+
+        rmbexchrate,
+
+        rkFlag,
+
+        quantity,
+
+        flag1,
+
+        flag2,
+
+        flag3,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.ImpNoticNo},
+
+            #{item.orderno},
+
+            #{item.custno},
+
+            #{item.conamee},
+
+            #{item.reltvcontractno},
+
+            #{item.conamejc},
+
+            #{item.employeeid},
+
+            #{item.employeename},
+
+            #{item.deptid},
+
+            #{item.dlvterm},
+
+            #{item.dlvport},
+
+            #{item.payterm},
+
+            #{item.expectdays},
+
+            #{item.countrycode},
+
+            #{item.countrynamec},
+
+            #{item.countrynamee},
+
+            #{item.shipvia},
+
+            #{item.lastshipdate},
+
+            #{item.partialshipment},
+
+            #{item.transhipment},
+
+            #{item.portshipping},
+
+            #{item.portdesignation},
+
+            #{item.exptport},
+
+            #{item.transshipport},
+
+            #{item.currencycode},
+
+            #{item.exchrate},
+
+            #{item.totalprice},
+
+            #{item.totalpricea},
+
+            #{item.auditstatus},
+
+            #{item.remark},
+
+            #{item.saleperson},
+
+            #{item.empid},
+
+            #{item.inputdate},
+
+            #{item.impordersid},
+
+            #{item.Controlb},
+
+            #{item.auditorid},
+
+            #{item.auditdate},
+
+            #{item.objectno},
+
+            #{item.rmbexchrate},
+
+            #{item.rkFlag},
+
+            #{item.quantity},
+
+            #{item.flag1},
+
+            #{item.flag2},
+
+            #{item.flag3},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectEmpnameByEmpid" resultType="java.lang.String">
+        SELECT EmployeeName
+        FROM HR_EmployeeX
+        WHERE EmployeeID = #{empid}
+          AND flag != 1
+    </select>
+    <select id="selectEmpnamesByEmpids" resultType="org.dromara.system.domain.HrEmployeex">
+        SELECT
+        EmployeeID AS employeeid,
+        EmployeeName AS employeename,
+        EmployeeNo as employeeno
+        FROM HR_EmployeeX
+        WHERE flag = 0
+        <if test="empids != null and empids.size() > 0">
+            AND EmployeeID IN
+            <foreach collection="empids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+    <!--    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.HhywImpnoticsVo">-->
+
+    <select id="selectVoPageEx" resultMap="ImpnoticsVoMap">
+        SELECT
+        h.*,
+        h1.controlb         AS h1_controlb,
+        h1.taxproperty      AS h1_taxproperty,
+        h1.permissionflag   AS h1_permissionflag,
+        h1.permissionno     AS h1_permissionno,
+        h1.issuedate        AS h1_issuedate,
+        h1.arrivedate       AS h1_arrivedate,
+        h1.customsfee       AS h1_customsfee,
+        h1.customsfeeflag   AS h1_customsfeeflag,
+        h1.insurancefee     AS h1_insurancefee,
+        h1.insurancefeeflag AS h1_insurancefeeflag,
+        h1.insuranceamount  AS h1_insuranceamount,
+        h1.shipplineno      AS h1_shipplineno,
+        h1.shippline        AS h1_shippline,
+        h1.shippfee1        AS h1_shippfee1,
+        h1.wtbook           AS h1_wtbook,
+        h1.isnotax          AS h1_isnotax,
+        h1.bkno             AS h1_bkno,
+        h1.bkname           AS h1_bkname,
+        h1.insurno          AS h1_insurno,
+        h1.insurconame      AS h1_insurconame,
+        h1.impnoticsid      AS h1_impnoticsid,
+        e1.employeename AS salepersonname,
+        e2.employeename AS empname,
+        e3.employeename AS employeename,
+        dept.DeptName AS deptname,
+        e3.employeeno AS e3_employeeno,
+        c.creditno AS criditletter_creditno,
+        c.status as criditletter_status
+
+        FROM (
+        SELECT
+        <include refid="Impnotics_Column_List"/>
+        FROM hhyw_impnotics h
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+
+
+        </where>
+        ) h
+
+        LEFT JOIN hhyw_impnotics1 h1 ON h.ImpNoticsId = h1.impnoticsid
+        LEFT JOIN v_emp e1 ON h.saleperson = e1.employeeid
+        LEFT JOIN IA_DepartmentX dept ON h.deptid = dept.DeptID
+        LEFT JOIN v_emp e2 ON h.empid = e2.employeeid
+        LEFT JOIN v_emp e3 ON h.employeeid = e3.employeeid
+        LEFT JOIN hhyw_impnoticm m ON h.ImpNoticsId = m.impnoticsid
+        LEFT JOIN hhyw_criditletter c ON h.ImpNoticsId = c.impnoticsid
+
+        <where>
+            <if test="bo != null and bo.controlb != null and bo.controlb != ''">
+                AND h1.controlb LIKE CONCAT('%', #{bo.controlb}, '%')
+            </if>
+            <if test="bo != null and bo.pdtnamec != null and bo.pdtnamec != ''">
+                AND m.pdtnamec LIKE CONCAT('%', #{bo.pdtnamec}, '%')
+            </if>
+            <if test="bo != null and bo.creditno != null and bo.creditno != ''">
+                AND c.creditno LIKE CONCAT('%', #{bo.creditno}, '%')
+            </if>
+            <if test="bo != null and bo.appbank != null and bo.appbank != ''">
+                AND c.appbank LIKE CONCAT('%', #{bo.appbank}, '%')
+            </if>
+            <!-- 信用证开证日期区间 -->
+            <if test="bo.beginCriditDate != null and bo.beginCriditDate != ''">
+                AND c.criditDate <![CDATA[ >= ]]> #{bo.beginCriditDate}
+            </if>
+            <if test="bo.endCriditDate != null and bo.endCriditDate != ''">
+                AND c.criditDate <![CDATA[ <= ]]> #{bo.endCriditDate}
+            </if>
+            <if test="bo.beginExpireddate != null and bo.beginExpireddate != ''">
+                AND c.expireddate <![CDATA[ >= ]]> #{bo.beginCriditDate}
+            </if>
+            <if test="bo.endExpireddate != null and bo.endExpireddate != ''">
+                AND c.expireddate <![CDATA[ <= ]]> #{bo.endExpireddate}
+            </if>
+            <if test="bo.params.beginamount != null and bo.params.beginamount != ''">
+                AND c.amount <![CDATA[ >= ]]> CAST(#{bo.params.beginamount} AS NUMERIC)
+            </if>
+            <if test="bo.params.endamount != null and bo.params.endamount != ''">
+                AND c.amount <![CDATA[ <= ]]> CAST(#{bo.params.endamount} AS NUMERIC)
+            </if>
+
+
+
+        </where>
+
+    </select>
+
+<!--    <select id="selectByOrdermidAndPdtid" resultType="org.dromara.system.domain.HhywImpcontractm">-->
+<!--        SELECT * FROM hhyw_impcontractm-->
+<!--        WHERE ordermid = #{ordermid}-->
+<!--          AND pdtid = #{pdtid}-->
+<!--    </select>-->
+    <select id="selectByImpordersid" resultType="org.dromara.system.domain.HhywImpcontractm">
+        SELECT *
+        FROM hhyw_impcontractm
+        WHERE impordersid = #{impordersid}
+    </select>
+
+    <select id="sumInQnttyPiece" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(w.RecQnttyPiece), 0)
+        FROM hhyw_warehousem w
+        WHERE w.ordermid = #{ordermid}
+        AND w.pdtid = #{pdtid}
+        <if test="impnoticmid != null">
+            AND w.impnoticmid != #{impnoticmid}
+        </if>
+<!--        SELECT COALESCE(SUM(w.RecQnttyPiece), 0)-->
+<!--        FROM hhyw_warehousem  w-->
+<!--        LEFT JOIN hhyw_impnoticm m ON w.impnoticmid = m.impnoticmid-->
+<!--        LEFT JOIN hhyw_impnotics n ON m.impnoticsid = n.impnoticsid-->
+<!--        WHERE w.ordermid = #{ordermid}-->
+<!--        AND w.pdtid = #{pdtid}-->
+<!--        AND n.objectno = 'SM17'-->
+<!--        <if test="impnoticmid != null">-->
+<!--            AND w.impnoticmid != #{impnoticmid}-->
+<!--        </if>-->
+    </select>
+
+    <select id="selectUnfinishedItemsPage" resultType="org.dromara.system.domain.vo.HhywImpnoticmVo">
+        SELECT m.*,
+               h.ImpNoticNo
+        FROM hhyw_impnoticm m
+        LEFT JOIN hhyw_impnotics h ON m.impnoticsid = h.ImpNoticsId
+        WHERE m.impnoticsid = #{impnoticsid}
+          AND m.krkSl > 0
+    </select>
+    <select id="sumTotalPriceByOrderId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(totalprice), 0)
+        FROM hhyw_impnotics
+        WHERE impordersid = #{impordersid}
+    </select>
+
+    <select id="getPdtInfoByImpordersid" resultType="org.dromara.system.domain.vo.HhywImpnoticmVo">
+        SELECT a.ordermid,
+               a.pdtid,SUM(a.quantity) as sumquantity  FROM "public"."hhyw_impnoticm" a
+        inner JOIN hhyw_impnotics b ON a.impnoticsid = b."ImpNoticsId"
+        WHERE b.impordersid = #{impordersid}
+          AND b.objectno != 'LC04'
+        GROUP BY a.ordermid, a.pdtid;
+
+    </select>
+
+    <select id="sumInByDetailId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(srk_sl),0)
+        FROM hhyw_checkin_stock
+        WHERE impnoticmid = #{impnoticmid}
+    </select>
+
+    <select id="sumUnconfirmByDetailId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(yrk_sl - srk_sl),0)
+        FROM hhyw_checkin_stock
+        WHERE impnoticmid = #{impnoticmid}
+    </select>
+    <select id="selectWareInRefOrder" resultType="org.dromara.system.domain.ErpImWareInRefOrderItem">
+        SELECT
+
+            n.ImpNoticNo,
+            n.orderno,
+            n.custno,
+            n.conamee,
+            n.reltvcontractno,
+            n.conamejc,
+            n.employeeid,
+            n.employeename,
+            n.deptid,
+            n.dlvterm,
+            n.dlvport,
+            n.payterm,
+            n.expectdays,
+            n.countrycode,
+            n.countrynamec,
+            n.countrynamee,
+            n.shipvia,
+            n.lastshipdate,
+            n.partialshipment,
+            n.transhipment,
+            n.portshipping,
+            n.portdesignation,
+            n.exptport,
+            n.transshipport,
+            n.currencycode,
+            n.exchrate,
+            n.totalprice,
+            n.totalpricea,
+            n.auditstatus,
+            n.remark,
+            n.saleperson,
+            n.empid,
+            n.inputdate,
+            n.ImpNoticsId,
+            n.impordersid,
+            n.Controlb,
+            n.auditorid,
+            n.auditdate,
+            n.objectno,
+            n.rmbexchrate,
+            n.rk_flag,
+            n.quantity,
+            n.flag1,
+            n.flag2,
+            n.flag3,
+            n.sysdate,
+            n.ordertypeno,
+            n.protocolno,
+            n.creditno,
+            n.amount,
+            n.issuedate,
+            n.dd_flag,
+            n.payamount,
+            n.paydate,
+            n.contracttype,
+            n.retchar1,
+            n.custdecno,
+            n.status,
+            n.outvesselname,
+            n.stopdate,
+            n.taxcompleteflag,
+            n.taxcompletedate,
+            n.payflag,
+            n.actualpayamount,
+            n.actualpaydate,
+            n.acceptflag,
+            n.acceptdate,
+            n.conform,
+
+            m.pdtid,
+            m.pdtno1,
+            m.pdtcodec,
+            m.pdtnamec,
+            m.pdtnamee,
+            m.spec,
+            m.uom,
+            m.unitprice,
+            m.unitpricea,
+            m.subprice,
+            m.subpricea,
+            m.overage,
+            m.shortage,
+            m.portdestination,
+            m.kz_flag,
+            m.comment,
+            m.impnoticmid,
+            m.impnoticsid,
+            m.amountps,
+            m.uom1,
+            m.pieces,
+            m.volume,
+            m.grossweight,
+            m.netweight,
+            m.volumeuom,
+            m.weightuom,
+            m.atr,
+            m.trc,
+            m.trcst,
+            m.atramount,
+            m.trcamount,
+            m.trcstamount,
+            m.taxamount,
+            m.shippingdate,
+            m.ordermid,
+            m.bhsdj,
+            m.hsdj,
+            m.rk_sl,
+            m.rk_sl1,
+            m.krk_sl
+
+            FROM hhyw_impnotics n
+            LEFT JOIN hhyw_impnoticm m ON m.impnoticsid = n.ImpNoticsId
+        <where>
+            <if test="bean.impNoticNo != null and bean.impNoticNo != ''">
+                AND n.ImpNoticNo LIKE CONCAT('%', #{bean.impNoticNo}, '%')
+            </if>
+            <if test="bean.orderNo != null and bean.orderNo != ''">
+                AND n.orderno LIKE CONCAT('%', #{bean.orderNo}, '%')
+            </if>
+            <if test="bean.coNameE != null and bean.coNameE != ''">
+                AND n.conamee LIKE CONCAT('%', #{bean.coNameE}, '%')
+            </if>
+            <if test="bean.pdtName != null and bean.pdtName != ''">
+                AND (
+                m.pdtnamec LIKE CONCAT('%', #{bean.pdtName}, '%')
+                OR m.pdtnamee LIKE CONCAT('%', #{bean.pdtName}, '%')
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectVoListWithJoin" resultType="org.dromara.system.domain.vo.HhywImpnoticsVo">
+        SELECT
+        h.*,
+        e1.employeename AS salepersonname,
+        e2.employeename AS empname,
+        e3.employeename AS employeename,
+        dept.DeptName AS deptname,
+        e3.employeeno AS e3_employeeno
+        FROM
+        hhyw_impnotics h
+        LEFT JOIN v_emp e1 ON h.saleperson = e1.employeeid
+        LEFT JOIN IA_DepartmentX dept ON h.deptid = dept.DeptID
+        LEFT JOIN v_emp e2 ON h.empid = e2.employeeid
+        LEFT JOIN v_emp e3 ON h.employeeid = e3.employeeid
+        LEFT JOIN hhyw_impnoticm m ON h.ImpNoticsId = m.impnoticsid
+        WHERE
+            h.objectno = 'SM17'
+        ORDER BY h.inputdate DESC
+    </select>
+
+    <select id="selectEmpNameByEmployeeId" resultType="java.lang.String">
+        SELECT
+            employeeid || '-' || employeename
+        FROM v_emp
+        WHERE employeeid = #{employeeId}
+    </select>
+
+
+    <sql id="Impnotics_Column_List">
+        impnoticno,
+            orderno,
+            custno,
+            conamee,
+            reltvcontractno,
+            conamejc,
+            employeeid,
+            employeename,
+            deptid,
+            dlvterm,
+            dlvport,
+            payterm,
+            expectdays,
+            countrycode,
+            countrynamec,
+            countrynamee,
+            shipvia,
+            lastshipdate,
+            partialshipment,
+            transhipment,
+            portshipping,
+            portdesignation,
+            exptport,
+            transshipport,
+            currencycode,
+            exchrate,
+            totalprice,
+            totalpricea,
+            auditstatus,
+            remark,
+            saleperson,
+            empid,
+            inputdate,
+            ImpNoticsId,
+            impordersid,
+            auditorid,
+            auditdate,
+            objectno,
+            rmbexchrate,
+            rk_flag,
+            quantity,
+            flag1,
+            flag2,
+            flag3,
+            ordertypeno,
+            protocolno,
+            creditno,
+            amount,
+            issuedate,
+            dd_flag,
+            payamount,
+            paydate,
+            contracttype,
+            retchar1,
+            custdecno,
+            status,
+            outvesselname,
+            stopdate,
+            taxcompleteflag,
+            taxcompletedate,
+            payflag,
+            actualpayamount,
+            actualpaydate,
+            acceptflag,
+            acceptdate,
+            conform,
+            sysdate
+    </sql>
+
+    <resultMap id="ImpnoticsVoMap" type="org.dromara.system.domain.vo.HhywImpnoticsVo">
+        <!-- 主表字段 -->
+        <id column="ImpNoticsId" property="impNoticsId" />
+        <result column="ImpNoticNo" property="impNoticNo" />
+        <result column="orderno" property="orderno" />
+        <result column="custno" property="custno" />
+        <result column="conamee" property="conamee" />
+        <result column="reltvcontractno" property="reltvcontractno" />
+        <result column="e3_employeeno" property="employeeNo" />
+        <result column="conamejc" property="conamejc" />
+        <result column="employeeid" property="employeeid" />
+        <result column="employeename" property="employeename" />
+        <result column="deptid" property="deptid" />
+        <result column="dlvterm" property="dlvterm" />
+        <result column="dlvport" property="dlvport" />
+        <result column="payterm" property="payterm" />
+        <result column="expectdays" property="expectdays" />
+        <result column="countrycode" property="countrycode" />
+        <result column="countrynamec" property="countrynamec" />
+        <result column="countrynamee" property="countrynamee" />
+        <result column="shipvia" property="shipvia" />
+        <result column="lastshipdate" property="lastshipdate" />
+        <result column="partialshipment" property="partialshipment" />
+        <result column="transhipment" property="transhipment" />
+        <result column="portshipping" property="portshipping" />
+        <result column="portdesignation" property="portdesignation" />
+        <result column="exptport" property="exptport" />
+        <result column="transshipport" property="transshipport" />
+        <result column="currencycode" property="currencycode" />
+        <result column="exchrate" property="exchrate" />
+        <result column="totalprice" property="totalprice" />
+        <result column="totalpricea" property="totalpricea" />
+        <result column="auditstatus" property="auditstatus" />
+        <result column="remark" property="remark" />
+        <result column="saleperson" property="saleperson" />
+        <result column="empid" property="empid" />
+        <result column="inputdate" property="inputdate" />
+        <result column="Controlb" property="controlb" />
+        <result column="auditorid" property="auditorid" />
+        <result column="auditdate" property="auditdate" />
+        <result column="objectno" property="objectno" />
+        <result column="rmbexchrate" property="rmbexchrate" />
+        <result column="rk_flag" property="rkFlag" />
+        <result column="quantity" property="quantity" />
+        <result column="flag1" property="flag1" />
+        <result column="flag2" property="flag2" />
+        <result column="flag3" property="flag3" />
+        <result column="sysdate" property="sysdate" />
+        <result column="ordertypeno" property="ordertypeno" />
+        <result column="protocolno" property="protocolno" />
+        <result column="creditno" property="creditno" />
+        <result column="amount" property="amount" />
+        <result column="issuedate" property="issuedate" />
+        <result column="dd_flag" property="ddFlag" />
+        <result column="payamount" property="payamount" />
+        <result column="paydate" property="paydate" />
+        <result column="contracttype" property="contracttype" />
+        <result column="retchar1" property="retchar1" />
+        <result column="custdecno" property="custdecno" />
+        <result column="status" property="status" />
+        <result column="outvesselname" property="outvesselname" />
+        <result column="stopdate" property="stopdate" />
+        <result column="taxcompleteflag" property="taxcompleteflag" />
+        <result column="taxcompletedate" property="taxcompletedate" />
+        <result column="payflag" property="payflag" />
+        <result column="actualpayamount" property="actualpayamount" />
+        <result column="actualpaydate" property="actualpaydate" />
+        <result column="acceptflag" property="acceptflag" />
+        <result column="acceptdate" property="acceptdate" />
+        <result column="conform" property="conform" />
+        <result column="impordersid" property="impordersid" />
+        <result column="criditletter_creditno" property="creditno"/>
+        <result column="criditletter_status" property="criditletterstatus"/>
+
+
+
+        <!-- 其他字段略... -->
+
+        <!-- 嵌套子对象 h1 对应 impnotics1 -->
+        <association property="impnotics1" javaType="org.dromara.system.domain.HhywImpnotics1">
+            <result column="h1_controlb" property="controlb" />
+            <result column="h1_taxproperty" property="taxproperty" />
+            <result column="h1_permissionflag" property="permissionflag" />
+            <result column="h1_permissionno" property="permissionno" />
+            <result column="h1_issuedate" property="issuedate" />
+            <result column="h1_arrivedate" property="arrivedate" />
+            <result column="h1_customsfee" property="customsfee" />
+            <result column="h1_customsfeeflag" property="customsfeeflag" />
+            <result column="h1_insurancefee" property="insurancefee" />
+            <result column="h1_insurancefeeflag" property="insurancefeeflag" />
+            <result column="h1_insuranceamount" property="insuranceamount" />
+            <result column="h1_shipplineno" property="shipplineno" />
+            <result column="h1_shippline" property="shippline" />
+            <result column="h1_shippfee1" property="shippfee1" />
+            <result column="h1_wtbook" property="wtbook" />
+            <result column="h1_isnotax" property="isnotax" />
+            <result column="h1_bkno" property="bkno" />
+            <result column="h1_bkname" property="bkname" />
+            <result column="h1_insurno" property="insurno" />
+            <result column="h1_insurconame" property="insurconame" />
+            <result column="h1_impnoticsid" property="impnoticsid" />
+        </association>
+    </resultMap>
+
+</mapper>

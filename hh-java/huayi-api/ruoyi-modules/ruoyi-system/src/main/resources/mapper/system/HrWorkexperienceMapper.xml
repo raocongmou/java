@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HrWorkexperienceMapper">
+
+    <insert id="saveBatchCom" keyProperty="WorkExperienceID" useGeneratedKeys="true">
+        insert into HR_WorkExperience
+        (
+        EmployeeID, WorkUnitName, JobTitleID, JobDutyID, Superior
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.EmployeeID},
+
+            #{item.WorkUnitName},
+
+            #{item.JobTitleID},
+
+            #{item.JobDutyID},
+
+            #{item.Superior}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoListParse" resultType="org.dromara.system.domain.vo.HrWorkexperienceVo">
+        SELECT
+            *,
+            dbo.f_get_empinfo(HR_WorkExperience.JobDutyID,'name') as empname
+        FROM
+            HR_WorkExperience
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

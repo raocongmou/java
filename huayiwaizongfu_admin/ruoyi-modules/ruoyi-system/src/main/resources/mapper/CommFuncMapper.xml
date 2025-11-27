@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.CommFuncMapper">
+
+
+    <select id="spgeneratesequence" statementType="CALLABLE" resultType="java.util.HashMap" flushCache="true">
+        {call dbo.sp_generatesequence(#{ sequencename ,mode=IN })}
+    </select>
+    <select id="spgeneratesequences" statementType="CALLABLE">
+        {call dbo.sp_generatesequences(#{ sequencename ,mode=IN },#{ count ,mode=IN },#{ start ,mode=OUT,jdbcType=INTEGER },#{ end ,mode=OUT,jdbcType=INTEGER },#{ step ,mode=OUT,jdbcType=INTEGER })}
+    </select>
+
+
+    <select id="getempinfo" resultType="java.util.HashMap">
+
+        select dbo.f_get_empinfo(#{empid}, #{type});
+    </select>
+    <select id="getExchangeRate" resultType="java.util.HashMap">
+        select dbo.f_get_exchrate(#{from}, #{to}, #{data},#{flag}) as exchrate;
+    </select>
+    <select id="getDatashareSyntax" resultType="java.util.HashMap">
+        SELECT dbo.f_get_datashare_syntax(#{exsql}) as a
+    </select>
+    <select id="pgeneratedocno" resultType="java.util.HashMap">
+        {call dbo.p_generatedocno(#{ objectno ,mode=IN },#{ param ,mode=IN })}
+    </select>
+    <select id="fGetHscodeTaxrateNew" resultType="java.util.LinkedHashMap">
+        select * FROM dbo.f_get_hscode_taxrate_new(#{hscode}, #{date}, #{art}) as a
+    </select>
+    <select id="pUpdateDatashareExtend">
+        {call dbo.p_update_datashare_extend(#{ var_jobparm ,mode=IN },#{ var_jobid ,mode=IN })}
+    </select>
+
+</mapper>

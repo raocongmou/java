@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywWarehouselocMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        INSERT INTO hhyw_warehouseloc
+        (
+            warelocno,
+            wareloc,
+            type,
+            warename,
+            addr,
+            regcapital,
+            state,
+            remark,
+            totalvalue,
+            printname,
+            custno,
+            custname,
+            warelocgroup,
+            phone,
+            fax,
+            contact,
+            waretype,
+            area,
+            flag1,
+            flag2,
+            sysdate
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+        (
+            #{item.warelocno},
+            #{item.wareloc},
+            #{item.type},
+            #{item.warename},
+            #{item.addr},
+            #{item.regcapital},
+            #{item.state},
+            #{item.remark},
+            #{item.totalvalue},
+            #{item.printname},
+            #{item.custno},
+            #{item.custname},
+            #{item.warelocgroup},
+            #{item.phone},
+            #{item.fax},
+            #{item.contact},
+            #{item.waretype},
+            #{item.area},
+            #{item.flag1},
+            #{item.flag2},
+            #{item.sysdate}
+        )
+        </foreach>
+    </insert>
+
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywWarehouselocVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        WHERE
+        h.pkid = #{pkid}
+
+    </select>
+
+    <select id="selectPageVo" resultType="org.dromara.system.domain.vo.HhywWarehouselocVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        <if test="ew.customSqlSegment != null and ew.customSqlSegment != ''">
+            ${ew.customSqlSegment}
+        </if>
+    </select>
+
+    <sql id="Base_Column_List">
+        select
+            pkid,
+            warelocno,
+            wareloc,
+            type,
+            warename,
+            addr,
+            regcapital,
+            state,
+            remark,
+            totalvalue,
+            printname,
+            custno,
+            custname,
+            warelocgroup,
+            phone,
+            fax,
+            contact,
+            waretype,
+            area,
+            flag1,
+            flag2,
+            sysdate
+        from
+            hhyw_warehouseloc
+    </sql>
+
+
+</mapper>

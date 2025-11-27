@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeBanknumbersMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_banknumbers
+        (
+        bankname,
+
+        banknum,
+
+        inputdate,
+
+        empid,
+
+        useflag
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.bankname},
+
+            #{item.banknum},
+
+            #{item.inputdate},
+
+            #{item.empid},
+
+            #{item.useflag}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

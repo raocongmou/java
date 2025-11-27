@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeJesuanSetMapper">
+
+    <insert id="saveBatchCom" keyProperty="MID" useGeneratedKeys="true">
+        insert into ie_jesuan_set
+        (
+        SID,
+
+        pkid,
+
+        fpkid,
+
+        settlementno,
+
+        settlementdate,
+
+        currencycode,
+
+        exchangerate,
+
+        settlementmoney,
+
+        abroadcharge,
+
+        setybamount,
+
+        setusdamount,
+
+        setrmbamount,
+
+        note,
+        cmpid,
+        countryname
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.SID},
+
+            #{item.pkid},
+
+            #{item.fpkid},
+
+            #{item.settlementno},
+
+            #{item.settlementdate},
+
+            #{item.currencycode},
+
+            #{item.exchangerate},
+
+            #{item.settlementmoney},
+
+            #{item.abroadcharge},
+
+            #{item.setybamount},
+
+            #{item.setusdamount},
+
+            #{item.setrmbamount},
+
+            #{item.note},
+            #{item.cmpid},
+             #{item.countryname}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="getShsdlist" resultType="java.util.HashMap">
+        select * from (
+        SELECT ie_settlements.settlementno,
+        ie_settlements.pkid as notinpkid,
+        ie_settlements.settlementdate,
+        ie_settlements.currencycode,
+        ie_settlements.exchangerate,
+        ie_settlements.exchangeratestat,
+        ie_settlements.settlementmoneystat,
+
+        ie_settlements.cmpid,
+        ie_settlementM.abroadcharge,
+        ie_settlementM.invoiceno,
+        ie_settlementM.settlementmoney,
+        ie_settlementM.pkid,
+        round(isnull(ie_settlements.settlementmoney,0.0) * case isnull(ie_settlements.exchangerate,0.0) when 0.0 then 1.0 else ie_settlements.exchangerate end,2) as rzrmb,
+        round(isnull(ie_settlements.settlementmoney,0.0) * case isnull(ie_settlements.exchangeratestat,0.0) when 0.0 then 1.0 else ie_settlements.exchangeratestat end,2) as rzusd,
+        (select sum(isnull(ie_jesuan_set.setrmbamount,0))
+        from ie_jesuan_set,ie_jiesuan_s
+        where ie_jesuan_set.sid = ie_jiesuan_s.sid
+        and ie_jesuan_set.pkid = ie_settlementM.pkid
+        and (ie_jiesuan_s.auditstatus like 'Y%' or ie_jiesuan_s.auditstatus like 'S%' or
+        ie_jiesuan_s.auditstatus = 'UP' or ie_jiesuan_s.auditstatus = 'U1' or isnull(ie_jiesuan_s.othervarchar2,'') = 'Y')) as yjsamount,
+        ie_settlements.conamejc,
+        ie_settlements.summary,
+        ie_settlements.countryname
+        FROM ie_settlementM,
+        ie_settlements
+        <where>
+            ie_settlementM.fpkid = ie_settlements.pkid
+            and   ie_settlementM.empid = #{ieInvoices.EmployeeId}
+            and   ie_settlements.conamejc = #{ieInvoices.conamejc}
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+        ) a
+        WHERE	a.rzrmb-ISNULL(a.yjsamount, 0) > 0
+
+    </select>
+    <select id="fGetSettleamount" resultType="java.util.HashMap">
+        select * from dbo.f_get_settleamount( #{pkid} )
+    </select>
+    <select id="sumsrmbamount" resultType="java.lang.Double">
+        select sum(isnull(ie_jesuan_set.setrmbamount,0))
+            from ie_jesuan_set,ie_jiesuan_s
+        <where>
+            ie_jesuan_set.sid = ie_jiesuan_s.sid
+            and ie_jesuan_set.pkid = #{pkid}
+            and (ie_jiesuan_s.auditstatus like 'Y%' or ie_jiesuan_s.auditstatus like 'S%' or
+            ie_jiesuan_s.auditstatus = 'UP' or ie_jiesuan_s.auditstatus = 'U1'
+            or isnull(ie_jiesuan_s.othervarchar2,'') = 'Y' );
+        </where>
+    </select>
+
+    <select id="sumsrmbamountForAudit" resultType="java.lang.Double">
+        select sum(isnull(ie_jesuan_set.setrmbamount,0))
+        from ie_jesuan_set,ie_jiesuan_s
+        <where>
+            ie_jesuan_set.sid = ie_jiesuan_s.sid
+            and ie_jesuan_set.pkid = #{pkid}
+            and ie_jiesuan_s.auditstatus like 'Y%'
+        </where>
+    </select>
+
+
+</mapper>

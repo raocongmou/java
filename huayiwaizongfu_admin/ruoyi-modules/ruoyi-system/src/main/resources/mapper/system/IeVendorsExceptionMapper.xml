@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeVendorsExceptionMapper">
+
+    <insert id="saveBatchCom" keyProperty="infoid" useGeneratedKeys="true">
+        insert into ie_vendors_exception
+        (
+        changeTablename,
+
+        changeType,
+
+        eid,
+
+        number,
+
+        infoDate,
+
+        amount,
+
+        status,
+
+        court,
+
+        caseCause,
+
+        hearingDate,
+
+        title,
+
+        result,
+
+        tags,
+
+        type,
+
+        people,
+
+        people01,
+
+        role,
+
+        inReason,
+
+        inDate,
+
+        outReason,
+
+        outDate,
+
+        readflag,
+
+        readdate,
+
+        readman
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.changeTablename},
+
+            #{item.changeType},
+
+            #{item.eid},
+
+            #{item.number},
+
+            #{item.infoDate},
+
+            #{item.amount},
+
+            #{item.status},
+
+            #{item.court},
+
+            #{item.caseCause},
+
+            #{item.hearingDate},
+
+            #{item.title},
+
+            #{item.result},
+
+            #{item.tags},
+
+            #{item.type},
+
+            #{item.people},
+
+            #{item.people01},
+
+            #{item.role},
+
+            #{item.inReason},
+
+            #{item.inDate},
+
+            #{item.outReason},
+
+            #{item.outDate},
+
+            #{item.readflag},
+
+            #{item.readdate},
+
+            #{item.readman}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

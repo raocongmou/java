@@ -1,0 +1,385 @@
+<template>
+    <div>
+        <vxe-grid
+            ref="tableRef"
+            v-bind="gridOptions"
+            :loading="loading"
+            :height="tableHeight"
+            @checkbox-change="handleSelectionChange"
+            @checkbox-all="handleSelectionAll"
+            @column-dragend="columnDragendEvent"
+        >
+            <template #toolbar_buttons>
+                <el-button v-hasPermi="['system:filesupload:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+                <el-button v-hasPermi="['system:filesupload:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"
+                >删除</el-button
+                >
+            </template>
+            <template #tools>
+                <right-toolbar v-model:showSearch="showSearch" :search="false" @query-table="getList"></right-toolbar>
+            </template>
+            <template #url_default="{ row }">
+                <ImagePreview v-if="checkFileSuffix(row.fileSuffix)" :width="100" :height="100" :src="row.fileurl" :preview-src-list="[row.fileurl]" />
+                <span v-if="!checkFileSuffix(row.fileSuffix)" v-text="row.fileurl" />
+            </template>
+            <template #operate_default="{ row }">
+                <el-tooltip content="下载" placement="top">
+                    <el-button v-hasPermi="['system:oss:download']" link type="primary" icon="Download" @click="handleDownload(row)"></el-button>
+                </el-tooltip>
+                <el-tooltip content="删除" placement="top">
+                    <el-button v-hasPermi="['system:filesupload:remove']" link type="primary" icon="Delete" @click="handleDelete(row)"></el-button>
+                </el-tooltip>
+            </template>
+        </vxe-grid>
+        <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
+        <!-- 添加或修改付款单附件对话框 -->
+        <el-dialog v-model="dialog.visible" :title="dialog.title" width="500px" append-to-body>
+            <el-form ref="filesFormRef" :model="form" :rules="rules" label-width="80px">
+                <el-form-item label="主表id" prop="docentry">
+                    <el-input v-model="form.docentry" placeholder="请输入主表id" />
+                </el-form-item>
+                <el-form-item label="ossid" prop="ossid">
+                    <el-input v-model="form.ossid" placeholder="请输入ossid" />
+                </el-form-item>
+                <el-form-item label="文件url" prop="fileurl">
+                    <el-input v-model="form.fileurl" placeholder="请输入文件url" />
+                </el-form-item>
+                <el-form-item label="附件标题" prop="title">
+                    <el-input v-model="form.title" placeholder="请输入附件标题" />
+                </el-form-item>
+                <el-form-item label="文件后缀名" prop="fileSuffix">
+                    <el-input v-model="form.fileSuffix" placeholder="请输入文件后缀名" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <div class="dialog-footer">
+                    <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
+                    <el-button @click="cancel">取 消</el-button>
+                </div>
+            </template>
+        </el-dialog>
+        <!--  上传附件  -->
+        <upload-file-pop
+            v-model="attachmentsDialog.visible"
+            :title="attachmentsDialog.title"
+            :docentry="docentry"
+            :add-files="addFilesupload"
+            @success-update-file="successUpdateFile"
+        />
+    </div>
+</template>
+
+<script setup name="files" lang="ts">
+    import { saveFieldconfig, getFieldconfig } from '@/api/fieldconfig';
+    import { listFilesupload, getFilesupload, delFilesupload , addFilesupload , updateFilesupload  } from '@/api/system/filesupload';
+    import { FilesuploadVO, FilesuploadQuery, FilesuploadForm } from '@/api/system/filesupload/types';
+    import { propTypes } from '@/utils/propTypes';
+    import ImagePreview from '@/components/ImagePreview/index.vue';
+    import type { VxeGridProps, VxeTableEvents, VxeTableDefines } from 'vxe-table';
+    import { VxeUI } from 'vxe-pc-ui';
+    const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+    import uploadFilePop from '@/components/tableFileUpload/index.vue';
+    const filesList = ref<FilesuploadVO[]>([]);
+    const tableRef = ref();
+    const selectList = ref<FilesuploadVO[]>([]);
+
+    const buttonLoading = ref(false);
+    const loading = ref(true);
+    const showSearch = ref(true);
+    const ids = ref<Array<string | number>>([]);
+    const single = ref(true);
+    const multiple = ref(true);
+    const total = ref(0);
+
+
+    const filesFormRef = ref<ElFormInstance>();
+    const ossFormRef = ref<ElFormInstance>();
+
+    const dialog = reactive<DialogOption>({
+        visible: false,
+        title: ''
+    });
+    const attachmentsDialog = reactive<DialogOption>({
+        visible: false,
+        title: ''
+    });
+
+    const props = defineProps({
+        docentry: String,
+        tableHeight: [String, Number],
+        modelValue: {
+            type: [String, Object, Array],
+            default: () => []
+        },
+        fileclass: Array<any>,
+        // 数量限制
+        limit: propTypes.number.def(1),
+        // 大小限制(MB)
+        fileSize: propTypes.number.def(10),
+        // 文件类型, 例如['png', 'jpg', 'jpeg']
+        fileType: propTypes.array.def(['doc', 'xls', 'ppt', 'txt', 'pdf']),
+        // 是否显示提示
+        isShowTip: propTypes.bool.def(true)
+    });
+    const { tableHeight } = toRefs(props);
+
+
+
+    const initFormData: FilesuploadForm  = {
+        id: undefined,
+        docentry: undefined,
+        ossid: undefined,
+        fileurl: undefined,
+        title: undefined,
+        fileSuffix: undefined
+    };
+    const data = reactive<PageData<FilesuploadForm, FilesuploadQuery>>({
+        form: { ...initFormData },
+        queryParams: {
+            pageNum: 1,
+            pageSize: 10,
+            docentry: undefined,
+            ossid: undefined,
+            fileurl: undefined,
+            title: undefined,
+            fileSuffix: undefined,
+            objectno: undefined,
+            params: {}
+        },
+        rules: {
+            // id: [ { required: true, message: "不能为空", trigger: "blur" } ],
+            docentry: [{ required: true, message: '主表id不能为空', trigger: 'blur' }],
+            ossid: [{ required: true, message: 'ossid不能为空', trigger: 'blur' }],
+            fileurl: [{ required: true, message: '文件url不能为空', trigger: 'blur' }],
+            title: [{ required: true, message: '附件标题不能为空', trigger: 'blur' }],
+            fileSuffix: [{ required: true, message: '文件后缀名不能为空', trigger: 'blur' }],
+            objectno: [{ required: true, message: 'objectno不能为空', trigger: 'blur' }]
+        }
+    });
+
+    const { queryParams, form, rules } = toRefs(data);
+    const gridOptions = reactive<VxeGridProps<FilesuploadVO>>({
+        id: '${businessName}Attachment',
+        showOverflow: 'tooltip',
+        // 复选框配置项
+        checkboxConfig: {
+            reserve: true // 是否保留勾选状态
+        },
+        // 列配置
+        columnConfig: {
+            resizable: false,
+            useKey: true,
+            drag: false
+        },
+        // 行配置
+        rowConfig: {
+            isCurrent: true,
+            isHover: true,
+            keyField: 'id'
+        },
+        // 顶部工具栏
+        toolbarConfig: {
+            custom: false,
+            slots: { buttons: 'toolbar_buttons', tools: 'tools' }
+        },
+        // 远程列配置
+        customConfig: {
+            storage: false,
+            restoreStore({ id }) {
+                return findCustomSetting(id);
+            },
+            updateStore({ id, storeData }) {
+                // 实现服务端保存
+                return saveCustomSetting(id, storeData);
+            },
+            checkMethod({ column }) {
+                return !['checkbox', 'operate'].includes(column.field);
+            }
+        },
+        showFooter: false,
+        emptyText: '暂无数据',
+        headerAlign: 'center', // 头部居中
+        columns: [
+            { field: 'checkbox', type: 'checkbox', width: 50, align: 'center', fixed: 'left' },
+            // { field: 'id', title: '主键', fixed: 'left', align: 'left', width: '100', sortable: true, resizable: true, slots: { default: 'acctcode_default' } },
+            { field: 'docentry', title: '主表id', fixed: 'left', align: 'center', sortable: true },
+            { field: 'ossid', title: 'ossid', fixed: 'left', align: 'center', sortable: true },
+            { field: 'url', title: '文件展示', align: 'center', slots: { default: 'url_default' } },
+            { field: 'title', title: '附件标题', align: 'center', sortable: true },
+            { field: 'operate', title: '操作', width: '106', align: 'center', fixed: 'right', slots: { default: 'operate_default' } }
+        ],
+        data: []
+    });
+
+    // 列配置查询接口
+    const findCustomSetting = async (id: string) => {
+        const res = await getFieldconfig(id);
+        return JSON.parse(res.data.storedata);
+    };
+
+    // 列配置保存接口
+    const saveCustomSetting = async (id: string, storeData: VxeTableDefines.CustomStoreData) => {
+        let res = await saveFieldconfig({
+            storekey: id,
+            storedata: storeData
+        });
+        if (res.code === 200) {
+            VxeUI.modal.message({
+                status: 'success',
+                content: res.msg
+            });
+        }
+    };
+    /** 拖拽完成 */
+    const columnDragendEvent: VxeTableEvents.ColumnDragend = ({ newColumn, oldColumn }) => {
+        console.log('拖拽完成');
+
+
+    };
+
+    /** 查询付款单附件列表 */
+    const getList = async () => {
+        queryParams.value.docentry = props.docentry;
+        loading.value = true;
+        const res = await listFilesupload(queryParams.value);
+        gridOptions.data = res.rows;
+        filesList.value = res.rows;
+        total.value = res.total;
+        loading.value = false;
+    };
+
+    /** 取消按钮 */
+    const cancel = () => {
+        reset();
+        attachmentsDialog.visible = false;
+    };
+
+    /** 表单重置 */
+    const reset = () => {
+        form.value = { ...initFormData };
+        filesFormRef.value?.resetFields();
+        ossFormRef.value?.resetFields();
+    };
+
+    /** 多选框选中数据 */
+    const handleSelectionChange = (checked) => {
+        if (!multiple.value && checked.checked) {
+            tableRef.value.setCheckboxRow(selectList.value, false);
+            selectList.value = [];
+        }
+        const row = checked.row;
+        if (checked.checked) {
+            selectList.value.push(row);
+        } else {
+            selectList.value = selectList.value.filter((item) => {
+                return item.id !== row.id;
+            });
+        }
+        ids.value = selectList.value.map((item) => item.id);
+        single.value = selectList.value.length != 1;
+        multiple.value = !selectList.value.length;
+    };
+    /** 多选框选中数据 */
+    const handleSelectionAll = (checked) => {
+        const rows = filesList.value;
+        if (checked.checked) {
+            rows.forEach((row) => {
+                if (!selectList.value.some((item) => item.id === row.id)) {
+                    selectList.value.push(row);
+                }
+            });
+        } else {
+            selectList.value = selectList.value.filter((item) => {
+                return !rows.some((row) => row.id === item.id);
+            });
+        }
+        ids.value = selectList.value.map((item) => item.id);
+        single.value = selectList.value.length != 1;
+        multiple.value = !selectList.value.length;
+    };
+
+    /** 新增按钮操作 */
+    const handleAdd = () => {
+        reset();
+        attachmentsDialog.visible = true;
+        attachmentsDialog.title = '添加付款单附件';
+    };
+
+    /** 提交按钮 */
+    const submitForm = () => {
+        if (!form.value.fileurl) {
+            proxy?.#[[$modal]]#.msgError(`请上传文件!`);
+            return;
+        }
+        ossFormRef.value?.validate(async (valid: boolean) => {
+            if (valid) {
+                buttonLoading.value = true;
+                if (form.value.id) {
+                    await updateFilesupload (form.value).finally(() => (buttonLoading.value = false));
+                } else {
+                    await addFilesupload (form.value).finally(() => (buttonLoading.value = false));
+                }
+                proxy?.#[[$modal]]#.msgSuccess('操作成功');
+                attachmentsDialog.visible = false;
+                await getList();
+            }
+        });
+    };
+
+    /** 删除按钮操作 */
+    const handleDelete = async (row?: FilesuploadVO) => {
+        const _ids = row?.id || ids.value;
+        await proxy?.#[[$modal]]#.confirm('是否确认删除付款单附件编号为"' + _ids + '"的数据项？').finally(() => (loading.value = false));
+        await delFilesupload(_ids);
+        proxy?.#[[$modal]]#.msgSuccess('删除成功');
+        await getList();
+    };
+
+    const successUpdateFile = () => {
+        getList();
+    };
+
+    function checkFileSuffix(fileSuffix: string | string[]) {
+        const arr = ['.png', '.jpg', '.jpeg'];
+        const suffixArray = Array.isArray(fileSuffix) ? fileSuffix : [fileSuffix];
+        return suffixArray.some((suffix) => arr.includes(suffix.toLowerCase()));
+    }
+    /** 下载按钮操作 */
+    const handleDownload = (row: OssVO) => {
+        proxy?.#[[$download]]#.oss(row.ossid);
+    };
+    defineExpose({ getList });
+
+    onMounted(() => {
+        getList();
+    });
+</script>
+<style scoped lang="scss">
+    .upload-file-uploader {
+        margin-bottom: 5px;
+    }
+
+    .upload-file-list .el-upload-list__item {
+        border: 1px solid #e4e7ed;
+        line-height: 2;
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    .upload-file-list .ele-upload-list__item-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: inherit;
+    }
+
+    .ele-upload-list__item-content-action .el-link {
+        margin-right: 10px;
+    }
+    .attachments {
+        cursor: pointer;
+        &:hover {
+            color: var(--el-color-primary);
+        }
+    }
+</style>

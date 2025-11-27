@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeDecheadMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_dechead
+        (
+        entryId,
+        consno,
+        consName,
+        protocolno,
+        employeeid,
+        deptid,
+        empid,
+        invoiceno,
+        invid,
+        exchrate,
+        docstatus,
+        noteS,
+        invoicedate,
+        sealno,
+        matchflag,
+        matchdate,
+        confirm,
+        confirmid,
+        confirmdate,
+        relaseid,
+        relasedate,
+        statusflag,
+        hxflag,
+        rzflag,
+        taxflag,
+        sbflag,
+        crdate
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.entryId},
+            #{item.consno},
+            #{item.consName},
+            #{item.protocolno},
+            #{item.employeeid},
+            #{item.deptid},
+            #{item.empid},
+            #{item.invoiceno},
+            #{item.invid},
+            #{item.exchrate},
+            #{item.docstatus},
+            #{item.noteS},
+            #{item.invoicedate},
+            #{item.sealno},
+            #{item.matchflag},
+            #{item.matchdate},
+            #{item.confirm},
+            #{item.confirmid},
+            #{item.confirmdate},
+            #{item.relaseid},
+            #{item.relasedate},
+            #{item.statusflag},
+            #{item.hxflag},
+            #{item.rzflag},
+            #{item.taxflag},
+            #{item.sbflag},
+            #{item.crdate}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

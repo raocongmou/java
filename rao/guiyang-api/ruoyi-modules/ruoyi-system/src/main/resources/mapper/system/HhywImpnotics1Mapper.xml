@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpnotics1Mapper">
+
+    <insert id="saveBatchCom" keyProperty="controlb" useGeneratedKeys="true">
+        insert into hhyw_impnotics1
+        (
+        taxproperty,
+
+        permissionflag,
+
+        permissionno,
+
+        issuedate,
+
+        arrivedate,
+
+        customsfee,
+
+        customsfeeflag,
+
+        insurancefee,
+
+        insurancefeeflag,
+
+        insuranceamount,
+
+        shipplineno,
+
+        shippline,
+
+        shippfee1,
+
+        wtbook,
+
+        isnotax,
+
+        bkno,
+
+        bkname,
+
+        insurno,
+
+        insurconame,
+
+        insuranceno,
+
+        impnoticsid
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.taxproperty},
+
+            #{item.permissionflag},
+
+            #{item.permissionno},
+
+            #{item.issuedate},
+
+            #{item.arrivedate},
+
+            #{item.customsfee},
+
+            #{item.customsfeeflag},
+
+            #{item.insurancefee},
+
+            #{item.insurancefeeflag},
+
+            #{item.insuranceamount},
+
+            #{item.shipplineno},
+
+            #{item.shippline},
+
+            #{item.shippfee1},
+
+            #{item.wtbook},
+
+            #{item.isnotax},
+
+            #{item.bkno},
+
+            #{item.bkname},
+
+            #{item.insurno},
+
+            #{item.insurconame},
+
+            #{item.insuranceno},
+
+            #{item.impnoticsid}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

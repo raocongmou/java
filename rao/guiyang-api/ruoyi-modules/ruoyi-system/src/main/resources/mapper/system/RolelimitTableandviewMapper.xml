@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.RolelimitTableandviewMapper">
+
+
+    <select id="selectRoleTableNameList" resultType="java.lang.String">
+        select table_name from rolelimit_tableandview where data_name = #{dataName,jdbcType=VARCHAR} and datarole_id=#{roleId} (user_id=1 or project_id=1)
+
+    </select>
+    <select id="selectVoWithRoleById" resultType="org.dromara.system.domain.vo.RolelimitTableandviewVo">
+        SELECT a.*,b.role_name FROM `rolelimit_tableandview` a
+            LEFT JOIN sys_data_role b ON a.datarole_id=b.datarole_id ${ew.getCustomSqlSegment}
+
+    </select>
+</mapper>

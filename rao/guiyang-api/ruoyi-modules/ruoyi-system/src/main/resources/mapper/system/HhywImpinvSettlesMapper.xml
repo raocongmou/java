@@ -1,0 +1,807 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpinvSettlesMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into hhyw_impinv_settles
+        (
+        settleno,
+
+        docdate,
+
+        conamejc,
+
+        deptid,
+
+        employeeid,
+
+        saleperson,
+
+        empid,
+
+        protocolno,
+
+        vendorno,
+
+        vendorname,
+
+        ordertypeno,
+
+        ordertype,
+
+        currencycode,
+
+        exchrate1,
+
+        exchrate2,
+
+        auditstatus,
+
+        auditorid,
+
+        auditdate,
+
+        amount1,
+
+        amount2,
+
+        amount3,
+
+        amount4,
+
+        amount5,
+
+        amount6,
+
+        amount7,
+
+        amount8,
+
+        amount9,
+
+        amount10,
+
+        amount11,
+
+        amount12,
+
+        taxamount1,
+
+        taxamount2,
+
+        taxamount3,
+
+        atr,
+
+        accounttype,
+
+        feerate,
+
+        memo,
+
+        docid,
+
+        docno,
+
+        basetype,
+
+        refno1,
+
+        flag1,
+
+        setdate,
+
+        sysdate,
+        feeamount,
+        fyamount,
+        jsamount,
+        ysje,
+        fkje
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.settleno},
+
+            #{item.docdate},
+
+            #{item.conamejc},
+
+            #{item.deptid},
+
+            #{item.employeeid},
+
+            #{item.saleperson},
+
+            #{item.empid},
+
+            #{item.protocolno},
+
+            #{item.vendorno},
+
+            #{item.vendorname},
+
+            #{item.ordertypeno},
+
+            #{item.ordertype},
+
+            #{item.currencycode},
+
+            #{item.exchrate1},
+
+            #{item.exchrate2},
+
+            #{item.auditstatus},
+
+            #{item.auditorid},
+
+            #{item.auditdate},
+
+            #{item.amount1},
+
+            #{item.amount2},
+
+            #{item.amount3},
+
+            #{item.amount4},
+
+            #{item.amount5},
+
+            #{item.amount6},
+
+            #{item.amount7},
+
+            #{item.amount8},
+
+            #{item.amount9},
+
+            #{item.amount10},
+
+            #{item.amount11},
+
+            #{item.amount12},
+
+            #{item.taxamount1},
+
+            #{item.taxamount2},
+
+            #{item.taxamount3},
+
+            #{item.atr},
+
+            #{item.accounttype},
+
+            #{item.feerate},
+
+            #{item.memo},
+
+            #{item.docid},
+
+            #{item.docno},
+
+            #{item.basetype},
+
+            #{item.refno1},
+
+            #{item.flag1},
+
+            #{item.setdate},
+
+            #{item.sysdate},
+            #{item.feeamount},
+
+            #{item.ysje},
+            #{item.fkje},
+
+            #{item.fyamount},
+            #{item.jsamount}
+
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.HhywImpinvSettlesVo">
+        SELECT
+        h.*,
+        e1.employeename AS salepersonname,
+        e2.employeename AS empname,
+        e3.employeename AS employeename,
+        dept.DeptName   AS deptname,
+        e3.employeeno   AS e3_employeeno
+        FROM (
+        SELECT
+        <include refid="ImpinvSettles_Column_List"/>
+        FROM hhyw_impinv_settles h
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+        ) h
+        LEFT JOIN v_emp e1 ON h.saleperson = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.empid = e2.employeeid
+        LEFT JOIN v_emp e3 ON h.employeeid = e3.employeeid
+        LEFT JOIN IA_DepartmentX dept ON h.deptid = dept.DeptID
+    </select>
+
+    <select id="sumAmountByOrderno" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(c.amount), 0)
+        FROM hhyw_criditletter c
+                 INNER JOIN hhyw_impnotics n ON c.impnoticsid = n.impnoticsid
+        WHERE n.impordersid = #{docid}
+          AND n.auditstatus IN ('Y','Y1','Y2')
+          AND n.objectno = #{objectno}
+    </select>
+
+    <select id="sumTotalPriceByOrderno" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(n.totalprice), 0)
+        FROM hhyw_impnotics n
+        WHERE impordersid = #{docid}
+          AND n.auditstatus IN ('Y','Y1','Y2')
+          AND n.objectno = #{objectno}
+    </select>
+
+    <select id="selectByOrderno" resultType="org.dromara.system.domain.IePayments">
+        SELECT
+            m.dueSum,
+            s.exchRate
+        FROM
+            IE_PaymentM m
+                LEFT JOIN
+            IE_PaymentS s ON m.payNo = s.payNo
+        WHERE
+            m.invoicNo IN (
+                SELECT
+                    orderno
+                FROM
+                    hhyw_impcontracts
+                WHERE
+                    impordersid = #{docid}
+            )
+    </select>
+
+    <select id="selectPdtNamesBySettleId" resultType="java.lang.String">
+        SELECT STRING_AGG(p.pdtname, ',' ORDER BY p.pdtname) AS pdtNames
+        FROM hhyw_impinv_set_pdt p
+        WHERE p.settleid = #{settleId}
+    </select>
+
+    <select id="sumPayAmountByOrderno" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(m.amntfeesum), 0)
+        FROM hhyw_recpayregistm m
+                 LEFT JOIN hhyw_recpayregists r ON m.rano = r.rano
+        WHERE r.comform = 'Y'
+          AND m.orderno IN (
+            SELECT orderno FROM hhyw_impcontracts WHERE impordersid = #{docid}
+        )
+    </select>
+
+    <select id="selectItemListByOrderno" resultType="org.dromara.system.domain.vo.HhywImpinvSetPdtVo">
+        SELECT
+            icm.pdtid,
+            icm.pdtno1,
+            icm.pdtnamec     AS pdtname,
+            icm.pdtnamee   AS pdtnamee,
+            icm.spec         AS spec,
+            icm.uom          AS uom,
+            icm.quantity     AS quantity,
+            icm.unitprice    AS price,
+            icm.subprice     AS amount,
+            icm.ordermid,
+            icm.orderno,
+            icm.atr,
+            icm.remark
+        FROM
+            hhyw_impinv_set_pdt isp
+                LEFT JOIN hhyw_impcontractm icm ON isp.ordermid = icm.ordermid
+        WHERE
+            icm.impordersid = #{docid}
+    </select>
+
+    <select id="selectRecListByOrderno" resultType="org.dromara.system.domain.vo.HhywImpinvSetRecVo">
+        SELECT
+            m.rano,
+            m.recmid,
+            m.itemtype,
+            r.issuedate,
+            r.amntfeesum AS amount1,
+            (r.amntfeeasum * r.exchrate) AS amount2,
+            r.currencycode,
+            r.paymentcono AS custno,
+            r.paymentco AS custname,
+            r.exchrate,
+            r.remark,
+            r.conamejc,
+            r.recievedate
+        FROM
+            hhyw_recpayregistm m
+                LEFT JOIN
+            hhyw_recpayregists r ON m.rano = r.rano
+        WHERE
+            m.orderno IN (
+                SELECT orderno FROM hhyw_impcontracts WHERE impordersid = #{docid}
+            )
+          AND r.comform = 'Y'
+    </select>
+
+    <select id="selectPayfeeListByOrderno" resultType="org.dromara.system.domain.vo.HhywImpinvSetPayfeeVo">
+        SELECT
+            p.payNo          AS payno,
+            p.paymentsid     AS paymentmid,
+            p.objectNo       AS objectno,
+            p.docNo          AS docno,
+            p.payMode        AS paymode,
+            p.billDate       AS paydate,
+            p.currencyCode   AS currencycode,
+            p.rcvCoName      AS custname,
+            p.exchRate       AS exchrate,
+            p.remark         AS remark,
+            pm.dueSum        AS amount1,
+            ROUND(pm.dueSum * p.exchRate, 2) AS amount2,
+            pm.payItem       AS payitem
+        FROM IE_PaymentS p
+                 LEFT JOIN IE_PaymentM pm ON p.payNo = pm.payNo
+        WHERE p.auditstatus IN ('Y','Y1','Y2')
+          AND (
+            (
+                pm.knddoc = 'SM14'
+                    AND EXISTS (
+                    SELECT 1
+                    FROM hhyw_impcontracts c
+                    WHERE c.orderno = pm.invoicNo
+                      AND c.impordersid = #{docid}
+                )
+                )
+                OR
+            (
+                pm.knddoc = 'SM17'
+                    AND EXISTS (
+                    SELECT 1
+                    FROM hhyw_impnotics n
+                    WHERE (
+                        pm.invoicNo = n.impnoticno
+                            OR (POSITION('-' IN pm.invoicNo) > 0
+                            AND LEFT(pm.invoicNo, POSITION('-' IN pm.invoicNo) - 1) = n.impnoticno)
+                        )
+                      AND n.impordersid = #{docid}
+                )
+                )
+            )
+    </select>
+
+    <select id="selectAllPayfeeListByOrderno" resultType="org.dromara.system.domain.vo.HhywImpinvSetPayfeeVo">
+        SELECT
+            p.payNo          AS payno,
+            p.paymentsid     AS paymentmid,
+            p.objectNo       AS objectno,
+            p.docNo          AS docno,
+            p.payMode        AS paymode,
+            p.billDate       AS paydate,
+            p.currencyCode   AS currencycode,
+            p.rcvCoName      AS custname,
+            p.exchRate       AS exchrate,
+            p.remark         AS remark,
+            pm.dueSum        AS amount1,
+            ROUND(pm.dueSum * p.exchRate, 2) AS amount2,
+            pm.payItem       AS payitem
+        FROM IE_PaymentS p
+                 LEFT JOIN IE_PaymentM pm ON p.payNo = pm.payNo
+        WHERE p.auditstatus IN ('Y','Y1','Y2')
+          AND EXISTS (
+            SELECT 1
+            FROM hhyw_impcontracts c
+            WHERE c.orderno = pm.invoicNo
+              AND c.impordersid = #{docid}
+            UNION
+            SELECT 1
+            FROM hhyw_impnotics n
+            WHERE (
+                pm.invoicNo = n.impnoticno
+                    OR (POSITION('-' IN pm.invoicNo) > 0
+                    AND LEFT(pm.invoicNo, POSITION('-' IN pm.invoicNo) - 1) = n.impnoticno)
+                )
+              AND n.impordersid = #{docid}
+        )
+    </select>
+
+    <select id="selectExpNoticsIdsByImpordersid" resultType="java.lang.Long">
+        SELECT impnoticsid
+        FROM hhyw_impnotics
+        WHERE impordersid = #{impordersid}
+          AND auditstatus IN ('Y','Y1','Y2')
+    </select>
+
+    <select id="sumFyAmountByDocid" resultType="java.math.BigDecimal">
+            SELECT
+                COALESCE(SUM(pm.dueSum * ps.exchRate), 0)
+            FROM
+                IE_PaymentS ps
+                    LEFT JOIN IE_PaymentM pm ON ps.payNo = pm.payNo
+            WHERE
+                ps.auditstatus IN ('Y', 'Y1', 'Y2')
+              AND pm.acctCode != 1
+        AND pm.payItem NOT IN ('进口增值税', '进口关税', '消费税')
+           AND (
+              EXISTS (
+                SELECT 1
+                FROM hhyw_impnotics n
+                WHERE
+                    n.impnoticno = (
+                        CASE
+                            WHEN POSITION('-' IN pm.invoicNo) > 0
+                            THEN LEFT(pm.invoicNo, POSITION('-' IN pm.invoicNo) - 1)
+                            ELSE pm.invoicNo
+                        END
+                    )
+                    AND n.impordersid = #{docid}
+                )
+               OR EXISTS (
+                SELECT 1
+                FROM hhyw_impcontracts c
+                WHERE
+                pm.invoicNo = c.orderno
+              AND c.impordersid = #{docid}
+                )
+                )
+    </select>
+
+    <select id="selectJsslBySettleid" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(srksl), 0)
+        FROM hhyw_impinv_set_ware
+        WHERE settleid = #{settleid}
+    </select>
+
+    <select id="sumDueSumAndAmountByOrderid" resultType="map">
+        SELECT
+            COALESCE(SUM(pm.dueSum), 0) AS amount4,
+            COALESCE(SUM(pm.dueSum * s.exchRate), 0) AS amount5
+        FROM IE_PaymentM pm
+                 LEFT JOIN IE_PaymentS s ON pm.payNo = s.payNo
+        WHERE
+            s.auditstatus IN ('Y', 'Y1', 'Y2')
+          AND pm.acctCode = 1
+        AND (
+            EXISTS (
+                SELECT 1
+                FROM hhyw_impnotics n
+                WHERE n.impordersid = #{docid}
+          AND pm.invoicNo LIKE CONCAT(n.impnoticno, '%')
+            )
+           OR EXISTS (
+            SELECT 1
+            FROM hhyw_impcontracts c
+            WHERE c.impordersid = #{docid}
+          AND pm.invoicNo = c.orderno
+            )
+            )
+    </select>
+
+
+    <select id="selectWareListByOrderno" resultType="org.dromara.system.domain.vo.HhywImpinvSetWareVo">
+        SELECT * FROM (
+        SELECT
+        wh.WareHsW         AS warehsw,
+        wh.WareHsNo        AS warehsno,
+        wh.WareHsId        AS warehsid,
+        MIN(wm.WareHsMId) AS warehsmid,
+        wh.CurrencyCode    AS currencycode,
+        wh.ExchangRt       AS exchrate,
+        wh.WareDate        AS waredate,
+        wh.remark          AS remark,
+        wh.CustNo          AS custno,
+        wh.VendorName        AS custname,
+        wh.WareLocNo       AS warelocno,
+        wh.WareLoc         AS wareloc,
+        SUM(cs.srk_sl)     AS quantity,
+        MIN(cs.pkid)       AS pkid
+        FROM hhyw_warehouses wh
+        LEFT JOIN hhyw_warehousem wm ON wm.WareHsId = wh.WareHsId
+        LEFT JOIN hhyw_impnotics n ON n.impordersid = wm.impordersid
+        LEFT JOIN hhyw_checkin_stock cs ON cs.impnoticsid = n.impnoticsid  AND cs.warehsmid = wm.warehsmid
+        WHERE wm.impordersid IN
+        <include refid="foreachImpordersId"/>
+        AND wh.ys_flag = '1'
+        AND wh.WareHsW = '入'
+        AND cs.srk_sl IS NOT NULL
+        GROUP BY
+        wh.WareHsW, wh.WareHsNo, wh.WareHsId,
+        wh.CurrencyCode, wh.ExchangRt, wh.WareDate,
+        wh.remark, wh.CustNo, wh.custname, wh.WareLocNo, wh.WareLoc
+        UNION ALL
+
+        SELECT
+        wh.WareHsW         AS warehsw,
+        wh.WareHsNo        AS warehsno,
+        wh.WareHsId        AS warehsid,
+        MIN(wm.WareHsMId) AS warehsmid,
+        wh.CurrencyCode    AS currencycode,
+        wh.ExchangRt       AS exchrate,
+        wh.WareDate        AS waredate,
+        wh.remark          AS remark,
+        wh.CustNo          AS custno,
+        wh.custname        AS custname,
+        wh.WareLocNo       AS warelocno,
+        wh.WareLoc         AS wareloc,
+        SUM(cd.yck_sl)     AS quantity,
+        MIN(cd.pkid)       AS pkid
+        FROM hhyw_warehouses wh
+        LEFT JOIN hhyw_warehousem wm ON wm.WareHsId = wh.WareHsId
+        LEFT JOIN hhyw_impnotics n ON n.impordersid = wm.impordersid
+        LEFT JOIN hhyw_checkout_detail cd ON cd.impnoticsid = n.impnoticsid AND cd.warehsmid_o = wm.warehsmid
+        WHERE wm.impordersid IN
+        <include refid="foreachImpordersId"/>
+        AND wh.ys_flag = '1'
+        AND wh.WareHsW = '出'
+        AND cd.yck_sl IS NOT NULL
+        GROUP BY
+        wh.WareHsW, wh.WareHsNo, wh.WareHsId,
+        wh.CurrencyCode, wh.ExchangRt, wh.WareDate,
+        wh.remark, wh.CustNo, wh.custname, wh.WareLocNo, wh.WareLoc
+        ) t
+    </select>
+
+    <select id="selectTaxAmountByImpordersid" resultType="map">
+        SELECT
+            SUM(CASE WHEN p.payItem = '进口增值税' THEN p.dueSum ELSE 0 END) AS taxamount1,
+            SUM(CASE WHEN p.payItem = '进口关税'   THEN p.dueSum ELSE 0 END) AS taxamount2,
+            SUM(CASE WHEN p.payItem = '消费税'     THEN p.dueSum ELSE 0 END) AS taxamount3
+        FROM IE_PaymentM p
+                 LEFT JOIN IE_PaymentS s ON p.payNo = s.payNo
+        WHERE s.auditStatus IN ('Y','Y1','Y2')
+          AND p.invoicNo IN (
+            SELECT orderno FROM hhyw_impcontracts WHERE impordersid = #{impordersid}
+            UNION
+            SELECT impnoticno FROM hhyw_impnotics WHERE impordersid = #{impordersid}
+        )
+    </select>
+
+    <select id="selectVoListEx" resultType="org.dromara.system.domain.vo.HhywImpinvSettlesVo">
+        SELECT
+        h.*,
+        e1.employeename AS salepersonname,
+        e2.employeename AS empname,
+        e3.employeename AS employeename,
+        dept.DeptName   AS deptname,
+        e3.employeeno   AS e3_employeeno
+        FROM (
+        SELECT
+        <include refid="ImpinvSettles_Column_List"/>
+        FROM hhyw_impinv_settles h
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+        ) h
+        LEFT JOIN v_emp e1 ON h.saleperson = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.empid = e2.employeeid
+        LEFT JOIN v_emp e3 ON h.employeeid = e3.employeeid
+        LEFT JOIN IA_DepartmentX dept ON h.deptid = dept.DeptID
+    </select>
+
+
+    <select id="selectExpNoticsIdByImpordersid" resultType="java.lang.Long">
+        SELECT ImpNoticsId
+        FROM hhyw_impnotics
+        WHERE impordersid = #{docid}
+            LIMIT 1
+    </select>
+
+    <select id="selectExchRateByOrderno" resultType="java.math.BigDecimal">
+        SELECT rmbexchrate
+        FROM hhyw_impnotics
+        WHERE impordersid = #{impordersid}
+          AND auditstatus IN ('Y','Y1','Y2')
+            LIMIT 1
+    </select>
+
+    <select id="selectDocidBySettleid" resultType="java.lang.Long">
+            SELECT docid FROM hhyw_impinv_settles WHERE pkid = #{pkid}
+    </select>
+    <select id="selectSettleidByImpordersid" resultType="java.lang.Long">
+        SELECT pkid FROM hhyw_impinv_settles WHERE docid = #{impordersid} LIMIT 1
+    </select>
+
+    <select id="sumFkjeByImpordersid" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(pm.dueSum * s.exchRate), 0)
+        FROM IE_PaymentM pm
+                 LEFT JOIN IE_PaymentS s ON pm.payNo = s.payNo
+        WHERE s.auditstatus IN ('Y', 'Y1', 'Y2')
+          AND (
+            EXISTS (
+                SELECT 1
+                FROM hhyw_impnotics n
+                WHERE n.impordersid = #{docid}
+                  AND pm.invoicNo LIKE CONCAT(n.impnoticno, '%')
+            )
+                OR EXISTS (
+                SELECT 1
+                FROM hhyw_impcontracts c
+                WHERE c.impordersid = #{docid}
+                  AND pm.invoicNo = c.orderno
+            )
+            )
+    </select>
+
+    <select id="sumYsjeByImpordersid" resultType="java.math.BigDecimal">
+    SELECT COALESCE(SUM(w.RPAmount), 0)
+    FROM hhyw_warehouses w
+    JOIN hhyw_impnotics n ON w.expnoticsid = n.impnoticsid
+    WHERE n.impordersid = #{docid}
+    AND w.WareHsW = '出'
+    AND w.ys_flag = 1
+    </select>
+    <select id="selectEmpNameByEmployeeId" resultType="java.lang.String">
+        SELECT
+            employeeid || '-' || employeename
+        FROM v_emp
+        WHERE employeeid = #{employeeId}
+    </select>
+
+    <select id="selectTenantIdByEmployeeId" resultType="java.lang.String">
+        SELECT tenant_id
+        FROM v_emp
+        WHERE employeeid = #{employeeid}
+    </select>
+
+    <select id="selectEmpInfoByEmployeeIdEX" resultType="java.util.Map">
+
+        SELECT
+            emp.employeeid,
+            emp.employeename AS employeeName,
+            emp2.deptname     AS deptName,
+            emp3.employeename AS saleperSonName,
+            ext."JGCityID"    AS JGCityID,
+            ext."Strength"    AS Strength,
+            ext."JobDutyID"   AS JobDutyID,
+            ext."FirstName"   AS FirstName
+
+        FROM v_emp emp
+                 LEFT JOIN IA_EmployeeX ext ON emp.employeeid = ext.employeeid
+                 LEFT JOIN v_emp emp2 ON emp2.employeeid = ext."Strength"
+                 LEFT JOIN v_emp emp3 ON emp3.employeeid = ext."JobDutyID"
+
+        WHERE emp.employeeid = #{employeeId}
+    </select>
+    <select id="selectEmpInfoByEmployeeId" resultType="java.util.Map">
+        SELECT
+            emp.employeeid,
+            emp.employeename AS employeeName,
+            emp2.deptname     AS deptName,
+            emp3.employeename AS saleperSonName,
+            ext."JGCityID"    AS JGCityID,
+            ext."Strength"    AS Strength,
+            ext."JobDutyID"   AS JobDutyID,
+            ext."FirstName"   AS FirstName
+        FROM v_emp emp
+                 LEFT JOIN IA_EmployeeX ext ON emp.employeeid = ext.employeeid
+                 LEFT JOIN v_emp emp2 ON emp2.employeeid = ext."Strength"
+                 LEFT JOIN v_emp emp3 ON emp3.employeeid = ext."JobDutyID"
+        WHERE emp.employeeid = #{employeeId}
+    </select>
+
+    <resultMap id="ImpinvSettlesVoMap" type="org.dromara.system.domain.vo.HhywImpinvSettlesVo">
+        <id column="pkid" property="pkid"/>
+        <result column="settleno" property="settleno"/>
+        <result column="docdate" property="docdate"/>
+        <result column="conamejc" property="conamejc"/>
+        <result column="deptid" property="deptid"/>
+        <result column="employeeid" property="employeeid"/>
+        <result column="saleperson" property="saleperson"/>
+        <result column="empid" property="empid"/>
+        <result column="protocolno" property="protocolno"/>
+        <result column="vendorno" property="vendorno"/>
+        <result column="vendorname" property="vendorname"/>
+        <result column="ordertypeno" property="ordertypeno"/>
+        <result column="ordertype" property="ordertype"/>
+        <result column="currencycode" property="currencycode"/>
+        <result column="exchrate1" property="exchrate1"/>
+        <result column="exchrate2" property="exchrate2"/>
+        <result column="auditstatus" property="auditstatus"/>
+        <result column="auditorid" property="auditorid"/>
+        <result column="auditdate" property="auditdate"/>
+        <result column="amount1" property="amount1"/>
+        <result column="amount2" property="amount2"/>
+        <result column="amount3" property="amount3"/>
+        <result column="amount4" property="amount4"/>
+        <result column="amount5" property="amount5"/>
+        <result column="amount6" property="amount6"/>
+        <result column="amount7" property="amount7"/>
+        <result column="amount8" property="amount8"/>
+        <result column="amount9" property="amount9"/>
+        <result column="amount10" property="amount10"/>
+        <result column="amount11" property="amount11"/>
+        <result column="amount12" property="amount12"/>
+        <result column="taxamount1" property="taxamount1"/>
+        <result column="taxamount2" property="taxamount2"/>
+        <result column="taxamount3" property="taxamount3"/>
+        <result column="atr" property="atr"/>
+        <result column="accounttype" property="accounttype"/>
+        <result column="feerate" property="feerate"/>
+        <result column="memo" property="memo"/>
+        <result column="docid" property="docid"/>
+        <result column="docno" property="docno"/>
+        <result column="basetype" property="basetype"/>
+        <result column="refno1" property="refno1"/>
+        <result column="flag1" property="flag1"/>
+        <result column="setdate" property="setdate"/>
+        <result column="sysdate" property="sysdate"/>
+        <result column="fkje" property="fkje"/>
+        <result column="ysje" property="ysje"/>
+
+        <!-- 扩展回显字段 -->
+        <result column="salepersonname" property="salepersonName"/>
+        <result column="empname" property="empName"/>
+        <result column="employeename" property="employeeName"/>
+        <result column="deptname" property="deptName"/>
+        <result column="e3_employeeno" property="employeeNo"/>
+    </resultMap>
+
+
+    <sql id="ImpinvSettles_Column_List">
+        pkid,
+    settleno,
+    docdate,
+    conamejc,
+    deptid,
+    employeeid,
+    saleperson,
+    empid,
+    protocolno,
+    vendorno,
+    vendorname,
+    ordertypeno,
+    ordertype,
+    currencycode,
+    exchrate1,
+    exchrate2,
+    auditstatus,
+    auditorid,
+    auditdate,
+    amount1,
+    amount2,
+    amount3,
+    amount4,
+    amount5,
+    amount6,
+    amount7,
+    amount8,
+    amount9,
+    amount10,
+    amount11,
+    amount12,
+    taxamount1,
+    taxamount2,
+    taxamount3,
+    atr,
+    accounttype,
+    feerate,
+    memo,
+    docid,
+    docno,
+    basetype,
+    refno1,
+    flag1,
+    setdate,
+    sysdate,
+    feeamount,
+    fyamount,
+    jsamount,
+            fkje,
+            ysje
+    </sql>
+
+    <sql id="foreachImpordersId">
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </sql>
+</mapper>

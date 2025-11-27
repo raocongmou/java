@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeProtocollocMapper">
+
+    <insert id="saveBatchCom" keyProperty="protocolID" useGeneratedKeys="true">
+        insert into IE_protocolLoc
+        (
+        Inputdate,
+
+        protocolNo,
+
+        EmployeeID,
+
+        EmpID,
+
+        ProtocolText,
+
+        RefNo,
+
+        jstype,
+
+        sxfrate,
+
+        yeamount,
+
+        begindate,
+
+        enddate,
+
+        conamejc,
+
+        jzrate,
+
+        minagentfee,
+
+        commrate,
+
+        feerate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.Inputdate},
+
+            #{item.protocolNo},
+
+            #{item.EmployeeID},
+
+            #{item.EmpID},
+
+            #{item.ProtocolText},
+
+            #{item.RefNo},
+
+            #{item.jstype},
+
+            #{item.sxfrate},
+
+            #{item.yeamount},
+
+            #{item.begindate},
+
+            #{item.enddate},
+
+            #{item.conamejc},
+
+            #{item.jzrate},
+
+            #{item.minagentfee},
+
+            #{item.commrate},
+
+            #{item.feerate}
+
+
+            )
+        </foreach>
+    </insert>
+
+    <insert id="add" parameterType="org.dromara.system.domain.IeProtocolloc"
+            useGeneratedKeys="false" keyProperty="id">
+        INSERT INTO IE_protocolLoc (Inputdate, protocolNo, EmployeeID, EmpID, ProtocolText, RefNo, jstype, sxfrate, yeamount,
+                                    begindate, enddate, conamejc, jzrate, minagentfee, commrate, feerate, DeptID, Protocaltype)
+        VALUES (#{Inputdate}, #{protocolNo}, #{EmployeeID}, #{EmpID}, #{ProtocolText, jdbcType=LONGVARCHAR}, #{RefNo}, #{jstype}, #{sxfrate}, #{yeamount},
+                #{begindate}, #{enddate}, #{conamejc}, #{jzrate}, #{minagentfee}, #{commrate}, #{feerate}, #{DeptID}, #{Protocaltype})
+        <selectKey resultType="java.lang.Long" order="AFTER" keyProperty="protocolID">
+            SELECT IDENT_CURRENT('IE_protocolLoc') AS protocolID
+        </selectKey>
+    </insert>
+
+    <select id="getNameById" resultType="java.util.Map">
+        select employeeid, employeename
+        from v_emp
+        where employeeid in
+        <foreach item="id" index="index" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectPageVo" resultType="org.dromara.system.domain.vo.IeProtocollocVo">
+        select p.*,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e1.employeename as EmpName,
+        CASE WHEN ve.emp_inv > 0 THEN e2.employeename END as docName,
+        CASE WHEN ve.emp_settle > 0 THEN e3.employeename END as payName
+        from IE_protocolLoc p
+        left join v_emp e
+        on p.EmployeeID = e.employeeid
+        left join v_emp e1
+        on p.EmpID = e1.employeeid
+        left join v_emp ve
+        on p.EmployeeID = ve.employeeid
+        left join v_emp e2
+        on ve.emp_inv > 0 and ve.emp_inv = e2.employeeid
+        left join v_emp e3
+        on ve.emp_settle > 0 and ve.emp_settle = e3.employeeid
+        <if test="ew.customSqlSegment != null and ew.customSqlSegment != ''">
+            ${ew.customSqlSegment}
+        </if>
+    </select>
+
+    <select id="selectPageVoS" resultType="org.dromara.system.domain.vo.IeProtocollocVo">
+        select p.*,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e1.employeename as EmpName,
+        CASE WHEN ve.emp_inv > 0 THEN e2.employeename END as docName,
+        CASE WHEN ve.emp_settle > 0 THEN e3.employeename END as payName
+        from IE_protocolLoc p
+        left join v_emp e
+        on p.EmployeeID = e.employeeid
+        left join v_emp e1
+        on p.EmpID = e1.employeeid
+        left join v_emp ve
+        on p.EmployeeID = ve.employeeid
+        left join v_emp e2
+        on ve.emp_inv > 0 and ve.emp_inv = e2.employeeid
+        left join v_emp e3
+        on ve.emp_settle > 0 and ve.emp_settle = e3.employeeid
+        where p.employeeid in (select employeeid from hr_employeex where jobdutyid = #{jobDutyId})
+        <if test="ew.customSqlSegment != null and ew.customSqlSegment != ''">
+            <choose>
+                <when test="ew.customSqlSegment.trim().toLowerCase().startsWith('where')">
+                    and ${ew.customSqlSegment.replaceFirst('(?i)where', '').trim()}
+                </when>
+                <otherwise>
+                    and ${ew.customSqlSegment}
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+    <select id="selectExcelList" resultMap="excelResult">
+        select p.*,
+        pr.DTRA as DTRA,
+        pr.OtherRate as OtherRate,
+        pr.atr as atr,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e1.employeename as EmpName,
+        CASE WHEN ve.emp_inv > 0 THEN e2.employeename END as docName,
+        CASE WHEN ve.emp_settle > 0 THEN e3.employeename END as payName
+        from IE_protocolLoc p
+        left join IE_protocolRate pr
+        on p.protocolID = pr.protocolID
+        left join v_emp e
+        on p.EmployeeID = e.employeeid
+        left join v_emp e1
+        on p.EmpID = e1.employeeid
+        left join v_emp ve
+        on p.EmployeeID = ve.employeeid
+        left join v_emp e2
+        on ve.emp_inv > 0 and ve.emp_inv = e2.employeeid
+        left join v_emp e3
+        on ve.emp_settle > 0 and ve.emp_settle = e3.employeeid
+        <if test="ew.customSqlSegment != null and ew.customSqlSegment != ''">
+            ${ew.customSqlSegment}
+        </if>
+    </select>
+
+    <select id="queryById" resultMap="excelResult">
+        select p.*,
+        pr.DTRA as DTRA,
+        pr.OtherRate as OtherRate,
+        pr.atr as atr,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e1.employeename as EmpName,
+        CASE WHEN ve.emp_inv > 0 THEN e2.employeename END as docName,
+        CASE WHEN ve.emp_settle > 0 THEN e3.employeename END as payName
+        from IE_protocolLoc p
+        left join IE_protocolRate pr
+        on p.protocolID = pr.protocolID
+        left join v_emp e
+        on p.EmployeeID = e.employeeid
+        left join v_emp e1
+        on p.EmpID = e1.employeeid
+        left join v_emp ve
+        on p.EmployeeID = ve.employeeid
+        left join v_emp e2
+        on ve.emp_inv > 0 and ve.emp_inv = e2.employeeid
+        left join v_emp e3
+        on ve.emp_settle > 0 and ve.emp_settle = e3.employeeid
+        where p.protocolID = #{protocolID}
+    </select>
+
+    <resultMap id="excelResult" type="org.dromara.system.domain.vo.IeProtocollocVo">
+        <id property="protocolID" column="protocolID"/>
+        <result property="Inputdate" column="Inputdate"/>
+        <result property="protocolNo" column="protocolNo"/>
+        <result property="EmployeeID" column="EmployeeID"/>
+        <result property="EmpID" column="EmpID"/>
+        <result property="ProtocolText" column="ProtocolText"/>
+        <result property="RefNo" column="RefNo"/>
+        <result property="jstype" column="jstype"/>
+        <result property="sxfrate" column="sxfrate"/>
+        <result property="yeamount" column="yeamount"/>
+        <result property="begindate" column="begindate"/>
+        <result property="enddate" column="enddate"/>
+        <result property="conamejc" column="conamejc"/>
+        <result property="jzrate" column="jzrate"/>
+        <result property="minagentfee" column="minagentfee"/>
+        <result property="commrate" column="commrate"/>
+        <result property="feerate" column="feerate"/>
+        <result property="employeeNo" column="employeeNo"/>
+        <result property="DeptName" column="DeptName"/>
+        <result property="EmployeeName" column="EmployeeName"/>
+        <result property="EmpName" column="EmpName"/>
+        <result property="docName" column="docName"/>
+        <result property="payName" column="payName"/>
+        <collection property="ieProtocolrateVoList" ofType="org.dromara.system.domain.vo.IeProtocolrateVo">
+            <id property="ProRateid" column="ProRateid"/>
+            <result property="protocolID" column="protocolID"/>
+            <result property="DTRA" column="DTRA"/>
+            <result property="OtherRate" column="OtherRate"/>
+            <result property="atr" column="atr"/>
+        </collection>
+    </resultMap>
+
+</mapper>

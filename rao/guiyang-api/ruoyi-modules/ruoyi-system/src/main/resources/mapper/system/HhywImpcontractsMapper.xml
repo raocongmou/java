@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpcontractsMapper">
+
+    <insert id="saveBatchCom" keyProperty="impordersid" useGeneratedKeys="true">
+        insert into hhyw_impcontracts
+        (
+        orderno,
+        custrefno,
+        employeeid,
+        custno,
+        conamee,
+        countrycode,
+        countryname,
+        protocolno,
+        deptid,
+        conamejc,
+        partnerlevel,
+        signdate,
+        signsite,
+        payterm,
+        expectdays,
+        lcdate,
+        lastshipdate,
+        dlvterm,
+        dlvport,
+        contracttype,
+        rcvorddate,
+        currencycode,
+        exchrate,
+        totalprice,
+        totalpricea,
+        totalquantity,
+        feetype,
+        feerate,
+        fee,
+        bzrate,
+        saleperson,
+        empid,
+        orderdate,
+        status,
+        kz_flag,
+        dd_flag,
+        rk_flag,
+        remark,
+        auditstatus,
+        auditorid,
+        auditdate,
+        rkquantity,
+        rk_amount,
+        partialshipment,
+        transhipment,
+        sysdate,
+        empOrderSid
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.orderno},
+            #{item.custrefno},
+            #{item.employeeid},
+            #{item.custno},
+            #{item.conamee},
+            #{item.countrycode},
+            #{item.countryname},
+            #{item.protocolno},
+            #{item.deptid},
+            #{item.conamejc},
+            #{item.partnerlevel},
+            #{item.signdate},
+            #{item.signsite},
+            #{item.payterm},
+            #{item.expectdays},
+            #{item.lcdate},
+            #{item.lastshipdate},
+            #{item.dlvterm},
+            #{item.dlvport},
+            #{item.contracttype},
+            #{item.rcvorddate},
+            #{item.currencycode},
+            #{item.exchrate},
+            #{item.totalprice},
+            #{item.totalpricea},
+            #{item.totalquantity},
+            #{item.feetype},
+            #{item.feerate},
+            #{item.fee},
+            #{item.bzrate},
+            #{item.saleperson},
+            #{item.empid},
+            #{item.orderdate},
+            #{item.status},
+            #{item.kzFlag},
+            #{item.ddFlag},
+            #{item.rkFlag},
+            #{item.remark},
+            #{item.auditstatus},
+            #{item.auditorid},
+            #{item.auditdate},
+            #{item.rkquantity},
+            #{item.rkAmount},
+            #{item.partialshipment},
+            #{item.transhipment},
+            #{item.sysdate},
+             #{item.empOrderSid}
+            )
+        </foreach>
+    </insert>
+    <select id="getImpcontractsList1" resultType="org.dromara.system.domain.vo.HhywImpcontractsVo">
+        SELECT
+            h.*,
+            e.employeename as EmployeeName,
+            e.deptname as DeptName,
+            e.employeeno as employeeNo,
+            e.emp_level as empLevel,
+            e1.employeename as EmpName,
+            e2.employeename as salepersonname
+        FROM (
+        <include refid="Base_Column_List"/>
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+
+        ) h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+    </select>
+
+    <select id="getImpcontractsList" resultType="org.dromara.system.domain.vo.HhywImpcontractsVo">
+        SELECT
+        h.*,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e.emp_level as empLevel,
+        e1.employeename as EmpName,
+        e2.employeename as salepersonname
+
+        FROM (
+        <include refid="Base_Column_List"/>
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+
+        ) h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        GROUP BY h.impordersid
+    </select>
+
+
+    <select id="selectImpordersidPage" resultType="java.lang.Long">
+        SELECT DISTINCT h.impordersid, h.orderdate
+        FROM hhyw_impcontracts h
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                AND ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                AND ${whereOr}
+            </if>
+        </where>
+        ORDER BY h.orderdate DESC
+    </select>
+
+    <select id="selectVoListByIds" resultType="org.dromara.system.domain.vo.HhywImpcontractsVo">
+        SELECT
+        h.*,
+        e.employeename AS EmployeeName,
+        e.deptname AS DeptName,
+        e.employeeno AS employeeNo,
+        e.emp_level AS empLevel,
+        e1.employeename AS EmpName,
+        e2.employeename AS salepersonname
+        FROM hhyw_impcontracts h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        WHERE h.impordersid IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY h.orderdate DESC
+    </select>
+
+
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywImpcontractsVo">
+        SELECT
+            h.* ,
+            e.employeename as EmployeeName,
+            e.deptname as DeptName,
+            e.employeeno as employeeNo,
+            e.emp_level as empLevel,
+            e1.employeename as EmpName,
+            e2.employeename as salepersonname
+
+
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        WHERE
+            h.impordersid = #{impordersid}
+        AND h.tenant_id = #{tenantId}
+    </select>
+
+
+    <select id="selectDetail1" resultType="org.dromara.system.domain.vo.HhywImpcontractsVo">
+        SELECT
+        h.* ,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e.emp_level as empLevel,
+        e1.employeename as EmpName,
+        e2.employeename as salepersonname
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        WHERE
+        h.impordersid = #{impordersid}
+
+    </select>
+
+    <select id="getValidImpcontractsList" resultType="org.dromara.system.domain.vo.HhywImpcontractsVo">
+        SELECT
+        h.*,
+        e.employeename  AS EmployeeName,
+        e.deptname      AS DeptName,
+        e.employeeno    AS employeeNo,
+        e.emp_level     AS empLevel,
+        e1.employeename AS EmpName,
+        e2.employeename AS salepersonname
+        FROM (
+        SELECT
+        impordersid, orderno, custrefno, employeeid, custno, conamee,
+        countrycode, countryname, protocolno, deptid, conamejc,
+        partnerlevel, signdate, signsite, payterm, expectdays, lcdate,
+        lastshipdate, dlvterm, dlvport, contracttype, rcvorddate,
+        currencycode, exchrate, totalprice, totalpricea, totalquantity,
+        feetype, feerate, fee, bzrate, saleperson, empid, orderdate,
+        status, kz_flag AS kzFlag, dd_flag AS ddFlag, rk_flag AS rkFlag,
+        remark, auditstatus, auditorid, auditdate, rkquantity,
+        rk_amount AS rkAmount, partialshipment, transhipment, sysdate
+        FROM hhyw_impcontracts
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                AND ${ew.sqlSegment}
+            </if>
+            <if test="whereOr != null and whereOr != ''">
+                AND ${whereOr}
+            </if>
+
+            AND rk_flag = 2
+
+            AND NOT EXISTS (
+            SELECT 1
+            FROM (
+            SELECT
+            in_data.impordersid,
+            in_data.ordermid,
+            in_data.total_in,
+            COALESCE(out_data.total_out, 0) AS total_out
+            FROM (
+            SELECT impordersid, ordermid, SUM(srk_sl) AS total_in
+            FROM hhyw_checkin_stock
+            GROUP BY impordersid, ordermid
+            ) in_data
+            LEFT JOIN (
+            SELECT impordersid, ordermid, SUM(yck_sl) AS total_out
+            FROM hhyw_checkout_detail
+            GROUP BY impordersid, ordermid
+            ) out_data
+            ON in_data.impordersid = out_data.impordersid
+            AND in_data.ordermid = out_data.ordermid
+            WHERE COALESCE(in_data.total_in, 0) &lt;&gt; COALESCE(out_data.total_out, 0)
+            ) t
+            WHERE t.impordersid = hhyw_impcontracts.impordersid
+            )
+
+            AND NOT EXISTS (
+            SELECT 1
+            FROM (
+            SELECT orderno,
+            SUM(transferamountout) AS out_amount,
+            SUM(amountfin1) AS amt_in
+            FROM hhyw_warehousem
+            GROUP BY orderno
+            ) w
+            LEFT JOIN (
+            SELECT rm.orderno,
+            SUM(rm.amntfeesum) AS recv_amount
+            FROM hhyw_RecPayRegistM rm
+            WHERE rm.itemtype LIKE '%货款%'
+            GROUP BY rm.orderno
+            ) r ON w.orderno = r.orderno
+            LEFT JOIN (
+            SELECT final_orderno,
+            SUM(dueSum) AS pay_amount
+            FROM (
+            SELECT
+            pm.invoicno AS final_orderno,
+            pm.dueSum
+            FROM IE_PaymentM pm
+            WHERE pm.payItem = '货款' AND pm.knddoc = 'SM14'
+
+            UNION ALL
+
+            SELECT
+            n.orderno AS final_orderno,
+            pm.dueSum
+            FROM IE_PaymentM pm
+            JOIN hhyw_impnotics n ON pm.invoicno = n.impnoticno
+            WHERE pm.payItem = '货款' AND pm.knddoc = 'SM17'
+            ) t
+            GROUP BY final_orderno
+            ) p ON w.orderno = p.final_orderno
+            WHERE (
+            COALESCE(w.out_amount, 0) &lt;&gt; COALESCE(r.recv_amount, 0)
+            OR COALESCE(p.pay_amount, 0) &lt;&gt; COALESCE(w.amt_in, 0)
+            )
+            AND w.orderno = hhyw_impcontracts.orderno
+            )
+            AND NOT EXISTS (
+            SELECT 1
+            FROM hhyw_impinv_settles js
+            WHERE js.docid = hhyw_impcontracts.impordersid
+            )
+        </where>
+        ) h
+        LEFT JOIN v_emp e  ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid      = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+
+    </select>
+
+    <sql id="Base_Column_List">
+        select
+            impordersid,
+            orderno,
+            custrefno,
+            employeeid,
+            custno,
+            conamee,
+            countrycode,
+            countryname,
+            protocolno,
+            deptid,
+            conamejc,
+            partnerlevel,
+            signdate,
+            signsite,
+            payterm,
+            expectdays,
+            lcdate,
+            lastshipdate,
+            dlvterm,
+            dlvport,
+            contracttype,
+            rcvorddate,
+            currencycode,
+            exchrate,
+            totalprice,
+            totalpricea,
+            totalquantity,
+            feetype,
+            feerate,
+            fee,
+            bzrate,
+            saleperson,
+            empid,
+            orderdate,
+            status,
+            kz_flag as kzFlag,
+            dd_flag as ddFlag,
+            rk_flag as rkFlag,
+            remark,
+            auditstatus,
+            auditorid,
+            auditdate,
+            rkquantity,
+            rk_amount as rkAmount,
+            partialshipment,
+            transhipment,
+            sysdate,
+            empOrderSid
+        from
+            hhyw_impcontracts
+    </sql>
+
+</mapper>

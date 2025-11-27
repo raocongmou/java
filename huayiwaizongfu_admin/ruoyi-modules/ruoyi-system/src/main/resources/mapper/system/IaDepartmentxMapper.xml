@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IaDepartmentxMapper">
+
+    <insert id="saveBatchCom" keyProperty="DeptID" useGeneratedKeys="true">
+        insert into IA_DepartmentX
+        (
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+
+            )
+        </foreach>
+    </insert>
+
+    <select id="tree" resultType="org.dromara.system.domain.vo.OrganizationVo">
+        select
+        emp.EmployeeID employeeId,
+        emp.EmployeeNo employeeNo,
+        emp.EmployeeName employeeName,
+        dept.DeptID deptId,
+        dept.Deptno deptNo,
+        dept.DeptName deptName,
+        (select JobPostName from HR_JobPostX where JobPostID = emp.HomeAddrID) postName
+        from IA_DepartmentX dept
+        left join IA_EmployeeX emp
+        on emp.deptid = dept.DeptID
+        and emp.EmployeeTypeID != 20
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

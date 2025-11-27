@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HrEntrustinfoMapper">
+
+    <insert id="saveBatchCom" keyProperty="sid" useGeneratedKeys="true">
+        insert into hr_entrustinfo
+        (
+        employeeid,
+
+        legalman,
+
+        registeredcap,
+
+        startdate,
+
+        contactc1,
+
+        contactc2,
+
+        contactc3,
+
+        phone1,
+
+        phone2,
+
+        phone3,
+
+        bp1,
+
+        bp2,
+
+        bp3
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.employeeid},
+
+            #{item.legalman},
+
+            #{item.registeredcap},
+
+            #{item.startdate},
+
+            #{item.contactc1},
+
+            #{item.contactc2},
+
+            #{item.contactc3},
+
+            #{item.phone1},
+
+            #{item.phone2},
+
+            #{item.phone3},
+
+            #{item.bp1},
+
+            #{item.bp2},
+
+            #{item.bp3}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

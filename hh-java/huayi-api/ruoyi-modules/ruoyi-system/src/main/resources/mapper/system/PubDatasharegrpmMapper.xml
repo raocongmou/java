@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.PubDatasharegrpmMapper">
+
+    <insert id="saveBatchCom" keyProperty="sharegrpid" useGeneratedKeys="true">
+        insert into pub_datasharegrpm
+        (
+        sharedmanid,
+
+        control
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.sharedmanid},
+
+            #{item.control}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.PubDatasharegrpmVo">
+        SELECT
+            m.*,
+            e.deptname,
+            e.employeeno,
+            e.employeename,
+            e.deptno
+        FROM
+            dbo.pub_datasharegrpm AS m
+            LEFT JOIN dbo.v_emp AS e ON m.sharedmanid = e.employeeid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

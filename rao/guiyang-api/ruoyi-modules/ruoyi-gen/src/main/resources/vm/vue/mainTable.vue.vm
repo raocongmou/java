@@ -1,0 +1,472 @@
+<template>
+    <div>
+        <div class="detail-tabel-header mt20">商品信息</div>
+        <div>
+            <vxe-grid
+                ref="tableRef"
+                v-bind="gridOptions"
+                :data="modelValue"
+                :footer-data="footerData"
+                :loading="loading"
+                @checkbox-change="handleSelectionChange"
+                @checkbox-all="handleSelectionAll"
+                @column-dragend="columnDragendEvent"
+            >
+                <template #toolbar_buttons>
+                  <template v-if="isEditable">
+                    <el-button v-hasPermi="['${moduleName}:子表路由名:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+                    <el-button v-hasPermi="['${moduleName}:子表路由名:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"
+                    >删除</el-button
+                    >
+                    <!--        <el-button @click="handleCopy()">复制</el-button>-->
+                    <!--        <el-button type="success" plain>导入</el-button>-->
+                    <!--        <el-button type="success" plain>下载导入模板</el-button>-->
+                    <!--        <el-button v-hasPermi="['${moduleName}:子表路由名:export']" type="warning" plain icon="Download" @click="handleExport">导出</el-button>-->
+                    <!--        <el-dropdown class="moreBtn">-->
+                    <!--          <el-button type="primary">-->
+                    <!--            更多<el-icon class="el-icon&#45;&#45;right"><arrow-down /></el-icon>-->
+                    <!--          </el-button>-->
+                    <!--          <template #dropdown>-->
+                    <!--            <el-dropdown-menu>-->
+                    <!--              <el-dropdown-item>审批情况</el-dropdown-item>-->
+                    <!--            </el-dropdown-menu>-->
+                    <!--          </template>-->
+                    <!--        </el-dropdown>-->
+                  </template>
+                </template>
+                <!--  货源地  -->
+                <template #OriginCriterion_edit="{ row }">
+                    <el-input v-model="row.OriginCriterion" readonly>
+                        <template #append>
+                            <el-icon :size="16" @click="clickOriginCriterion(row)">
+                                <Search />
+                            </el-icon>
+                        </template>
+                    </el-input>
+                </template>
+
+                <template #tools>
+                    <right-toolbar v-model:showSearch="showSearch" :search="false" @query-table="getList"></right-toolbar>
+                </template>
+                <template #operate_default="{ row }">
+                    <el-tooltip content="删除" placement="top">
+                        <el-button v-hasPermi="['${moduleName}:子表路由名:remove']" link type="primary" icon="Delete" @click="handleDelete(row)"></el-button>
+                    </el-tooltip>
+                  <!--<el-dropdown>
+                      <span class="el-dropdown-link">
+                        <el-icon><More /></el-icon>
+                      </span>
+                      <template #dropdown>
+                        <el-dropdown-menu>
+                          <el-dropdown-item @click="handleClick">Action 1</el-dropdown-item>
+                          <el-dropdown-item>Action 2</el-dropdown-item>
+                        </el-dropdown-menu>
+                      </template>
+                    </el-dropdown>-->
+                </template>
+            </vxe-grid>
+        </div>
+
+        <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
+    </div>
+</template>
+
+<script setup name="${businessName}m" lang="ts">
+  import lodash from 'lodash';
+  import { saveFieldconfig, getFieldconfig } from '@/api/fieldconfig';
+  import type { VxeGridProps, VxeTableEvents, VxeTableDefines } from 'vxe-table';
+  import { amountSum } from '@/utils/vxeTableFormats';
+  import { ${BusinessName}mVO, ${BusinessName}mQuery, ${BusinessName}mForm } from '@/api/${moduleName}/${businessName}/details/types';
+
+  const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+    const props = defineProps({
+        modelValue: {
+            type: Array,
+            default: () => []
+        },
+        isEditable: {
+            type: Boolean,
+            default: true
+        }
+    });
+    const { isEditable, modelValue } = toRefs(props);
+
+    const tableRef = ref();
+    const loading = ref(false);
+    const showSearch = ref(false);
+    const selectList = ref<${BusinessName}mVO[]>([]);
+    const multiple = ref(true);
+    const single = ref(true);
+    const total = ref(0);
+
+    const initFormData: ${BusinessName}mForm = {
+        // InvoiceMId: undefined,
+        // RefNo: undefined,
+    };
+    const data = reactive<PageData<${BusinessName}mForm, ${BusinessName}mQuery>>({
+        form: { ...initFormData },
+        queryParams: {
+            pageNum: 1,
+            pageSize: 10,
+            // uniqueid: undefined,
+            // Invoiceno: undefined,
+            params: {}
+        },
+        rules: {
+            Invoiceno: [{ required: true, message: '主键不能为空', trigger: 'blur' }]
+        }
+    });
+    const tableData = ref({
+        insertRecords: [],
+        removeRecords: [],
+        updateRecords: []
+    });
+    const { queryParams, form, rules } = toRefs(data);
+    //更新表尾数据
+    const updateFootCount = () => {
+        const #[[$table]]# = tableRef.value;
+        if (#[[$table]]#) {
+            const { visibleData } = #[[$table]]#.getTableData();
+            footerData.value[0].SubPrice = amountSum(visibleData || [], 'SubPrice', 2);
+        }
+    };
+
+    const align = 'left'; // 默认列表对齐位置
+    const gridOptions = reactive<VxeGridProps<${BusinessName}mVO>>({
+        id: '${BusinessName}MainTable',
+        showOverflow: true,
+        border: true,
+        stripe: true,
+        minHeight: 230,
+        loading: false,
+        padding: false,
+        keepSource: true,
+        showHeaderOverflow: true,
+        showFooterOverflow: true,
+        // 表头单元格配置
+        headerCellConfig: {
+            height: 34,
+            padding: false
+        },
+        // 表尾单元格配置
+        footerCellConfig: {
+            height: 34,
+            padding: false
+        },
+        // 表格可编辑配置
+        editConfig: {
+            trigger: 'click', // 单击显示
+            mode: 'row',
+            showIcon: false,
+            showStatus: true,
+            enabled: false
+        },
+        // 表格校验规则
+        editRules: {
+            // atr: [{ required: false, message: '征税率不能为空', trigger: 'blur' }],
+            // DTRA: [{ required: false, message: '退税率不能为空', trigger: 'blur' }]
+        },
+        // 行高度配置
+        cellConfig: {
+            height: 34
+        },
+        // 拖拽配置
+        columnDragConfig: {
+            trigger: 'cell',
+            showIcon: false,
+            showGuidesStatus: true
+        },
+        // 复选框配置项
+        checkboxConfig: {
+          trigger: 'row', // 单击选中
+          reserve: true // 是否保留勾选状态
+        },
+        // 列配置
+        columnConfig: {
+            resizable: false,
+            useKey: true,
+            drag: true
+        },
+        resizableConfig: {
+            showDragTip: false
+        },
+        // 行配置
+        rowConfig: {
+            isCurrent: true,
+            isHover: true,
+            keyField: '这里要填写对应的子表主键',
+            drag: true
+        },
+        // 顶部工具栏
+        toolbarConfig: {
+            custom: true,
+            slots: { buttons: 'toolbar_buttons', tools: 'tools' }
+        },
+        // 远程列配置
+        customConfig: {
+            storage: true,
+            restoreStore({ id }) {
+                return findCustomSetting(id);
+            },
+            updateStore({ id, storeData }) {
+                // 实现服务端保存
+                return saveCustomSetting(id, storeData);
+            },
+            checkMethod({ column }) {
+                return !['checkbox', 'operate'].includes(column.field);
+            }
+        },
+        showFooter: true, // 是否显示表尾数据
+        emptyText: '暂无数据',
+        headerAlign: 'center', // 头部居中
+        columns: [
+            { field: 'checkbox', type: 'checkbox', width: 50, align: 'center', fixed: 'left' ,visible: isEditable.value},
+            // { field: 'InvoiceMId', title: '主键' },
+            // { field: 'payno', title: '关联主表的PayNo' },
+            // {
+            //     field: 'RefNo',
+            //     title: '序号',
+            //     fixed: 'left',
+            //     align: 'left',
+            //     width: '80',
+            //     sortable: true,
+            //     resizable: true,
+            //     editRender: { name: 'VxeInput' }
+            // },
+            // {
+            //     field: 'PdtNo1',
+            //     title: '商品编码',
+            //     align: align,
+            //     width: '120',
+            //     sortable: true,
+            //     resizable: true,
+            //     editRender: { name: 'VxeInput' }
+            // },
+
+            {
+                field: 'operate',
+                title: '操作',
+                width: '76',
+                align: 'center',
+                fixed: 'right',
+                slots: { default: 'operate_default' },
+                visible: isEditable.value
+            }
+        ],
+        data: []
+    });
+    const footerData = ref([{ checkbox: '合计', SubPrice: amountSum(modelValue.value || [], 'SubPrice', 2) }]);
+    // const footerData = (() => {
+    //   return [{ checkbox: '合计', SubPrice: amountSum(modelValue.value || [], 'SubPrice', 2) }];
+    // });
+    /** 列配置查询接口 */
+    const findCustomSetting = async (id: string) => {
+        const res = await getFieldconfig(id);
+        return JSON.parse(res.data.storedata);
+    };
+    /** 列配置保存接口 */
+    const saveCustomSetting = lodash.debounce(
+        async (id: string, storeData: VxeTableDefines.CustomStoreData) => {
+            let res = await saveFieldconfig({
+                storekey: id,
+                storedata: storeData
+            });
+            if (res.code === 200) {
+                #[[proxy?.$modal.msgSuccess(res.msg);]]#
+            }
+        },
+        500,
+        { leading: true, trailing: false }
+    );
+    /** 拖拽完成 */
+    const columnDragendEvent: VxeTableEvents.ColumnDragend = ({ newColumn, oldColumn }) => {
+
+    };
+
+    /** 查询出口单证制作明细列表 */
+    const getList = async () => {
+
+    };
+
+    /** 多选框选中数据 */
+    const handleSelectionChange = (checked) => {
+        const #[[$table]]# = tableRef.value;
+        if (#[[$table]]#) {
+            selectList.value = #[[$table]]#.getCheckboxRecords();
+            multiple.value = !selectList.value.length;
+            single.value = selectList.value.length != 1;
+        }
+    };
+    /** 多选框全选数据 */
+    const handleSelectionAll = (checked) => {
+        const #[[$table]]# = tableRef.value;
+        if (#[[$table]]#) {
+            selectList.value = #[[$table]]#.getCheckboxRecords();
+            multiple.value = !selectList.value.length;
+            single.value = selectList.value.length != 1;
+        }
+    };
+
+    /** 其他按钮操作 */
+    const handleClick = (e) => {
+        alert('button click');
+    };
+
+    /** 新增按钮操作 */
+    const handleAdd = async () => {
+    #[[const $table = tableRef.value;]]#
+    #[[if ($table) {]]#
+            const record = { ...initFormData };
+            record.RefNo = createInvomRefno(0);
+        #[[const { row: newRow } = await $table.insertAt(record,-1);]]#
+        #[[$table.setEditRow(newRow);]]#
+        }
+    };
+
+    /** 删除按钮操作 */
+    const handleDelete = async (row?: ${BusinessName}mVO) => {
+    #[[const $table = tableRef.value;]]#
+    #[[if ($table) {]]#
+            if (row) {
+            #[[$table.remove(row);]]#
+            #[[proxy?.$modal.msgSuccess('删除成功');]]#
+                return;
+            }
+        #[[const selectRecords = $table.getCheckboxRecords();]]#
+            if (selectRecords.length > 0) {
+            #[[$table.removeCheckboxRow();]]#
+            #[[proxy?.$modal.msgSuccess('删除成功');]]#
+            } else {
+            #[[proxy?.$modal.msgError('未选择数据');]]#
+            }
+        }
+    };
+
+    /** 复制选中 */
+    const handleCopy = async () => {
+    #[[const $table = tableRef.value;]]#
+    #[[ if ($table) {]]#
+        #[[const selectRecords = $table.getCheckboxRecords();]]#
+            if (selectRecords.length) {
+                const cloneRecords = lodash.cloneDeep(selectRecords);
+                cloneRecords.map((item) => {
+                    item.InvoiceMId = item.InvoiceMId + lodash.random(1000, 2000);
+                    return item;
+                });
+            #[[const { row: newRow } = await $table.insert(cloneRecords);]]#
+            #[[$table.setEditRow(newRow);]]#
+            } else {
+            #[[proxy?.$modal.msgError('请至少选择一条数据');]]#
+            }
+        }
+    };
+    /** 自动生成序号 */
+    const createInvomRefno = (index: number) => {
+        const #[[$table]]# = tableRef.value;
+        var tableData = #[[$table]]#.getTableData().tableData;
+        // console.log("tableData",tableData);
+        let length = #[[$table]]#.getTableData().tableData.length;
+        let re: string;
+
+        for (let i = 0; i < length + 1; i++) {
+            if (index != 0) {
+                re = genRefno(index + i);
+            } else {
+                re = genRefno(length + i - 1);
+            }
+            if (lodash.find(tableData, { 'RefNo': re.toString() }) == undefined) {
+                break;
+            }
+        }
+
+        return re;
+    };
+
+    const genRefno = (index: number) => {
+        let re: number;
+        if (index < 0) {
+            index = 0;
+        }
+        re = (1000 + index + 1) * 10;
+        return re.toString();
+    };
+    //校验
+    const validateForm = async () => {
+        const #[[$table]]# = tableRef.value;
+        if (#[[$table]]#) {
+            const { tableData } = #[[$table.getTableData()]]#;
+            if (!tableData.length) {
+            #[[proxy?.$modal.msgError('请新增一条子表数据！')]]#;
+                return false;
+            }
+            const errMap = await #[[$table.validate()]]#;
+            if (errMap) {
+             #[[proxy?.$modal.msgError('商品信息中' + gridOptions.editRules[errName][0].message)]]#;
+                return false;
+            }
+            return true;
+        }
+    };
+    /** 获取修改后的表格 */
+    const getRecords = () => {
+    #[[const $table = tableRef.value;]]#
+    #[[if ($table) {]]#
+            const insertRecords = lodash.cloneDeep(#[[$table]]#.getInsertRecords());
+            const removeRecords = lodash.cloneDeep(#[[$table]]#.getRemoveRecords());
+            const updateRecords = lodash.cloneDeep(#[[$table]]#.getUpdateRecords());
+            tableData.value.insertRecords = insertRecords.map((item) => {
+
+                item.这里要改成对应的子表主键 = null;
+                return item;
+            });
+            tableData.value.removeRecords = removeRecords;
+            tableData.value.updateRecords = updateRecords;
+        }
+        return tableData.value;
+    };
+
+
+    watch(modelValue, () => {
+        footerData.value[0].SubPrice = amountSum(modelValue.value || [], 'SubPrice', 2);
+    });
+    watch(
+        () => footerData.value[0].SubPrice,
+        (newV) => {
+            let value = newV.replace(',', '');
+            // emit('changeTotalPrice', value);
+        }
+    );
+
+    watch(
+        isEditable,
+        (newV) => {
+            gridOptions.editConfig.enabled = newV;
+         #[[const $table = tableRef.value;]]#
+            if (#[[$table]]#) {
+                if (newV) {
+                  #[[$table.showColumn(['checkbox', 'operate']);]]#
+                } else {
+                  #[[$table.hideColumn(['checkbox', 'operate']);]]#
+                }
+            }
+        },
+        {
+            immediate: true
+        }
+    );
+    defineExpose({ getList, getRecords, validateForm });
+    const emit = defineEmits(['update:modelValue']);
+    onMounted(() => {
+    #[[if (proxy.$route.query.editType === 'edit') {]]#
+            getList();
+        }
+    });
+</script>
+<style scoped lang="scss">
+    .detail-tabel-header {
+        font-size: 18px;
+        color: var(--el-text-color-primary);
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+</style>

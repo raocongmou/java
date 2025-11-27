@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IePaymentmMapper">
+
+    <insert id="saveBatchCom" keyProperty="PaymentMID" useGeneratedKeys="true">
+        insert into IE_PaymentM
+        (
+        PayNo,
+
+        PayItem,
+
+        KndDoc,
+
+        DocNo,
+
+        DueSum,
+
+        AccSum,
+
+        remark,
+
+        InvoicNo,
+
+        Deptid,
+
+        Employeeid,
+
+        AcctCode,
+
+        paytype,
+
+        empid,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.PayNo},
+
+            #{item.PayItem},
+
+            #{item.KndDoc},
+
+            #{item.DocNo},
+
+            #{item.DueSum},
+
+            #{item.AccSum},
+
+            #{item.remark},
+
+            #{item.InvoicNo},
+
+            #{item.Deptid},
+
+            #{item.Employeeid},
+
+            #{item.AcctCode},
+
+            #{item.paytype},
+
+            #{item.empid},
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectItemJieSuanInvoice" resultType="org.dromara.system.domain.proc.OrderNoStatusVo">
+        select ie_jiesuan_s.invoiceno   as orderNo,
+               ie_jiesuan_s.auditstatus as auditStatus
+        from ie_jiesuan_s,
+             ie_paymentm
+        where ie_paymentm.invoicno = ie_jiesuan_s.invoiceno
+          and ie_paymentm.payNo = #{payNo}
+    </select>
+    <select id="selectByPayNo" resultType="org.dromara.system.domain.IePaymentm">
+            SELECT * FROM ie_paymentm WHERE payno = #{payno}
+    </select>
+    <select id="selectEmpInfoByEmployeeId" resultType="map">
+        SELECT
+            emp.employeeid,
+            emp.tenant_id,
+            emp.employeename AS employeeName,
+            emp2.deptname     AS deptName,
+            emp3.employeename AS saleperSonName,
+            ext."JGCityID"    AS JGCityID,
+            ext."Strength"    AS Strength,
+            ext."JobDutyID"   AS JobDutyID,
+            ext."FirstName"   AS FirstName
+        FROM v_emp emp
+                 LEFT JOIN IA_EmployeeX ext ON emp.employeeid = ext.employeeid
+                 LEFT JOIN v_emp emp2 ON emp2.employeeid = ext."Strength"
+                 LEFT JOIN v_emp emp3 ON emp3.employeeid = ext."JobDutyID"
+        WHERE emp.employeeid = #{employeeId}
+    </select>
+
+
+
+</mapper>

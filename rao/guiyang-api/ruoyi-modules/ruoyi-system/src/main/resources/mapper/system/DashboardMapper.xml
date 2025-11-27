@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.DashboardMapper">
+
+    <insert id="saveBatchCom" keyProperty="id" useGeneratedKeys="true">
+        insert into dashboard
+        (
+        clientId,
+
+        clientKey,
+
+        clientSecret,
+
+        grantType,
+
+        deviceType,
+
+        activeTimeout,
+
+        timeout,
+
+        status,
+
+        delFlag
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.clientId},
+
+            #{item.clientKey},
+
+            #{item.clientSecret},
+
+            #{item.grantType},
+
+            #{item.deviceType},
+
+            #{item.activeTimeout},
+
+            #{item.timeout},
+
+            #{item.status},
+
+            #{item.delFlag}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="getDashboardDataInner" resultType="cn.hutool.core.lang.Dict">
+
+
+        select * from f_middleground_total(#{employeeid}, #{currdate}, #{tenantId}) as result
+    </select>
+    <select id="getCategoryWarningListInner"
+            resultType="org.dromara.system.domain.vo.dashboard.WfCategoryWarningVo">
+        select * from f_middleground_detail(#{employeeid}, #{currdate},#{obj}, #{tenantId}) as result
+    </select>
+    <select id="getDashboardDataOuter" resultType="java.util.HashMap">
+        select * from f_get_client_info_web(#{employeeid}) as result
+    </select>
+    <select id="getDataOuterList" resultType="org.dromara.system.domain.vo.dashboard.OuterDatav">
+        select * from f_get_client_detail_web(#{employeeid}, #{obj}) as result
+    </select>
+    <select id="getOuterEmpinfo" resultType="java.util.HashMap">
+        SELECT
+            b.*,
+            inv.JGDistrict inv_tel,
+            inv.Interests inv_qq,
+            inv.EmployeeName inv_employeename,
+            sett.JGDistrict sett_tel,
+            sett.Interests sett_qq,
+            sett.EmployeeName sett_employeename
+        FROM
+            v_emp b
+                LEFT JOIN HR_EmployeeX inv ON b.emp_inv = inv.EmployeeID
+                LEFT JOIN HR_EmployeeX sett ON b.emp_inv = sett.EmployeeID
+        WHERE
+            b.employeeid = #{employeeid}
+    </select>
+
+</mapper>

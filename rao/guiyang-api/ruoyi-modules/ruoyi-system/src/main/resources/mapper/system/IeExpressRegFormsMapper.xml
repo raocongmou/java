@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeExpressRegFormsMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_express_reg_forms
+        (
+        docno,
+
+        conamejc,
+
+        invoiceno,
+
+        expressdate,
+
+        expressno,
+
+        countrycode,
+
+        countrynamee,
+
+        sendtype,
+
+        recinfo,
+
+        paytype,
+
+        feeflag,
+
+        feepayer,
+
+        feedate,
+
+        fee1,
+
+        expchannel,
+
+        remark,
+
+        deptid,
+
+        employeeid,
+
+        employeeno,
+
+        empid,
+
+        docdate,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.docno},
+
+            #{item.conamejc},
+
+            #{item.invoiceno},
+
+            #{item.expressdate},
+
+            #{item.expressno},
+
+            #{item.countrycode},
+
+            #{item.countrynamee},
+
+            #{item.sendtype},
+
+            #{item.recinfo},
+
+            #{item.paytype},
+
+            #{item.feeflag},
+
+            #{item.feepayer},
+
+            #{item.feedate},
+
+            #{item.fee1},
+
+            #{item.expchannel},
+
+            #{item.remark},
+
+            #{item.deptid},
+
+            #{item.employeeid},
+
+            #{item.employeeno},
+
+            #{item.empid},
+
+            #{item.docdate},
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoByIdEx" resultType="org.dromara.system.domain.vo.IeExpressRegFormsVo">
+        SELECT a.*,
+        kehu.employeename AS employeename,
+        kehu.deptname AS deptname,
+        dz.employeename as empname
+        FROM
+        ie_express_reg_forms a
+        LEFT JOIN v_emp kehu ON kehu.employeeid = a.employeeid
+        LEFT JOIN v_emp dz ON dz.employeeid = a.empid
+        <where>
+            <if test="pkid != null">
+                AND a.pkid = #{pkid}
+            </if>
+        </where>
+    </select>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.IeExpressRegFormsVo">
+        SELECT a.*,
+        kehu.employeename AS employeename,
+        kehu.deptname AS deptname,
+        dz.employeename as empname
+        FROM
+        ie_express_reg_forms a
+        LEFT JOIN v_emp kehu ON kehu.employeeid = a.employeeid
+        LEFT JOIN v_emp dz ON dz.employeeid = a.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectExcelList" resultType="org.dromara.system.domain.vo.IeExpressRegFormsVo">
+        SELECT a.*,
+        kehu.employeename AS employeename,
+        kehu.deptname AS deptname,
+        dz.employeename as empname
+        FROM
+        ie_express_reg_forms a
+        LEFT JOIN v_emp kehu ON kehu.employeeid = a.employeeid
+        LEFT JOIN v_emp dz ON dz.employeeid = a.empid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+
+</mapper>

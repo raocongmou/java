@@ -1,0 +1,24 @@
+package org.dromara.system.domain.vo.baobiao;
+
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.math.BigDecimal;
+
+@Data
+@ExcelIgnoreUnannotated
+public class BaobiaoDrawbackVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private String employeeno;
+    private String dateField;  // 根据type不同，可能是expdate或tuisuidate
+    private BigDecimal tsamoun;
+    private String jsname;
+    private String dzname;
+    private String deptname;
+
+}

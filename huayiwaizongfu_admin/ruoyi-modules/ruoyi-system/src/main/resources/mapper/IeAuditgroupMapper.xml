@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeAuditgroupMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.IeAuditgroup">
+            <id property="auditgroupid" column="AuditGroupID" jdbcType="INTEGER"/>
+            <result property="auditgroupno" column="AuditGroupNo" jdbcType="CHAR"/>
+            <result property="deptid" column="DeptID" jdbcType="INTEGER"/>
+            <result property="objectno" column="ObjectNo" jdbcType="CHAR"/>
+            <result property="employeeid1" column="EmployeeID1" jdbcType="INTEGER"/>
+            <result property="auditclass" column="AuditClass" jdbcType="TINYINT"/>
+            <result property="contral" column="Contral" jdbcType="CHAR"/>
+            <result property="audittype" column="audittype" jdbcType="TINYINT"/>
+            <result property="auditfee" column="auditfee" jdbcType="NUMERIC"/>
+            <result property="auditcomm" column="auditcomm" jdbcType="VARCHAR"/>
+            <result property="contrlgrade" column="Contrlgrade" jdbcType="CHAR"/>
+            <result property="conditionflag" column="ConditionFlag" jdbcType="SMALLINT"/>
+            <result property="auditdesc" column="auditdesc" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        AuditGroupID,AuditGroupNo,DeptID,
+        ObjectNo,EmployeeID1,AuditClass,
+        Contral,audittype,auditfee,
+        auditcomm,Contrlgrade,ConditionFlag,
+        auditdesc
+    </sql>
+</mapper>

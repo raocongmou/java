@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeConsignJzdetailMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.IeConsignJzdetail">
+            <id property="sid" column="sid" jdbcType="INTEGER"/>
+            <result property="employeeid" column="employeeid" jdbcType="INTEGER"/>
+            <result property="totalyeamount" column="totalyeamount" jdbcType="NUMERIC"/>
+            <result property="lryeamount" column="lryeamount" jdbcType="NUMERIC"/>
+            <result property="payyeamount" column="payyeamount" jdbcType="NUMERIC"/>
+            <result property="startdate" column="startdate" jdbcType="TIMESTAMP"/>
+            <result property="enddate" column="enddate" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        sid,employeeid,totalyeamount,
+        lryeamount,payyeamount,startdate,
+        enddate
+    </sql>
+</mapper>

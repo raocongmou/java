@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeJesuanPoinvoiceMapper">
+
+    <insert id="saveBatchCom" keyProperty="MID" useGeneratedKeys="true">
+        insert into ie_jesuan_poinvoice
+        (
+        SID,
+
+        poinvoiceno,
+
+        invoicedate,
+
+        conamee,
+
+        pdtcodec,
+
+        noteamount,
+
+        dtra,
+
+        atr,
+
+        otherrate,
+
+        note
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.SID},
+
+            #{item.poinvoiceno},
+
+            #{item.invoicedate},
+
+            #{item.conamee},
+
+            #{item.pdtcodec},
+
+            #{item.noteamount},
+
+            #{item.dtra},
+
+            #{item.atr},
+
+            #{item.otherrate},
+
+            #{item.note}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

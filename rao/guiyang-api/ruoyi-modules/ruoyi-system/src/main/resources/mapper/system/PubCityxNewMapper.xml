@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.PubCityxNewMapper">
+
+    <insert id="saveBatchCom" keyProperty="CityID" useGeneratedKeys="true">
+        insert into Pub_CityX_New
+        (
+        CityName,
+
+        StateID
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.CityName},
+
+            #{item.StateID}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

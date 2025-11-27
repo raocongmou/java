@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.ReviewedUserinfoMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into reviewed_userinfo
+        (
+        formtype,
+
+        title,
+
+        addr,
+
+        type,
+
+        username,
+
+        password,
+
+        mobile,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.formtype},
+
+            #{item.title},
+
+            #{item.addr},
+
+            #{item.type},
+
+            #{item.username},
+
+            #{item.password},
+
+            #{item.mobile},
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

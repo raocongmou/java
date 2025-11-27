@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywRecpayregistsMapper">
+
+    <insert id="saveBatchCom" keyProperty="rano" useGeneratedKeys="true">
+        insert into hhyw_recpayregists
+        (
+        paymentcono,
+
+        currencycode,
+
+        remark,
+
+        docentry,
+
+        deptid,
+
+        employeeid,
+
+        comform,
+
+        recdate,
+
+        acctorid,
+
+        flag1,
+
+        flag2,
+
+        sysdate,
+
+        paymentco
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.paymentcono},
+
+            #{item.currencycode},
+
+            #{item.remark},
+
+            #{item.docentry},
+
+            #{item.deptid},
+
+            #{item.employeeid},
+
+            #{item.comform},
+
+            #{item.recdate},
+
+            #{item.acctorid},
+
+            #{item.flag1},
+
+            #{item.flag2},
+
+            #{item.sysdate},
+
+            #{item.paymentco}
+
+
+            )
+        </foreach>
+    </insert>
+
+
+    <select id="selectVoPageEx" resultMap="RecpayregistsVoMap">
+        SELECT * FROM (
+        SELECT DISTINCT ON (h.rano)
+        h.rano,
+        h.paymentcono,
+        h.currencycode,
+        h.remark,
+        h.docentry,
+        h.deptid,
+        h.employeeid,
+        h.comform,
+        h.recdate,
+        h.acctorid,
+        h.flag1,
+        h.flag2,
+        h.sysdate,
+        h.paymentco,
+        h.raclass,
+        h.recievedate,
+        h.amntfeesum,
+        h.paymode,
+        h.bankname1,
+        h.exchrate,
+        h.empid,
+        h.conamejc,
+        h.acountno1,
+        h.amntfeeasum,
+        h.issuedate,
+        h.saleperson,
+        s.deptname AS salepersonDeptName,
+
+
+        v1.employeeno AS empno,
+        v1.employeename AS empname,
+        v2.employeeno AS employeeNo,
+        v2.employeename AS employeeName,
+        s.employeeno AS salepersonno,
+        s.employeename AS salepersonname,
+
+        btrim(COALESCE(d.DeptName, ''::varchar)::text, true) AS deptname
+
+        FROM hhyw_recpayregists h
+        LEFT JOIN v_emp v1 ON h.empid = v1.employeeid
+        LEFT JOIN v_emp v2 ON h.employeeid = v2.employeeid
+        LEFT JOIN v_emp s ON h.saleperson = s.employeeid
+        LEFT JOIN IA_DepartmentX d ON h.deptid = d.DeptID
+        LEFT JOIN hhyw_recpayregistm m ON m.rano = h.rano
+        LEFT JOIN hhyw_impcontracts ic ON m.orderno = ic.orderno
+        <where>
+            <if test="ew != null and ew.sqlSegment != null">
+                 ${ew.sqlSegment}
+            </if>
+            <if test="bo != null">
+                <if test="bo.orderno != null and bo.orderno != ''">
+                    AND m.orderno LIKE CONCAT('%', #{bo.orderno}, '%')
+                </if>
+                <!-- 子表：收款项目模糊查 -->
+                <if test="bo.itemtype != null and bo.itemtype != ''">
+                    AND m.itemtype LIKE CONCAT('%', #{bo.itemtype}, '%')
+                </if>
+                <if test="bo.salepersonname != null and bo.salepersonname != ''">
+                    AND s.employeename LIKE CONCAT('%', #{bo.salepersonname}, '%')
+                </if>
+                <if test="bo.recemployeeid != null and bo.recemployeeid != ''">
+                    AND h.rano IN (
+                    SELECT DISTINCT rano
+                    FROM hhyw_recpayregistm
+                    WHERE CAST(employeeid AS VARCHAR) LIKE CONCAT('%', #{bo.recemployeeid}, '%')
+                    )
+                </if>
+                <if test="bo.deptid != null and bo.deptid != ''">
+                    AND h.deptid = #{bo.deptid}
+                </if>
+            </if>
+        </where>
+        ORDER BY h.rano ASC, h.issuedate DESC
+        ) t
+    </select>
+
+    <select id="selectEmployeeIdByEmployeeNo" resultType="java.lang.Long">
+        SELECT employeeid
+        FROM v_emp
+        WHERE employeeno = #{employeeNo}
+            LIMIT 1
+    </select>
+
+    <select id="selectDetailsByRanos"
+            resultType="org.dromara.system.domain.vo.HhywRecpayregistmVo">
+        SELECT
+        m.recmid,
+        m.rano,
+        m.control,
+        m.itemtype,
+        m.amntfeesum,
+        m.orderno,
+        m.wt_code AS wtCode,
+        m.wt_name AS wtName,
+        m.empid,
+        m.condate,
+        m.conperson,
+        s.employeename AS salespersonName,
+        s.employeeno AS salespersonNo,
+        s.DeptName AS deptName,
+        m.objectno,
+        m.ordersid,
+        m.amntfeeasum,
+        m.comment,
+        m.deptid,
+        m.saleperson,
+        m.flag1,
+        m.flag2,
+        m.flag3,
+        m.refno1,
+        m.sysdate,
+        ve.employeename AS employeename,
+        ve.employeeno AS employeeno
+
+        FROM hhyw_recpayregistm m
+        LEFT JOIN v_emp ve ON m.empid = ve.employeeid
+        LEFT JOIN v_emp s ON m.saleperson = s.employeeid
+        WHERE m.rano IN
+        <foreach collection="ranos" item="r" open="(" separator="," close=")">
+            #{r}
+        </foreach>
+        ORDER BY m.recmid ASC
+    </select>
+
+    <select id="selectVoWithAcctorname" resultType="org.dromara.system.domain.vo.HhywRecpayregistsVo">
+        SELECT
+            r.*,
+            v.nickname AS acctorname
+        FROM hhyw_recpayregists r
+                 LEFT JOIN v_admin v ON r.acctorid = v.userid
+        WHERE r.rano = #{rano}
+    </select>
+    <select id="selectRecpayByImpNoticNo" resultType="java.util.Map">
+        SELECT
+            i.ImpNoticNo        AS ImpNoticNo,
+            r.rano,
+            r.comform,
+            r.currencycode,
+            r.paymentco,
+            m.recmid,
+            m.orderno,
+            m.comment,
+            r.amntfeeasum
+        FROM hhyw_impnotics i
+                 INNER JOIN hhyw_recpayregistm m ON i.orderno = m.orderno
+                 INNER JOIN hhyw_recpayregists r ON m.rano = r.rano
+        WHERE i.impnoticno = #{invoicNo}
+          AND r.comform = 'Y'
+    </select>
+
+    <select id="selectVoWithAcctornameByRano" resultType="org.dromara.system.domain.vo.HhywRecpayregistsVo">
+        SELECT
+            r.*,
+            v.nickname AS acctorname
+        FROM hhyw_recpayregists r
+                 LEFT JOIN v_admin v ON r.acctorid = v.userid
+        WHERE r.rano = #{rano}
+    </select>
+
+    <select id="selectEmpNameByEmployeeId" resultType="java.lang.String">
+        SELECT
+            employeeid || '-' || employeename
+        FROM v_emp
+        WHERE employeeid = #{employeeId}
+    </select>
+
+
+    <select id="selectEmpInfoByEmployeeId" resultType="java.util.Map">
+        SELECT
+            e.employeeid,
+            e.employeename,
+            e.tenant_id,
+            x."JGCityID",
+            x."Strength",
+            x."JobDutyID",
+            x."FirstName"
+        FROM v_emp e
+                 LEFT JOIN IA_EmployeeX x ON e.employeeid = x.employeeid
+        WHERE e.employeeid = #{employeeId}
+    </select>
+
+    <resultMap id="RecpayregistsVoMap" type="org.dromara.system.domain.vo.HhywRecpayregistsVo">
+        <result column="rano" property="rano"/>
+        <result column="paymentcono" property="paymentcono"/>
+        <result column="currencycode" property="currencycode"/>
+        <result column="remark" property="remark"/>
+        <result column="docentry" property="docentry"/>
+        <result column="deptid" property="deptid"/>
+        <result column="employeeid" property="employeeid"/>
+        <result column="comform" property="comform"/>
+        <result column="recdate" property="recdate"/>
+        <result column="acctorid" property="acctorid"/>
+        <result column="flag1" property="flag1"/>
+        <result column="flag2" property="flag2"/>
+        <result column="sysdate" property="sysdate"/>
+        <result column="paymentco" property="paymentco"/>
+        <result column="raclass" property="raclass"/>
+        <result column="recievedate" property="recievedate"/>
+        <result column="amntfeesum" property="amntfeesum"/>
+        <result column="paymode" property="paymode"/>
+        <result column="bankname1" property="bankname1"/>
+        <result column="exchrate" property="exchrate"/>
+        <result column="empid" property="empid"/>
+        <result column="conamejc" property="conamejc"/>
+        <result column="acountno1" property="acountno1"/>
+        <result column="amntfeeasum" property="amntfeeasum"/>
+        <result column="issuedate" property="issuedate"/>
+        <result column="saleperson" property="saleperson"/>
+
+        <!-- 扩展字段 -->
+        <result column="empno" property="empno"/>
+        <result column="empname" property="empname"/>
+        <result column="employeeno" property="employeeno"/>
+        <result column="employeename" property="employeename"/>
+        <result column="salepersonno" property="salepersonno"/>
+        <result column="salepersonname" property="salepersonname"/>
+
+        <result column="salepersonDeptName" property="salepersonDeptName"/>
+    </resultMap>
+
+</mapper>

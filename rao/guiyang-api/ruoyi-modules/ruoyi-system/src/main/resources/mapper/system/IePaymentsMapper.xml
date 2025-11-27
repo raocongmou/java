@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IePaymentsMapper">
+
+
+    <select id="selectPageList" resultType="org.dromara.system.domain.vo.IePaymentsVo">
+        SELECT IE_PaymentS.webno,
+        IE_PaymentS.AuditStatus,
+        IE_PaymentS.PayNo,
+        IE_PaymentS.conamejc,
+        IE_PaymentS.RcvCoName,
+        IE_PaymentS.DueAmountS,
+        IE_PaymentS.dueAmount,
+        IE_PaymentS.DuePayDate,
+        IE_PaymentS.billDate,
+        IE_PaymentS.AmountS,
+        IE_PaymentS.AccPayDate,
+        IE_PaymentS.PersonID,
+        IE_PaymentS.EmployeeID,
+        IE_PaymentS.employeeno,
+        IE_PaymentS.BankListNo,
+        IE_PaymentS.DeptID,
+        IE_PaymentS.teamid,
+        IE_PaymentS.empid1,
+        case when COALESCE(IE_PaymentS.Accountant,0) = 1 then '未制证'
+        else '已经制证' end as accountant,
+        case when COALESCE(IE_PaymentS.flag1,0) = '1' then '√'
+        else '' end as flag1 ,
+        case when COALESCE(IE_PaymentS.flag2,0) = '1' then '√'
+        else '' end as flag2,
+        case when COALESCE(IE_PaymentS.Accountant,0) = 1 then '未制证'
+        else '已经制证' end as accountant,
+
+        case when COALESCE(IE_PaymentS.applyStatus,0) = 0  then '未提交'
+        else '未提交' end as tjzt,
+
+        case when COALESCE(IE_PaymentS.applyStatus,0) = 0  then ''
+        when COALESCE(IE_PaymentS.applyStatus,0) = 1  then '未受理'
+        when COALESCE(IE_PaymentS.applyStatus,0) = 2  then '退回'
+        when COALESCE(IE_PaymentS.applyStatus,0) = 3  then '不予受理'
+        when COALESCE(IE_PaymentS.applyStatus,0) = 4  then '已受理'
+        when COALESCE(IE_PaymentS.applyStatus,0) = 5  then '已生成'
+        else '' end as slzt,
+
+
+        IE_PaymentS.currencyCode,
+        IE_PaymentS.accountno1,
+        IE_PaymentS.bankname1,
+        IE_PaymentS.remark,
+        IE_PaymentS.applyRemark,
+        IE_PaymentS.auditDate,
+        IE_PaymentS.accAudDate,
+        deptx.DeptName as deptName,
+        hr1.employeeName as employeeName,
+        hr2.employeeName as personName,
+        hr3.employeeName as emp1Name,
+        t3x.RefValue as teamName
+        FROM IE_PaymentS
+        left join HR_EmployeeX hr1 on hr1.EmployeeID = IE_PaymentS.EmployeeID
+        left join HR_EmployeeX hr2 on hr2.EmployeeID = IE_PaymentS.PersonID
+        left join HR_EmployeeX hr3 on hr3.EmployeeID = IE_PaymentS.empId1
+        left join HR_DepartmentX deptx on deptx.DeptID = IE_PaymentS.deptId
+        left join IE_Table3X t3x on t3x.RefID = IE_PaymentS.teamId and t3x.RefObj ='TeamSet'
+        where IE_PaymentS.paymentType =#{bean.paymentType}
+        <if test="bean.tenantId != null and bean.tenantId !=''">
+            and IE_PaymentS.tenant_id = #{bean.tenantId}
+        </if>
+        <if test="bean.payNo != null and bean.payNo !=''">
+            and IE_PaymentS.payNo like '%${bean.payNo}%'
+        </if>
+        <if test="bean.docNo != null and bean.docNo !=''">
+            and IE_PaymentS.docNo like '%${bean.docNo}%'
+        </if>
+
+        <if test="bean.rcvCoName != null and bean.rcvCoName !=''">
+            and IE_PaymentS.rcvCoName like '%${bean.rcvCoName}%'
+        </if>
+
+        <if test="bean.remark != null and bean.remark !=''">
+            and IE_PaymentS.remark like '%${bean.remark}%'
+        </if>
+
+        <if test="bean.webNo != null and bean.webNo !=''">
+            and IE_PaymentS.webNo like '%${bean.webNo}%'
+        </if>
+
+
+        <if test="bean.coNameJc != null and bean.coNameJc != '' ">
+            and IE_PaymentS.coNameJc = #{bean.coNameJc}
+        </if>
+
+        <if test="bean.employeeId != null and bean.employeeId != 0 ">
+            and IE_PaymentS.employeeid = #{bean.employeeId}
+        </if>
+        <if test="bean.personId != null and bean.personId != 0 ">
+            and IE_PaymentS.personId = #{bean.personId}
+        </if>
+        <if test="bean.payMode != null and bean.payMode != ''">
+            and IE_PaymentS.payMode = #{bean.payMode}
+        </if>
+
+        <if test="bean.accMen1 != null and bean.accMen1 != 0 ">
+            and IE_PaymentS.accMen1 = #{bean.accMen1}
+        </if>
+        <if test="bean.webFlag != null and bean.webFlag == 0 ">
+            and (IE_PaymentS.webno is null or IE_PaymentS.webno = '')
+        </if>
+
+        <if test="bean.webFlag != null and bean.webFlag == 1 ">
+            and (IE_PaymentS.webno is not null)
+        </if>
+
+        <if test="bean.flag1 != null and bean.flag1 == 1 ">
+            and (IE_PaymentS.flag1 = 1)
+        </if>
+
+        <if test="bean.flag1 != null and bean.flag1 == 0 ">
+            and (IE_PaymentS.flag1 = 0 and IE_PaymentS.paydate1 is null )
+        </if>
+
+        <if test="bean.flag1 != null and bean.flag1 == 2 ">
+            and (IE_PaymentS.flag1 = 0 and IE_PaymentS.paydate1 is not null)
+        </if>
+
+        <if test="bean.flag2 != null and bean.flag2 == 1 ">
+            and (IE_PaymentS.flag2 = 1)
+        </if>
+
+        <if test="bean.flag2 != null and bean.flag2 == 0 ">
+            and (IE_PaymentS.flag2 = 0 and IE_PaymentS.paydate2 is null )
+        </if>
+
+        <if test="bean.flag2 != null and bean.flag2 == 2 ">
+            and (IE_PaymentS.flag2 = 0 and IE_PaymentS.paydate2 is not null)
+        </if>
+
+        <if test="bean.objectNo != null and bean.objectNo == 1 ">
+            and exists (select 1 from bank_remittance_file b where b.orderno = ie_payments.payno and
+            COALESCE(b.downflag,0) = 1
+            or exists (select 1 from pay_financial_rec_file c where c.payno = ie_payments.payno and
+            COALESCE(c.downflag,0)
+            = 1 ))
+        </if>
+
+        <if test="bean.objectNo != null and bean.objectNo == 0 ">
+            and exists (select 1 from bank_remittance_file b where b.orderno = ie_payments.payno and
+            COALESCE(b.downflag,0) = 0
+            or exists (select 1 from pay_financial_rec_file c where c.payno = ie_payments.payno and
+            COALESCE(c.downflag,0)
+            = 0 ))
+        </if>
+
+        <if test="bean.objectNo != null and bean.objectNo == 2 ">
+            and exists (select 1 from bank_remittance_file b where b.orderno = ie_payments.payno and
+            COALESCE(b.downflag,0) in(0,1)
+            or exists (select 1 from pay_financial_rec_file c where c.payno = ie_payments.payno and
+            COALESCE(c.downflag,0)
+            in(0,1) ))
+        </if>
+
+
+        <if test="bean.jsFlag != null and bean.jsFlag == 0 ">
+            and (ie_payments.payno not in ( select payno from ie_jesuan_pay )
+            and exists (select 1 from IE_PaymentM where IE_PaymentS.PayNo = IE_PaymentM.PayNo
+            and IE_PaymentM.invoicno not in (select InvoiceNo from ie_jiesuan_s ) ))
+        </if>
+
+
+        <if test="bean.jsFlag != null and bean.jsFlag == 1 ">
+            and ie_Payments.PayNo in (select a.payno from ie_payments a ,
+            (select payno,COALESCE(sum(payrmbamount),0) as amount_rmb
+            from ie_jesuan_pay group by payno) b
+            where a.PayNo = b.payno and a.dueamounts -b.amount_rmb > 0.00)
+        </if>
+
+
+        <if test="bean.jsFlag != null and bean.jsFlag == 2 ">
+            and (exists (select 1 from IE_PaymentM where IE_PaymentS.PayNo = IE_PaymentM.PayNo and IE_PaymentM.AcctCode
+            =
+            '0'
+            and IE_PaymentM.InvoicNo in (select distinct InvoiceNo from ie_jiesuan_s ) )
+            or exists ( select 1 from IE_PaymentM where IE_PaymentS.PayNo
+            = IE_PaymentM.PayNo and IE_PaymentM.AcctCode = '1'
+            and ie_Payments.PayNo in (select a.payno from ie_payments a ,
+            (select payno,COALESCE(sum(payrmbamount),0) as amount_rmb
+            from ie_jesuan_pay group by payno) b
+            where a.PayNo = b.payno and b.amount_rmb >= a.dueamounts) ))
+        </if>
+
+
+        <if test="bean.deptId != null and bean.deptId != 0 ">
+            and IE_PaymentS.deptid = #{bean.deptId}
+        </if>
+
+        <if test="bean.deptId1 != null and bean.deptId1 != 0 ">
+            and IE_PaymentS.personid in (select employeeid from HR_EmployeeX where deptid = #{bean.deptId1})
+        </if>
+
+        <if test="bean.wtfClass != null and bean.wtfClass != '' ">
+            and IE_PaymentS.banklistno = #{bean.wtfClass}
+        </if>
+
+        <if test="bean.payStatus != null and bean.payStatus != '' ">
+            and IE_PaymentS.payStatus = #{bean.payStatus}
+        </if>
+
+        <if test="bean.currencyCode != null and bean.currencyCode != '' ">
+            and IE_PaymentS.CurrencyCode = #{bean.currencyCode}
+        </if>
+
+        <if test="bean.payItem != null and bean.payItem != '' ">
+            and exists (select 1 from ie_paymentm where ie_paymentm.payno = ie_payments.payno
+            and ie_paymentm.payitem = #{bean.payItem} )
+        </if>
+
+        <if test="bean.payType != null and bean.payType != '' ">
+            and exists (select 1 from ie_paymentm where ie_paymentm.payno = ie_payments.payno
+            and ie_paymentm.payType = #{bean.payType} )
+        </if>
+
+
+        <if test="bean.invoiceNo != null and bean.invoiceNo != '' ">
+            and exists (select 1 from ie_paymentm where ie_paymentm.payno = ie_payments.payno
+            and ie_paymentm.invoicno like '%${bean.invoiceNo}%' )
+        </if>
+
+        <if test="bean.acctCode != null and bean.acctCode != '' ">
+            and exists (select 1 from ie_paymentm where ie_paymentm.payno = ie_payments.payno
+            and ie_paymentm.acctcode = #{bean.acctCode})
+        </if>
+
+
+        <if test="bean.acctCode != null and bean.acctCode != '' ">
+            and exists (select 1 from ie_paymentm where ie_paymentm.payno = ie_payments.payno
+            and ie_paymentm.acctCode = #{bean.acctCode} )
+        </if>
+
+        <if test="bean.invoiceFlag  != null and bean.invoiceFlag == 0 ">
+            and exists (select 1 from ie_paymentm where ie_paymentm.payno = ie_payments.payno
+            and COALESCE(ie_paymentm.invoicno ,'') = '')
+        </if>
+
+        <if test="bean.invoiceFlag  != null and bean.invoiceFlag == 1 ">
+            and exists (select 1 from ie_paymentm where ie_paymentm.payno = ie_payments.payno
+            and COALESCE(ie_paymentm.invoicno ,'') &lt;&gt; '')
+        </if>
+
+        <if test="bean.beginDuePayDate != null and bean.beginDuePayDate != '' ">
+            and IE_PaymentS.DuePayDate &gt;= #{bean.beginDuePayDate}
+        </if>
+
+        <if test="bean.endDuePayDate != null and bean.endDuePayDate != '' ">
+            and IE_PaymentS.DuePayDate &lt;= #{bean.endDuePayDate}
+        </if>
+
+        <if test="bean.beginAccPayDate != null and bean.beginAccPayDate != '' ">
+            and IE_PaymentS.accPayDate is not null
+            and IE_PaymentS.accPayDate &gt;= #{bean.beginAccPayDate}
+        </if>
+
+        <if test="bean.endAccPayDate != null and bean.endAccPayDate != '' ">
+            and IE_PaymentS.accPayDate is not null
+            and IE_PaymentS.accPayDate &lt;= #{bean.endAccPayDate}
+        </if>
+
+        <if test="bean.beginPayDate11 != null and bean.beginPayDate11 != '' ">
+            and IE_PaymentS.paydate1 is not null
+            and IE_PaymentS.paydate1 &gt;= #{bean.beginPayDate11}
+        </if>
+
+        <if test="bean.endPayDate11 != null and bean.endPayDate11 != '' ">
+            and IE_PaymentS.paydate1 is not null
+            and IE_PaymentS.paydate1 &lt;= #{bean.endPayDate11}
+        </if>
+
+
+        <if test="bean.beginPayDate21 != null and bean.beginPayDate21 != '' ">
+            and IE_PaymentS.paydate2 is not null
+            and IE_PaymentS.paydate2 &gt;= #{bean.beginPayDate21}
+        </if>
+
+        <if test="bean.endPayDate21 != null and bean.endPayDate21 != '' ">
+            and IE_PaymentS.paydate2 is not null
+            and IE_PaymentS.paydate2 &lt;= #{bean.endPayDate21}
+        </if>
+
+
+        <if test="bean.auditStatus != null and bean.auditStatus.size() > 0">
+            and IE_PaymentS.AuditStatus IN
+            <foreach item="item" collection="bean.auditStatus"
+                     open="(" separator="," close=")">
+                #{item}
+            </foreach>
+
+        </if>
+
+        AND ${bean.dataShareStr}
+
+        <if test="bean.sqlInitStr != null and bean.sqlInitStr !=''">
+            and ${bean.sqlInitStr}
+        </if>
+
+    </select>
+    <select id="selectJieSuanByPayNo" resultType="org.dromara.system.domain.proc.OrderNoStatusVo">
+        select payNo as orderNo
+        from ie_jesuan_pay
+        where payno = #{payNo};
+    </select>
+    <select id="selectCoNameJc" resultType="org.dromara.system.domain.IeProtocolloc">
+        select *
+        from IE_protocolLoc
+        where begindate &lt;= #{startDate}
+          and enddate &gt;= #{endDate}
+          and EmployeeID = #{employeeId}
+    </select>
+    <select id="selectRiskManagement" resultType="org.dromara.system.domain.proc.OrderNoStatusVo">
+        select docNo as orderNo
+        from ie_windcontrols
+        where COALESCE(auditflag, 0) = 0
+          And COALESCE(flag1, 0) = 1
+          And vendorname = #{rcvCoName}
+
+
+    </select>
+    <select id="selectFactoryBlacklist" resultType="org.dromara.system.domain.proc.OrderNoStatusVo">
+        Select coname as orderNo
+        From ie_contact_blacklist
+        Where coname = #{rcvCoName}
+          And doctype = 'GCHMD'
+          And flag1 = 1
+          And auditstatus In ('Y', 'Y1', 'Y2')
+
+    </select>
+</mapper>

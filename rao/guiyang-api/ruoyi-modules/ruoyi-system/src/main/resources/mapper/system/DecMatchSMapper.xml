@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.DecMatchSMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into dec_match_s
+        (
+        flag,
+        seqNo,
+        entryId,
+        invno,
+        item,
+        itemname,
+        itemtype,
+        itemobj,
+        itemvalue1,
+        itemvalue2,
+        itemvalue3,
+        matchflag,
+        flag1,
+        flag2,
+        flag3,
+        sortorder,
+        process,
+        processid,
+        processdate
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.flag},
+            #{item.seqNo},
+            #{item.entryId},
+            #{item.invno},
+            #{item.item},
+            #{item.itemname},
+            #{item.itemtype},
+            #{item.itemobj},
+            #{item.itemvalue1},
+            #{item.itemvalue2},
+            #{item.itemvalue3},
+            #{item.matchflag},
+            #{item.flag1},
+            #{item.flag2},
+            #{item.flag3},
+            #{item.sortorder},
+            #{item.process},
+            #{item.processid},
+            #{item.processdate}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

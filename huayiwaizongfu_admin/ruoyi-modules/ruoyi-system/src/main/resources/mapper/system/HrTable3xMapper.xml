@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HrTable3xMapper">
+
+    <insert id="saveBatchCom" keyProperty="RefID" useGeneratedKeys="true">
+        insert into HR_Table3X
+        (
+        RefObj,
+
+        RefValueCode,
+
+        refvalueE,
+
+        RefValue,
+
+        used
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.RefObj},
+
+            #{item.RefValueCode},
+
+            #{item.refvalueE},
+
+            #{item.RefValue},
+
+            #{item.used}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

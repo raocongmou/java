@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.VIeJiesuanSMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.VIeJiesuanS">
+            <result property="sid" column="SID" jdbcType="INTEGER"/>
+            <result property="jsno" column="jsno" jdbcType="CHAR"/>
+            <result property="jstype" column="jstype" jdbcType="CHAR"/>
+            <result property="sxfrate" column="sxfrate" jdbcType="NUMERIC"/>
+            <result property="conamejc" column="conamejc" jdbcType="CHAR"/>
+            <result property="invoiceno" column="invoiceno" jdbcType="CHAR"/>
+            <result property="confirmno" column="confirmno" jdbcType="CHAR"/>
+            <result property="dlvterm" column="dlvterm" jdbcType="CHAR"/>
+            <result property="dlvport" column="dlvport" jdbcType="CHAR"/>
+            <result property="countrynamee" column="countrynamee" jdbcType="CHAR"/>
+            <result property="exportdate" column="exportdate" jdbcType="TIMESTAMP"/>
+            <result property="currencycode" column="currencycode" jdbcType="CHAR"/>
+            <result property="exchrate" column="exchrate" jdbcType="NUMERIC"/>
+            <result property="totalprice" column="totalprice" jdbcType="NUMERIC"/>
+            <result property="totalpricea" column="totalpricea" jdbcType="NUMERIC"/>
+            <result property="totalpricebg" column="totalpricebg" jdbcType="NUMERIC"/>
+            <result property="totalpricebga" column="totalpricebga" jdbcType="NUMERIC"/>
+            <result property="feiyong1" column="feiyong1" jdbcType="NUMERIC"/>
+            <result property="feiyong2" column="feiyong2" jdbcType="NUMERIC"/>
+            <result property="feiyong3" column="feiyong3" jdbcType="NUMERIC"/>
+            <result property="feiyong4" column="feiyong4" jdbcType="NUMERIC"/>
+            <result property="feiyong5" column="feiyong5" jdbcType="NUMERIC"/>
+            <result property="feiyong6" column="feiyong6" jdbcType="NUMERIC"/>
+            <result property="feiyong7" column="feiyong7" jdbcType="NUMERIC"/>
+            <result property="feiyong8" column="feiyong8" jdbcType="NUMERIC"/>
+            <result property="feiyong9" column="feiyong9" jdbcType="NUMERIC"/>
+            <result property="feiyong10" column="feiyong10" jdbcType="NUMERIC"/>
+            <result property="feiyong11" column="feiyong11" jdbcType="NUMERIC"/>
+            <result property="feiyong12" column="feiyong12" jdbcType="NUMERIC"/>
+            <result property="feiyong13" column="feiyong13" jdbcType="NUMERIC"/>
+            <result property="feiyong14" column="feiyong14" jdbcType="NUMERIC"/>
+            <result property="feiyong15" column="feiyong15" jdbcType="NUMERIC"/>
+            <result property="feiyong16" column="feiyong16" jdbcType="NUMERIC"/>
+            <result property="feiyong17" column="feiyong17" jdbcType="NUMERIC"/>
+            <result property="feiyong18" column="feiyong18" jdbcType="NUMERIC"/>
+            <result property="feiyong19" column="feiyong19" jdbcType="NUMERIC"/>
+            <result property="feiyong20" column="feiyong20" jdbcType="NUMERIC"/>
+            <result property="totalamountset" column="totalamountset" jdbcType="NUMERIC"/>
+            <result property="totalamountseta" column="totalamountseta" jdbcType="NUMERIC"/>
+            <result property="totalamountts" column="totalamountts" jdbcType="NUMERIC"/>
+            <result property="totalamountsr" column="totalamountsr" jdbcType="NUMERIC"/>
+            <result property="totalamountkp" column="totalamountkp" jdbcType="NUMERIC"/>
+            <result property="totalamountpay" column="totalamountpay" jdbcType="NUMERIC"/>
+            <result property="totalamountwpay" column="totalamountwpay" jdbcType="NUMERIC"/>
+            <result property="totalamountzc" column="totalamountzc" jdbcType="NUMERIC"/>
+            <result property="totalamountlr" column="totalamountlr" jdbcType="NUMERIC"/>
+            <result property="totalamountye" column="totalamountye" jdbcType="NUMERIC"/>
+            <result property="protocolno" column="protocolno" jdbcType="CHAR"/>
+            <result property="deptid" column="DeptId" jdbcType="INTEGER"/>
+            <result property="employeeid" column="EmployeeId" jdbcType="INTEGER"/>
+            <result property="empid" column="EmpId" jdbcType="INTEGER"/>
+            <result property="inputdate" column="InputDate" jdbcType="TIMESTAMP"/>
+            <result property="auditstatus" column="auditstatus" jdbcType="CHAR"/>
+            <result property="status" column="Status" jdbcType="CHAR"/>
+            <result property="note" column="note" jdbcType="VARCHAR"/>
+            <result property="othervarchar1" column="othervarchar1" jdbcType="VARCHAR"/>
+            <result property="othervarchar2" column="othervarchar2" jdbcType="VARCHAR"/>
+            <result property="otherdecimal1" column="otherdecimal1" jdbcType="DECIMAL"/>
+            <result property="otherdecimal2" column="otherdecimal2" jdbcType="DECIMAL"/>
+            <result property="otherdecimal3" column="otherdecimal3" jdbcType="DECIMAL"/>
+            <result property="otherdecimal4" column="otherdecimal4" jdbcType="DECIMAL"/>
+            <result property="otherdecimal5" column="otherdecimal5" jdbcType="DECIMAL"/>
+            <result property="otherdecimal6" column="otherdecimal6" jdbcType="DECIMAL"/>
+            <result property="otherdecimal7" column="otherdecimal7" jdbcType="DECIMAL"/>
+            <result property="otherdecimal8" column="otherdecimal8" jdbcType="DECIMAL"/>
+            <result property="otherdatetime1" column="otherdatetime1" jdbcType="TIMESTAMP"/>
+            <result property="otherdatetime2" column="otherdatetime2" jdbcType="TIMESTAMP"/>
+            <result property="othertext" column="othertext" jdbcType="VARCHAR"/>
+            <result property="istakeover" column="isTakeOver" jdbcType="BIT"/>
+            <result property="takeoverdate" column="TakeOverDate" jdbcType="TIMESTAMP"/>
+            <result property="takeoverman" column="TakeOverMan" jdbcType="INTEGER"/>
+            <result property="deptidin" column="deptidIn" jdbcType="INTEGER"/>
+            <result property="jzflag" column="jzflag" jdbcType="INTEGER"/>
+            <result property="bgdh" column="bgdh" jdbcType="VARCHAR"/>
+            <result property="dzempid" column="dzempid" jdbcType="INTEGER"/>
+            <result property="jsempid" column="jsempid" jdbcType="INTEGER"/>
+            <result property="teamid" column="teamid" jdbcType="INTEGER"/>
+            <result property="commrate" column="commrate" jdbcType="NUMERIC"/>
+            <result property="feerate" column="feerate" jdbcType="NUMERIC"/>
+            <result property="usdamount" column="usdamount" jdbcType="NUMERIC"/>
+            <result property="commamount" column="commamount" jdbcType="NUMERIC"/>
+            <result property="employeeno" column="employeeno" jdbcType="VARCHAR"/>
+            <result property="decamount" column="decamount" jdbcType="NUMERIC"/>
+            <result property="clientlevel" column="clientlevel" jdbcType="VARCHAR"/>
+            <result property="flag9" column="flag9" jdbcType="INTEGER"/>
+            <result property="isreturn" column="isreturn" jdbcType="INTEGER"/>
+            <result property="returndate" column="returndate" jdbcType="TIMESTAMP"/>
+            <result property="returnman" column="returnman" jdbcType="INTEGER"/>
+            <result property="ischeck" column="ischeck" jdbcType="INTEGER"/>
+            <result property="checkdate" column="checkdate" jdbcType="TIMESTAMP"/>
+            <result property="checkman" column="checkman" jdbcType="INTEGER"/>
+            <result property="returntype" column="returntype" jdbcType="VARCHAR"/>
+            <result property="cardname" column="cardname" jdbcType="VARCHAR"/>
+            <result property="cardno" column="cardno" jdbcType="VARCHAR"/>
+            <result property="cardbank" column="cardbank" jdbcType="VARCHAR"/>
+            <result property="isbad" column="isbad" jdbcType="INTEGER"/>
+            <result property="badtype" column="badtype" jdbcType="VARCHAR"/>
+            <result property="unsetamt" column="unsetamt" jdbcType="NUMERIC"/>
+            <result property="unpayamt" column="unpayamt" jdbcType="NUMERIC"/>
+            <result property="costamt" column="costamt" jdbcType="NUMERIC"/>
+            <result property="lostamt" column="lostamt" jdbcType="NUMERIC"/>
+            <result property="unincome" column="unincome" jdbcType="NUMERIC"/>
+            <result property="isadt" column="isadt" jdbcType="INTEGER"/>
+            <result property="adtdate" column="adtdate" jdbcType="TIMESTAMP"/>
+            <result property="adtman" column="adtman" jdbcType="INTEGER"/>
+            <result property="auditstatustitle" column="auditstatusTitle" jdbcType="VARCHAR"/>
+            <result property="deptname" column="deptname" jdbcType="VARCHAR"/>
+            <result property="employeename" column="EmployeeName" jdbcType="VARCHAR"/>
+            <result property="empname" column="EMPName" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        SID,jsno,jstype,
+        sxfrate,conamejc,invoiceno,
+        confirmno,dlvterm,dlvport,
+        countrynamee,exportdate,currencycode,
+        exchrate,totalprice,totalpricea,
+        totalpricebg,totalpricebga,feiyong1,
+        feiyong2,feiyong3,feiyong4,
+        feiyong5,feiyong6,feiyong7,
+        feiyong8,feiyong9,feiyong10,
+        feiyong11,feiyong12,feiyong13,
+        feiyong14,feiyong15,feiyong16,
+        feiyong17,feiyong18,feiyong19,
+        feiyong20,totalamountset,totalamountseta,
+        totalamountts,totalamountsr,totalamountkp,
+        totalamountpay,totalamountwpay,totalamountzc,
+        totalamountlr,totalamountye,protocolno,
+        DeptId,EmployeeId,EmpId,
+        InputDate,auditstatus,Status,
+        note,othervarchar1,othervarchar2,
+        otherdecimal1,otherdecimal2,otherdecimal3,
+        otherdecimal4,otherdecimal5,otherdecimal6,
+        otherdecimal7,otherdecimal8,otherdatetime1,
+        otherdatetime2,othertext,isTakeOver,
+        TakeOverDate,TakeOverMan,deptidIn,
+        jzflag,bgdh,dzempid,
+        jsempid,teamid,commrate,
+        feerate,usdamount,commamount,
+        employeeno,decamount,clientlevel,
+        flag9,isreturn,returndate,
+        returnman,ischeck,checkdate,
+        checkman,returntype,cardname,
+        cardno,cardbank,isbad,
+        badtype,unsetamt,unpayamt,
+        costamt,lostamt,unincome,
+        isadt,adtdate,adtman,
+        auditstatusTitle,deptname,EmployeeName,
+        EMPName
+    </sql>
+</mapper>

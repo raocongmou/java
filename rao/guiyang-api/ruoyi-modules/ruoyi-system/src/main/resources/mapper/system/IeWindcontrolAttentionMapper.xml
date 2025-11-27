@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeWindcontrolAttentionMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_windcontrol_attention
+        (
+        fpkid,
+
+        attitem,
+
+        flag1,
+
+        flag2,
+
+        remark,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.fpkid},
+
+            #{item.attitem},
+
+            #{item.flag1},
+
+            #{item.flag2},
+
+            #{item.remark},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

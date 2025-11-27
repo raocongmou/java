@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeCustomersMapper">
+
+    <insert id="saveBatchCom" keyProperty="custno" useGeneratedKeys="true">
+        insert into ie_customers
+        (
+        conamee,
+
+        abbreviation,
+
+        coaddre,
+
+        countrye,
+
+        countryc,
+
+        phone,
+
+        fax,
+
+        email,
+
+        BP,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.conamee},
+
+            #{item.abbreviation},
+
+            #{item.coaddre},
+
+            #{item.countrye},
+
+            #{item.countryc},
+
+            #{item.phone},
+
+            #{item.fax},
+
+            #{item.email},
+
+            #{item.BP},
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryLastinfo" resultType="org.dromara.system.domain.vo.IeInvcontactinfoVo">
+        SELECT
+            c.*
+        FROM
+            IE_INVOICES a
+                LEFT JOIN
+            IE_InvContactInfo c ON a.InvoiceNo = c.InvoiceNo AND c.Controla = 'C'
+        WHERE
+            a.CoNameE = #{abbreviation}
+          AND a.InvoiceDate = ( SELECT MAX ( b.InvoiceDate ) FROM IE_INVOICES b WHERE b.CoNameE = #{abbreviation} )
+    </select>
+
+</mapper>

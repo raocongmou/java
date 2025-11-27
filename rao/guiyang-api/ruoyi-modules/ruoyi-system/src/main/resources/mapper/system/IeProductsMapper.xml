@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeProductsMapper">
+
+    <insert id="saveBatchCom" keyProperty="PdtID" useGeneratedKeys="true">
+        insert into IE_ProductS
+        (
+        PdtNo1,
+
+        PdtNameE,
+
+        PdtNameC,
+
+        SpecificationE,
+
+        SpecificationC,
+
+        UOM,
+
+        AmountPs,
+
+        UOM1,
+
+        Empid,
+
+        Mngid,
+
+        EmployeeID,
+
+        ImpExp,
+
+        DeptId,
+
+        UseFlag
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.PdtNo1},
+
+            #{item.PdtNameE},
+
+            #{item.PdtNameC},
+
+            #{item.SpecificationE},
+
+            #{item.SpecificationC},
+
+            #{item.UOM},
+
+            #{item.AmountPs},
+
+            #{item.UOM1},
+
+            #{item.Empid},
+
+            #{item.Mngid},
+
+            #{item.EmployeeID},
+
+            #{item.ImpExp},
+
+            #{item.DeptId},
+
+            #{item.UseFlag}
+
+
+            )
+        </foreach>
+    </insert>
+
+
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.IeProductsVo">
+        SELECT
+        * from  v_products
+
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                AND ${ew.sqlSegment}
+            </if>
+
+        </where>
+
+    </select>
+    <select id="selectMaxSeqByHsPrefix" resultType="java.lang.Integer">
+        SELECT MAX(
+                   CASE
+                       WHEN p."PdtNo1" LIKE #{hsPrefix} || '-%' THEN CAST(split_part(p."PdtNo1", '-', 2) AS INTEGER)
+                       WHEN p."PdtNo1" LIKE #{hsPrefix} || '%'  THEN CAST(SUBSTRING(p."PdtNo1" FROM 11) AS INTEGER)
+                       ELSE NULL
+                       END
+               ) AS max_seq
+        FROM "IE_ProductS" p
+        WHERE p."PdtNo1" LIKE #{hsPrefix} || '%'
+    </select>
+
+
+<!--    <select id="selectVoWithTaxRateById"-->
+<!--            parameterType="long"-->
+<!--            resultType="org.dromara.system.domain.vo.IeProductsVo">-->
+<!--        SELECT-->
+<!--            p."PdtID"          AS "PdtID",-->
+<!--            p."PdtNo1"         AS "PdtNo1",-->
+<!--            p."PdtNameC"       AS "PdtNameC",-->
+<!--            p."PdtNameE"       AS "PdtNameE",-->
+<!--            p."SpecificationC" AS "SpecificationC",-->
+<!--            p."SpecificationE" AS "SpecificationE",-->
+<!--            p."UOM"            AS "UOM",-->
+<!--            p."AmountPs"       AS "AmountPs",-->
+<!--            p."UOM1"           AS "UOM1",-->
+<!--            p."Empid"          AS "Empid",-->
+<!--            p."EmployeeID"     AS "EmployeeID",-->
+<!--            p."DeptId"         AS "DeptId",-->
+<!--            p."UseFlag"        AS "UseFlag",-->
+<!--            p."PdtcodeC"       AS "PdtcodeC",-->
+<!--            p."Mngid"          AS "Mngid",-->
+
+<!--            tr."atr"           AS "atr",-->
+<!--            tr."dtra"          AS "dtra",-->
+<!--            tr."trc"           AS "trc",-->
+<!--            tr."trcst"         AS "trcst",-->
+<!--            tr."dtrc"          AS "dtrc",-->
+
+<!--            e_sales."EmployeeName" AS "employeename",-->
+<!--            dpt."DeptName"         AS "deptname",-->
+<!--            e_input."EmployeeName" AS "empname",-->
+<!--            e_mgr."EmployeeName"   AS "mngname"-->
+<!--        FROM "IE_ProductS" p-->
+<!--                 LEFT JOIN public.ie_producttaxrate tr      ON tr."pdtid"            = p."PdtID"-->
+<!--                 LEFT JOIN public."IA_EmployeeX"    e_sales ON e_sales."EmployeeID"  = p."EmployeeID"-->
+<!--                 LEFT JOIN public."IA_DepartmentX"  dpt     ON dpt."DeptID"          = e_sales."DeptID"-->
+<!--                 LEFT JOIN public."IA_EmployeeX"    e_input ON e_input."EmployeeID"  = p."Empid"-->
+<!--        WHERE p."PdtID" = #{pdtId}-->
+<!--    </select>-->
+
+
+    <select id="selectVoWithTaxRateById"
+            parameterType="long"
+            resultType="org.dromara.system.domain.vo.IeProductsVo">
+        SELECT
+            p."PdtID"          AS "PdtID",
+            p."PdtNo1"         AS "PdtNo1",
+            p."PdtNameC"       AS "PdtNameC",
+            p."PdtNameE"       AS "PdtNameE",
+            p."SpecificationC" AS "SpecificationC",
+            p."SpecificationE" AS "SpecificationE",
+            p."UOM"            AS "UOM",
+            p."AmountPs"       AS "AmountPs",
+            p."UOM1"           AS "UOM1",
+            p."Empid"          AS "Empid",
+            p."EmployeeID"     AS "EmployeeID",
+            p."DeptId"         AS "DeptId",
+            p."UseFlag"        AS "UseFlag",
+            p."PdtcodeC"       AS "PdtcodeC",
+
+            tr."atr"           AS "atr",
+            tr."dtra"          AS "dtra",
+            tr."trc"           AS "trc",
+            tr."trcst"         AS "trcst",
+            tr."dtrc"          AS "dtrc",
+
+            e_sales."EmployeeName" AS "employeename",
+            dpt."DeptName"         AS "deptname",
+            e_input."EmployeeName" AS "empname",
+            e_mgr."EmployeeName"   AS "mngname"
+        FROM "IE_ProductS" p
+                 LEFT JOIN public.ie_producttaxrate tr       ON tr."pdtid"           = p."PdtID"
+                 LEFT JOIN public."IA_EmployeeX"    e_sales  ON e_sales."EmployeeID" = p."EmployeeID"
+                 LEFT JOIN public."IA_DepartmentX"  dpt      ON dpt."DeptID"         = e_sales."DeptID"
+                 LEFT JOIN public."IA_EmployeeX"    e_input  ON e_input."EmployeeID" = p."Empid"
+                 LEFT JOIN public."IA_EmployeeX"    e_mgr   ON e_mgr."EmployeeID"  = p."Mngid"
+        WHERE p."PdtID" = #{pdtId}
+    </select>
+
+</mapper>

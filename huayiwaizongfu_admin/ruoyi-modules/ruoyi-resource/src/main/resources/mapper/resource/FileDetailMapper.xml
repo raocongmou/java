@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.resource.mapper.FileDetailMapper">
+
+    <insert id="saveBatchCom" keyProperty="id" useGeneratedKeys="true">
+        insert into file_detail
+        (
+        url,
+
+        size,
+
+        filename,
+
+        originalFilename,
+
+        basePath,
+
+        path,
+
+        ext,
+
+        contentType,
+
+        platform,
+
+        thUrl,
+
+        thFilename,
+
+        thSize,
+
+        thContentType,
+
+        objectId,
+
+        objectType,
+
+        metadata,
+
+        userMetadata,
+
+        thMetadata,
+
+        thUserMetadata,
+
+        attr,
+
+        fileAcl,
+
+        thFileAcl,
+
+        hashInfo,
+
+        uploadId,
+
+        uploadStatus,
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.url},
+
+            #{item.size},
+
+            #{item.filename},
+
+            #{item.originalFilename},
+
+            #{item.basePath},
+
+            #{item.path},
+
+            #{item.ext},
+
+            #{item.contentType},
+
+            #{item.platform},
+
+            #{item.thUrl},
+
+            #{item.thFilename},
+
+            #{item.thSize},
+
+            #{item.thContentType},
+
+            #{item.objectId},
+
+            #{item.objectType},
+
+            #{item.metadata},
+
+            #{item.userMetadata},
+
+            #{item.thMetadata},
+
+            #{item.thUserMetadata},
+
+            #{item.attr},
+
+            #{item.fileAcl},
+
+            #{item.thFileAcl},
+
+            #{item.hashInfo},
+
+            #{item.uploadId},
+
+            #{item.uploadStatus},
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

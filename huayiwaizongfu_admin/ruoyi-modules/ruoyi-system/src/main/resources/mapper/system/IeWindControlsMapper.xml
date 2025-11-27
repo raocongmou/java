@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeWindControlsMapper">
+
+    <insert id="saveBatchCom" keyProperty="docid" useGeneratedKeys="true">
+        insert into ie_windcontrols
+        (
+        docno,
+
+        sourcetype,
+
+        invoiceno,
+
+        amount,
+
+        countrycode,
+
+        countryname,
+
+        countrynamee,
+
+        vendorname,
+
+        auditflag,
+
+        auditopinion,
+
+        auditdate,
+
+        employeeno,
+
+        employeeid,
+
+        deptid,
+
+        empid,
+
+        docdate,
+
+        remark,
+
+        sysdate,
+
+        flag1,
+
+        flag2,
+
+        flag3,
+
+        refno1,
+
+        refno2,
+
+        refno3
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.docno},
+
+            #{item.sourcetype},
+
+            #{item.invoiceno},
+
+            #{item.amount},
+
+            #{item.countrycode},
+
+            #{item.countryname},
+
+            #{item.countrynamee},
+
+            #{item.vendorname},
+
+            #{item.auditflag},
+
+            #{item.auditopinion},
+
+            #{item.auditdate},
+
+            #{item.employeeno},
+
+            #{item.employeeid},
+
+            #{item.deptid},
+
+            #{item.empid},
+
+            #{item.docdate},
+
+            #{item.remark},
+
+            #{item.sysdate},
+
+            #{item.flag1},
+
+            #{item.flag2},
+
+            #{item.flag3},
+
+            #{item.refno1},
+
+            #{item.refno2},
+
+            #{item.refno3}
+
+
+            )
+        </foreach>
+    </insert>
+    <insert id="insert" keyProperty="docid" useGeneratedKeys="true">
+        insert into ie_windcontrols
+        (
+        docno,
+        sourcetype,
+        invoiceno,
+        amount,
+        countrycode,
+        countryname,
+        countrynamee,
+        vendorname,
+        auditflag,
+        auditopinion,
+        auditdate,
+        employeeno,
+        employeeid,
+        deptid,
+        empid,
+        docdate,
+        remark,
+        sysdate,
+        flag1,
+        flag2,
+        flag3,
+        refno1,
+        refno2,
+        refno3
+        )
+        values
+        (
+        #{docno},
+        #{sourcetype},
+        #{invoiceno},
+        #{amount},
+        #{countrycode},
+        #{countryname},
+        #{countrynamee},
+        #{vendorname},
+        #{auditflag},
+        #{auditopinion},
+        #{auditdate},
+        #{employeeno},
+        #{employeeid},
+        #{deptid},
+        #{empid},
+        #{docdate},
+        #{remark},
+        #{sysdate},
+        #{flag1},
+        #{flag2},
+        #{flag3},
+        #{refno1},
+        #{refno2},
+        #{refno3}
+                )
+    </insert>
+    <select id="queryPageList" resultType="org.dromara.system.domain.vo.IeWindControlsVo">
+        select
+        t.*,
+        dbo.f_get_deptinfo(t.deptid,'name') as deptname,
+        dbo.f_get_empinfo(t.empid,'name') as empname,
+        dbo.f_get_empinfo(t.employeeid ,'name') as employeename
+        from ie_windcontrols t
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="queryVoById" resultType="org.dromara.system.domain.vo.IeWindControlsVo">
+        select
+            t.*,
+            dbo.f_get_deptinfo(t.deptid,'name') as deptname,
+            dbo.f_get_empinfo(t.empid,'name') as empname,
+            dbo.f_get_empinfo(t.employeeid ,'name') as employeename
+        from ie_windcontrols t
+        where t.docid = #{id}
+    </select>
+    <select id="selectWindControlsByInvoiceNo" resultType="java.lang.Integer">
+        select count(1) from ie_windcontrols where invoiceno = #{invoiceNo}
+    </select>
+    <select id="selectWindControlsByVendorname" resultType="java.lang.String">
+        select sourcetype from ie_windcontrols where vendorname = #{vendorname}
+    </select>
+
+</mapper>

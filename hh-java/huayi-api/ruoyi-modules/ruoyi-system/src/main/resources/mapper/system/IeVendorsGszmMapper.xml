@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeVendorsGszmMapper">
+
+    <insert id="saveBatchCom" keyProperty="eid" useGeneratedKeys="true">
+        insert into ie_vendors_gszm
+        (
+        regNo,
+
+        creditNo,
+
+        name,
+
+        econKind,
+
+        scope,
+
+        termStart,
+
+        termEnd,
+
+        operName,
+
+        startDate,
+
+        registCapiNew,
+
+        currencyUnit,
+
+        newStatusCode,
+
+        address,
+
+        phone,
+
+        email,
+
+        webUrl,
+
+        domain,
+
+        subsidiaryName
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.regNo},
+
+            #{item.creditNo},
+
+            #{item.name},
+
+            #{item.econKind},
+
+            #{item.scope},
+
+            #{item.termStart},
+
+            #{item.termEnd},
+
+            #{item.operName},
+
+            #{item.startDate},
+
+            #{item.registCapiNew},
+
+            #{item.currencyUnit},
+
+            #{item.newStatusCode},
+
+            #{item.address},
+
+            #{item.phone},
+
+            #{item.email},
+
+            #{item.webUrl},
+
+            #{item.domain},
+
+            #{item.subsidiaryName}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

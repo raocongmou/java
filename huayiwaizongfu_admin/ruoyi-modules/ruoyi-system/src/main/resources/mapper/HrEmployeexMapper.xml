@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HrEmployeexMapper">
+
+
+    <select id="getkehu" resultType="org.dromara.system.domain.VEmp">
+        SELECT
+        emp.*,
+        dbo.f_get_empinfo(emp.emp_inv,'name') as inv_employeename,
+        dbo.f_get_empinfo(emp.emp_settle,'name') as settle_employeename
+        FROM
+        v_emp as emp
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            AND (
+            emp.emp_inv = #{userId}
+            OR emp.emp_settle = #{userId}
+            OR EXISTS (
+            SELECT
+            1
+            FROM
+            pub_datashares share
+            WHERE
+            share.objectno = 'VD06'
+            AND share.sharingmanid = #{userId}
+            AND (
+            share.deptflag = '2'
+            OR share.deptflag = '1'
+            AND share.deptid = emp.deptid
+            OR share.deptflag = '0'
+            AND EXISTS (
+            SELECT
+            1
+            FROM
+            pub_datasharegrpm member
+            WHERE
+            share.sharegrpid = member.sharegrpid
+            AND ( member.sharedmanid = emp.emp_inv OR member.sharedmanid = emp.emp_settle )
+            )
+            )
+            )
+            )
+
+        </where>
+
+    </select>
+    <select id="getkehubyjiesuan" resultType="org.dromara.system.domain.VEmp">
+        SELECT
+        *
+        FROM
+        v_emp as emp
+        <where>
+            <if test="empFlag != null">
+                emp_flag = #{empFlag}
+            </if>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            AND (
+            emp.emp_settle = #{userId}
+            OR EXISTS (
+            SELECT
+            1
+            FROM
+            pub_datashares share
+            WHERE
+            share.objectno = 'VD06'
+            AND share.sharingmanid = #{userId}
+            AND (
+            share.deptflag = '2'
+            OR share.deptflag = '1'
+            AND share.deptid = emp.deptid
+            OR share.deptflag = '0'
+            AND EXISTS (
+            SELECT
+            1
+            FROM
+            pub_datasharegrpm member
+            WHERE
+            share.sharegrpid = member.sharegrpid
+            AND ( member.sharedmanid = emp.emp_inv OR member.sharedmanid = emp.emp_settle )
+            )
+            )
+            )
+            )
+
+        </where>
+    </select>
+    <select id="getkehuForAll" resultType="org.dromara.system.domain.VEmp">
+        SELECT
+            emp.*,
+            dbo.f_get_empinfo(emp.emp_inv,'name') as inv_employeename,
+            dbo.f_get_empinfo(emp.emp_settle,'name') as settle_employeename
+        FROM
+        v_emp as emp
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="getkehuOne" resultType="org.dromara.system.domain.VEmp">
+        select * from v_emp where employeeid = #{employeeid}
+    </select>
+
+
+    <sql id="Base_Column_List">
+        EmployeeID,EmployeeNo,EmployeeName,
+        FirstName,LastName,AliasName,
+        EnglishName,BirthDay,SexID,
+        JGStateID,JGCityID,JGDistrict,
+        JGStreete,JGPlace,PersonID,
+        MaritalStatus,HomeAddrID,BirthInFamilyID,
+        SelfIdenID,EmployeeTypeID,EmployeeStatusID,
+        Classification,Shift,StartingDate,
+        HiredDate,DeptOrGroupID,SuperiorID,
+        WorkAddrID,JobDutyID,JobTitleID,
+        JobPostID,ReligionID,NationalityID,
+        HealthID,VocationDayAllowed,SickDayAllowed,
+        FraternityDayAllowed,Interests,Hobby,
+        Strength,Weakness,VocationDayAcc,
+        SickDayAcc,FraternityDayAcc,PersonalDayAcc,
+        LateDayAcc,AbsenceDayAcc,deptid,
+        GROUPID,flag,Kaohjc,
+        Caiwkhf,infodate,state,
+        city,taxno,conamee
+    </sql>
+</mapper>

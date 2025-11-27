@@ -1,0 +1,169 @@
+<template>
+    <div class="form-card info-form">
+        <el-form ref="${BusinessName}FormRef" :model="modelValue.${businessName}" :rules="rules" :show-message="false" label-width="108px"
+                 :inline="true" @validate="handleValidate">
+            <descrption-form-item
+                v-model="modelValue.${businessName}"
+                :form-basics-obj="formBasicsObj"
+                :rules="rules"
+                :disabled="!isEditable"
+                @handle-select-table="handleSelectTable" />
+        </el-form>
+    </div>
+</template>
+
+<script setup lang="ts" name="${businessName}Detail">
+    import lodash from 'lodash';
+    import { useUserStore } from '@/store/modules/user';
+    import { get${BusinessName} } from '@/api/system/${businessName}';
+    import { ${BusinessName}VO, ${BusinessName}Query, ${BusinessName}Form } from '@/api/system/${businessName}/types';
+    import useSettingsStore from '@/store/modules/settings';
+    const { commonStatus } = useSettingsStore();
+
+    const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+    // const { tradeModule } = toRefs<any>(proxy?.useIdfield('tradeModule'));
+
+
+        #if(${dicts} != '')
+            #set($dictsNoSymbol=$dicts.replace("'", ""))
+        const { ${dictsNoSymbol} } = toRefs<any>(proxy?.useDict(${dicts}));
+        #end
+
+    const loading = ref(true);
+    const ${BusinessName}FormRef = ref<ElFormInstance>();
+    const props = defineProps({
+        modelValue: {
+            type: Object,
+            default: () => ({})
+        },
+        isEditable: {
+            type: Boolean,
+            default: true
+        }
+    });
+    const initFormData: ${BusinessName}Form = {
+        #foreach($column in $columns)
+            #if($column.javaField == "create_time")
+                orderByColumn: 'create_time',
+                isAsc: 'desc',
+            #else
+                    ${column.javaField}: undefined,
+            #end
+        #end
+    };
+    const data = reactive<PageData<${BusinessName}Form, ${BusinessName}Query>>({
+        form: { ...initFormData },
+        queryParams: {
+            pageNum: 1,
+            pageSize: 10,
+            #foreach($column in $columns)
+                #if($column.javaField == "create_time")
+                    orderByColumn: 'create_time',
+                    isAsc: 'desc',
+                #else
+                        ${column.javaField}: undefined,
+                #end
+            #end
+            params: {
+                #foreach ($column in $columns)
+                    #if($column.query)
+                        #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+                                $column.javaField: undefined#if($foreach.count != $columns.size()),#end
+                        #end
+                    #end
+                #end
+            }
+        },
+        rules: {
+            #foreach ($column in $columns)
+                #if($column.insert || $column.edit)
+                    #if($column.required)
+                        #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                        #if($parentheseIndex != -1)
+                            #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                        #else
+                            #set($comment=$column.columnComment)
+                        #end
+                            $column.javaField: [
+                            { required: true, message: "$comment不能为空", trigger: #if($column.htmlType == "select" || $column.htmlType == "radio")"change"#else"blur"#end }
+                        ]#if($foreach.count != $columns.size()),#end
+                    #end
+                #end
+            #end
+        }
+    });
+    let userStore = useUserStore();
+    let { isEditable, modelValue } = toRefs(props);
+
+    const formBasicsObj = ref([
+        #foreach ($column in $columns)
+            #if(($column.insert || $column.edit) && $column.columnComment)
+                #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                #if($parentheseIndex != -1)
+                    #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                #else
+                    #set($comment=$column.columnComment)
+                #end
+
+                {
+                    label: '$column.columnComment',
+                    props: '$column.javaField',
+                    span: '1'
+                },
+
+
+            #end
+        #end
+
+
+    ]);
+    const { form, rules } = toRefs(data);
+
+    /** 查询出口单证制作主表 */
+    const getList = async () => {
+        loading.value = true;
+        const id: any = proxy.$route.query.id;
+        const res = await get${BusinessName}(id);
+        loading.value = false;
+        Object.assign(form.value, res.data);
+    };
+
+    /** 表单重置 */
+    const reset = () => {
+        form.value = { ...initFormData };
+            ${BusinessName}FormRef.value?.resetFields();
+    };
+
+    /** 表单校验 */
+    const handleValidate = (prop: string, isValid: boolean, message: string) => {
+      if (!isValid) {
+      #[[proxy?.$modal.closeAll();]]#
+        proxy?.#[[$modal]]#.msgError(message);
+      }
+    };
+    const validateForm = () => {
+      return ${BusinessName}FormRef.value?.validate();
+    };
+    /** 点击查询按钮 */
+    const handleSelectTable = async (res) => {
+        if (res.props) {
+            switch (res.props) {
+                // case 'CurrencyCode':
+                //   showSelectCurrencyCode.value = true;
+                //   break;
+            }
+            return;
+        }
+    };
+    defineExpose({
+            ${BusinessName}FormRef,
+        form,
+        validateForm
+    });
+
+    onMounted(() => {
+        if (proxy.$route.query.editType === 'edit') {
+            // getList();
+        }
+    });
+</script>

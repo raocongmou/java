@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywIsinvoicemMapper">
+
+    <insert id="saveBatchCom" keyProperty="ISMId" useGeneratedKeys="true">
+        insert into hhyw_isinvoicem
+        (
+        docentry,
+
+        ISInvoiceNo,
+
+        PdtName,
+
+        Quantity,
+
+        UnitCost,
+
+        UnitCostNt,
+
+        SubSumValue,
+
+        TaxtAmount,
+
+        taxrate,
+
+        TotalAmount,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.docentry},
+
+            #{item.ISInvoiceNo},
+
+            #{item.PdtName},
+
+            #{item.Quantity},
+
+            #{item.UnitCost},
+
+            #{item.UnitCostNt},
+
+            #{item.SubSumValue},
+
+            #{item.TaxtAmount},
+
+            #{item.taxrate},
+
+            #{item.TotalAmount},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectListByDocentryList" resultType="org.dromara.system.domain.HhywIsinvoicem">
+            SELECT * FROM hhyw_isinvoicem
+            WHERE docentry IN
+            <foreach collection="list" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+    </select>
+
+</mapper>

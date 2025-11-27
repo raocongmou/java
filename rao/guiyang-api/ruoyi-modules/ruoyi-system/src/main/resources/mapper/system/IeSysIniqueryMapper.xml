@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeSysIniqueryMapper">
+
+    <insert id="saveBatchCom" keyProperty="ObjectNo" useGeneratedKeys="true">
+        insert into IE_sys_IniQuery
+        (
+        WinType,
+
+        Syntax1,
+
+        Syntax2,
+
+        UseFlag,
+
+        Contral
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.WinType},
+
+            #{item.Syntax1},
+
+            #{item.Syntax2},
+
+            #{item.UseFlag},
+
+            #{item.Contral}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

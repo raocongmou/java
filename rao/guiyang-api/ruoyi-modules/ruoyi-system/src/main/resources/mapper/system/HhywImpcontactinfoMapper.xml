@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpcontactinfoMapper">
+
+    <insert id="saveBatchCom">
+        <!-- 插入前先获取序列的下一个值，赋值给pkid -->
+        <selectKey keyProperty="pkid" order="BEFORE" resultType="java.lang.Long">
+            select nextval('hhyw_impcontactinfo_pkid_seq') -- 替换为实际序列名
+        </selectKey>
+        insert into hhyw_impcontactinfo
+            (
+            pkid,
+            coname,
+            coaddr,
+            country,
+            state,
+            city,
+            contact,
+            phone,
+            email,
+            zipcode,
+            impordersid,
+            continfoid,
+            controla
+            )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.pkid},
+            #{item.coname},
+            #{item.coaddr},
+            #{item.country},
+            #{item.state},
+            #{item.city},
+            #{item.contact},
+            #{item.phone},
+            #{item.email},
+            #{item.zipcode},
+            #{item.impordersid},
+            #{item.continfoid},
+            #{item.controla}
+            )
+        </foreach>
+    </insert>
+    <insert id="saveBatchCom1" keyProperty="pkid" useGeneratedKeys="true">
+        insert into hhyw_impcontactinfo
+        (
+            coname,
+            coaddr,
+            country,
+            state,
+            city,
+            contact,
+            phone,
+            email,
+            zipcode,
+            impordersid,
+            continfoid,
+            controla
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+        (
+            #{item.coname},
+            #{item.coaddr},
+            #{item.country},
+            #{item.state},
+            #{item.city},
+            #{item.contact},
+            #{item.phone},
+            #{item.email},
+            #{item.zipcode},
+            #{item.impordersid},
+            #{item.continfoid},
+            #{item.controla}
+        )
+        </foreach>
+    </insert>
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywImpcontactinfoVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        WHERE
+        h.pkid = #{pkid}
+    </select>
+    <select id="getDetailByImpordersid" resultType="org.dromara.system.domain.vo.HhywImpcontactinfoVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        WHERE
+        h.impordersid = #{impordersid}
+    </select>
+
+    <sql id="Base_Column_List">
+        select
+            pkid,
+            coname,
+            coaddr,
+            country,
+            state,
+            city,
+            contact,
+            phone,
+            email,
+            zipcode,
+            impordersid,
+            continfoid,
+            controla
+        from
+            hhyw_impcontactinfo
+    </sql>
+
+</mapper>

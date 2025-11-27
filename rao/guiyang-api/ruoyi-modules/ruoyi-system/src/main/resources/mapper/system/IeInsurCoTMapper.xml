@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInsurCoTMapper">
+
+    <insert id="saveBatchCom" keyProperty="InsurCoNo" useGeneratedKeys="true">
+        insert into IE_InsurCoT
+        (
+        CoNameE,
+
+        CoNameC,
+
+        CoAddrE,
+
+        CoAddrC,
+
+        CityE,
+
+        CityC,
+
+        StateE,
+
+        StateC,
+
+        CountryE,
+
+        CountryC,
+
+        Phone,
+
+        Fax,
+
+        Email,
+
+        WWW,
+
+        ZipCode,
+
+        InsurCoType,
+
+        InsurCoverage,
+
+        Status,
+
+        Control1,
+
+        Control2,
+
+        remark,
+
+        AccountNo,
+
+        BankName,
+
+        taxno,
+
+        ownbank
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.CoNameE},
+
+            #{item.CoNameC},
+
+            #{item.CoAddrE},
+
+            #{item.CoAddrC},
+
+            #{item.CityE},
+
+            #{item.CityC},
+
+            #{item.StateE},
+
+            #{item.StateC},
+
+            #{item.CountryE},
+
+            #{item.CountryC},
+
+            #{item.Phone},
+
+            #{item.Fax},
+
+            #{item.Email},
+
+            #{item.WWW},
+
+            #{item.ZipCode},
+
+            #{item.InsurCoType},
+
+            #{item.InsurCoverage},
+
+            #{item.Status},
+
+            #{item.Control1},
+
+            #{item.Control2},
+
+            #{item.remark},
+
+            #{item.AccountNo},
+
+            #{item.BankName},
+
+            #{item.taxno},
+
+            #{item.ownbank}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

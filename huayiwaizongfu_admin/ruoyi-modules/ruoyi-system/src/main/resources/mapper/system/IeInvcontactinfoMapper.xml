@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeInvcontactinfoMapper">
+
+    <insert id="saveBatchCom" keyProperty="ContactInfoID" useGeneratedKeys="true">
+        insert into IE_InvContactInfo
+        (
+
+
+        InvoiceNo,
+
+        ContInfoId,
+
+        CoName,
+
+        Country,
+
+        State,
+
+        City,
+
+        Contact,
+
+        Title,
+
+        ZipCode,
+
+        Phone,
+
+        Fax,
+
+        Addr,
+
+        Controla,
+
+        conamec,
+
+        uniqueid,
+        Email,
+        BP,
+        addrc,
+        Controlb
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+
+            #{item.InvoiceNo},
+
+            #{item.ContInfoId},
+
+            #{item.CoName},
+
+            #{item.Country},
+
+            #{item.State},
+
+            #{item.City},
+
+            #{item.Contact},
+
+            #{item.Title},
+
+            #{item.ZipCode},
+
+            #{item.Phone},
+
+            #{item.Fax},
+
+            #{item.Addr},
+
+            #{item.Controla},
+
+            #{item.conamec},
+
+            #{item.uniqueid},
+            #{item.Email},
+            #{item.BP},
+            #{item.addrc},
+            #{item.Controlb}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

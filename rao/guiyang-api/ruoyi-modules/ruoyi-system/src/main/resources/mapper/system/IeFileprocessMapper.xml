@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeFileprocessMapper">
+
+    <insert id="saveBatchCom" keyProperty="processid" useGeneratedKeys="true">
+        insert into ie_fileprocess
+        (
+        objid,
+
+        objno,
+
+        objectno,
+
+        objname,
+
+        objpriority,
+
+        employeeid,
+
+        deptid,
+
+        objdate,
+
+        lastauditdate,
+
+        ProposerCmnt,
+
+        employeeid1,
+
+        auditgroupno,
+
+        objdate1,
+
+        statusflag,
+
+        undoflag,
+
+        undodate,
+
+        control1,
+
+        control2,
+
+        AuditClass,
+
+        contral,
+
+        employeeid2,
+
+        applytype,
+
+        tableid,
+
+        objdate2,
+
+        undomemo
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.objid},
+
+            #{item.objno},
+
+            #{item.objectno},
+
+            #{item.objname},
+
+            #{item.objpriority},
+
+            #{item.employeeid},
+
+            #{item.deptid},
+
+            #{item.objdate},
+
+            #{item.lastauditdate},
+
+            #{item.ProposerCmnt},
+
+            #{item.employeeid1},
+
+            #{item.auditgroupno},
+
+            #{item.objdate1},
+
+            #{item.statusflag},
+
+            #{item.undoflag},
+
+            #{item.undodate},
+
+            #{item.control1},
+
+            #{item.control2},
+
+            #{item.AuditClass},
+
+            #{item.contral},
+
+            #{item.employeeid2},
+
+            #{item.applytype},
+
+            #{item.tableid},
+
+            #{item.objdate2},
+
+            #{item.undomemo}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="getNextAudit" resultType="org.dromara.system.domain.vo.IeAuditgroupmemberVo">
+        SELECT
+            ie_auditgroupmember.auditgroupno,
+            ie_auditgroupmember.deptid,
+            ie_auditgroupmember.auditclass,
+            ie_auditgroupmember.employeeid,
+            ie_auditgroupmember.deptid1,
+            f_get_empinfo(ie_auditgroupmember.employeeid, 'name') as EmployeeName,
+            f_get_deptinfo(ie_auditgroupmember.deptid1, 'name') as DeptName
+        FROM
+            [dbo].[ie_auditgroupmember]
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+        </where>
+    </select>
+    <select id="getAuditprocess" resultType="java.util.HashMap">
+
+        select *,f_get_empinfo(v_fileauditrec.AuditMan, 'name') as EmployeeName from v_fileauditrec
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+
+            </if>
+        </where>
+    </select>
+    <select id="spFileaudit" resultType="java.util.HashMap">
+        {call sp_fileaudit(#{ param.action ,mode=IN},
+                           #{ param.processid ,mode=IN},
+                           #{ param.objid ,mode=IN},
+                           #{ param.objno ,mode=IN},
+                           #{ param.objectno ,mode=IN},
+                           #{ param.objname ,mode=IN},
+                           #{ param.objpriority ,mode=IN},
+                           #{ param.employeeid ,mode=IN},
+                           #{ param.deptid ,mode=IN},
+                           #{ param.objdate ,mode=IN},
+                           #{ param.lastauditdate ,mode=IN},
+                           #{ param.proposercmnt ,mode=IN},
+                           #{ param.employeeid1 ,mode=IN},
+                           #{ param.auditgroupno ,mode=IN},
+                           #{ param.objdate1 ,mode=IN},
+                           #{ param.statusflag ,mode=IN},
+                           #{ param.undoflag ,mode=IN},
+                           #{ param.undodate ,mode=IN},
+                           #{ param.control1 ,mode=IN},
+                           #{ param.control2 ,mode=IN},
+                           #{ param.auditclass ,mode=IN},
+                           #{ param.contral ,mode=IN},
+                           #{ param.employeeid2 ,mode=IN},
+                           #{ param.applytype ,mode=IN},
+                           #{ param.objdate2 ,mode=IN}
+              )}
+    </select>
+
+<!--    <select id="spGetAuditgroup" resultType="java.util.HashMap">-->
+<!--        {call sp_get_auditgroup(#{ objectno ,mode=IN},#{ objid ,mode=IN},#{ objno ,mode=IN},#{ audittype ,mode=IN},#{ auditclass ,mode=IN})}-->
+<!--    </select>-->
+    <select id="spGetAuditgroup" resultType="java.util.HashMap">
+        select * from sp_get_auditgroup(#{ objectno},#{ objid },#{ objno },#{ audittype },#{ auditclass })
+    </select>
+    <select id="pOaFileaudit">
+        {call p_oa_fileaudit(#{ action ,mode=IN},#{ empid ,mode=IN},#{ processid ,mode=IN},#{ objectno ,mode=IN},#{ objid ,mode=IN},#{ objno ,mode=IN},#{ auditstatus ,mode=IN},#{ memo ,mode=IN},#{ auditgroupno ,mode=IN},#{ empid1 ,mode=IN})}
+    </select>
+    <select id="getAuditTrace" resultType="java.util.HashMap">
+        select
+        *
+        from
+            f_ie_audit_trace(0,#{objectno},#{objid},#{objno});
+    </select>
+<!--    <select id="spFileauditQuery" resultType="org.dromara.system.domain.vo.FileauditQueryVo">-->
+<!--        {call p_fileaudit_query_web(#{ type ,mode=IN},#{ startDateParam ,mode=IN},#{ endDateParam ,mode=IN},#{ history ,mode=IN},#{ empid ,mode=IN},#{ cond ,mode=IN})}-->
+<!--    </select>-->
+    <select id="spFileauditQuery" resultType="org.dromara.system.domain.vo.FileauditQueryVo">
+        select  *  from p_fileaudit_query_web(#{ type },#{ startDateParam },#{ endDateParam },#{ history },#{ empid },#{ cond }) AS result;
+    </select>
+    <select id="getPaymentsEmpinfo" resultType="java.util.HashMap">
+        SELECT
+            pay.PayNo,
+            pay.DueAmount as amount,
+            pay.RcvCoName,
+            emp.employeeno,
+            emp.employeename,
+            emp.employeeid
+        FROM
+            IE_PaymentS AS pay
+                LEFT JOIN
+            v_emp AS emp
+            ON
+                pay.EmployeeID = emp.employeeid
+
+        WHERE pay.PayNo = #{objno}
+
+    </select>
+    <select id="getJiesuanEmpinfo" resultType="java.util.HashMap">
+        SELECT
+            SID,
+            totalpricea as amount,
+            EmployeeName AS employeename,
+            employeeno as employeeno,
+            currencycode,
+            decamount
+        FROM
+            v_ie_jiesuan_s
+        WHERE
+            SID = #{objid}
+    </select>
+    <select id="getForwardsetsEmpinfo" resultType="org.dromara.system.domain.vo.FileauditQueryVo">
+        SELECT
+            fs.pkid,
+            fs.employeeno as employeeno,
+            emp.employeename
+        FROM
+            ie_forwardsets fs
+                LEFT JOIN v_emp AS emp ON fs.employeeid = emp.employeeid
+        WHERE
+            fs.pkid = #{objid}
+    </select>
+    <select id="getFinancManagementsEmpinfo" resultType="org.dromara.system.domain.vo.FileauditQueryVo">
+        SELECT
+            fsm.payamount as amount,
+            fsm.pkid,
+            fsm.employeeno AS employeeno,
+            emp.employeename
+        FROM
+            ie_financ_managements fsm
+                LEFT JOIN v_emp AS emp ON fsm.employeeid = emp.employeeid
+        WHERE
+            fsm.pkid = #{objid}
+    </select>
+    <select id="getInvoEmpinfo" resultType="java.util.HashMap">
+        SELECT
+            InvoiceNo,
+            TotalPrice as amount,
+            EmployeeName AS employeename,
+            employeeno as employeeno,
+            CurrencyCode,
+            CoNameE
+        FROM
+            v_ie_invoices
+        WHERE
+            InvoiceNo = #{objno}
+    </select>
+    <select id="getPurOrderEmpinfo" resultType="java.util.HashMap">
+        SELECT
+            IE_PurchaseOrderS.PONo,
+            IE_PurchaseOrderS.PayAmount,
+            IE_PurchaseOrderS.TotalPOValue as amount,
+            IE_PurchaseOrderS.employeeno,
+            IE_PurchaseOrderS.EmployeeName as employeename,
+            IE_PurchaseOrderS.VendorName
+        FROM
+            ie_v_PurchaseOrderS IE_PurchaseOrderS
+        WHERE
+            IE_PurchaseOrderS.PONo = #{objno}
+    </select>
+    <select id="getPoinvoiceSinfo" resultType="org.dromara.system.domain.vo.FileauditQueryVo">
+        SELECT
+            ps.POInvoiceNo,
+            ps.TotalPrice as amount,
+            em.employeeno,
+            em.employeename
+        FROM
+            IE_PoinvoiceS ps
+        LEFT JOIN v_emp em ON ps.EmployeeId = em.employeeid
+        WHERE ps.POInvoiceNo = #{objno}
+    </select>
+    <select id="queryPageList" resultType="org.dromara.system.domain.vo.IeFileprocessVo">
+
+        SELECT *,
+            f_get_empinfo(ie_fileprocess.employeeid, 'name')   AS employeename,
+            f_get_empinfo(ie_fileprocess.employeeid1, 'name')   AS employeename1
+        FROM
+            ie_fileprocess
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="getHhprotocollocinfo" resultType="java.util.HashMap">
+        SELECT
+            p.*,
+            p.amount1 AS amount,
+            emp.employeeno,
+            emp.employeename
+        FROM
+            hhyw_protocolLoc p
+                LEFT JOIN v_emp emp ON p.employeeid = emp.employeeid
+        WHERE
+            p.protocolno = #{objno};
+    </select>
+    <select id="getHhywImpnoticsInfo" resultType="java.util.HashMap">
+        SELECT
+            hhw.employeename,
+            hhw.totalprice AS amount,
+            e.employeeno
+        FROM
+            hhyw_impnotics hhw
+                LEFT JOIN v_emp e ON hhw.employeeid = e.employeeid
+        WHERE
+            hhw.ImpNoticsId = #{objid}
+    </select>
+    <select id="getHhywImpcontractsInfo" resultType="java.util.HashMap">
+        SELECT
+            hhw.*,
+            hhw.totalprice as amount,
+            e.employeeno,
+            e.employeename
+        FROM
+            hhyw_impcontracts hhw
+                LEFT JOIN v_emp e ON hhw.employeeid = e.employeeid
+        WHERE
+            hhw.impordersid = #{objid}
+    </select>
+    <select id="getHhywWarehousesInfo" resultType="java.util.HashMap">
+        SELECT
+            hhw.*,
+            hhw.RPAmount as amount,
+            e.employeeno,
+            e.employeename
+        FROM
+            hhyw_warehouses hhw
+                LEFT JOIN v_emp e ON hhw.EmployeeId = e.employeeid
+        WHERE
+            hhw.WareHsId = #{objid}
+    </select>
+    <select id="getHhywImpinvSettlesInfo" resultType="java.util.HashMap">
+        SELECT
+            hhw.*,
+            hhw.jsamount as amount,
+            e.employeeno,
+            e.employeename
+        FROM
+            hhyw_impinv_settles hhw
+                LEFT JOIN v_emp e ON hhw.employeeid = e.employeeid
+        WHERE
+            hhw.pkid = #{objid}
+    </select>
+    <select id="getHhywIsinvoicesInfo" resultType="java.util.HashMap">
+        SELECT
+            hhw.*,
+            hhw.TotalPrice as amount,
+            e.employeeno,
+            e.employeename
+        FROM
+            hhyw_isinvoices hhw
+                LEFT JOIN v_emp e ON hhw.EmployeeId = e.employeeid
+        WHERE
+            hhw.docentry = #{objid}
+    </select>
+
+
+</mapper>

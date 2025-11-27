@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpinvSetRecMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into hhyw_impinv_set_rec
+        (
+        settleid,
+
+        settleno,
+
+        rano,
+
+        recmid,
+
+        itemtype,
+
+        issuedate,
+
+        currencycode,
+
+        exchrate,
+
+        amount1,
+
+        amount2,
+
+        remark,
+
+        custno,
+
+        custname,
+
+        flag1,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.settleid},
+
+            #{item.settleno},
+
+            #{item.rano},
+
+            #{item.recmid},
+
+            #{item.itemtype},
+
+            #{item.issuedate},
+
+            #{item.currencycode},
+
+            #{item.exchrate},
+
+            #{item.amount1},
+
+            #{item.amount2},
+
+            #{item.remark},
+
+            #{item.custno},
+
+            #{item.custname},
+
+            #{item.flag1},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

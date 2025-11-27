@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.TMiddlegroundConfigMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into t_middleground_config
+        (
+        empid,
+
+        dataobj,
+
+        visible,
+
+        scope
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.empid},
+
+            #{item.dataobj},
+
+            #{item.visible},
+
+            #{item.scope}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectVoPageV" resultType="org.dromara.system.domain.vo.TMiddlegroundConfigVo">
+        select * from v_t_middleground_config
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+
+
+    </select>
+
+</mapper>

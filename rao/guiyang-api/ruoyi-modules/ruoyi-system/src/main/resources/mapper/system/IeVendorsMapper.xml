@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeVendorsMapper">
+
+    <insert id="saveBatchCom" keyProperty="vendorno" useGeneratedKeys="true">
+        insert into ie_vendors
+        (
+        conamee,
+
+        conamec,
+
+        abbreviation,
+
+        countrye,
+
+        statee,
+
+        citye,
+
+        zipcode,
+
+        phone,
+
+        fax,
+
+        email,
+
+        cotype,
+
+        specialremarks,
+
+        taxno,
+
+        accountno,
+
+        bankname,
+
+        EmployeeId,
+
+        empid,
+
+        WorkingArea
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.conamee},
+
+            #{item.conamec},
+
+            #{item.abbreviation},
+
+            #{item.countrye},
+
+            #{item.statee},
+
+            #{item.citye},
+
+            #{item.zipcode},
+
+            #{item.phone},
+
+            #{item.fax},
+
+            #{item.email},
+
+            #{item.cotype},
+
+            #{item.specialremarks},
+
+            #{item.taxno},
+
+            #{item.accountno},
+
+            #{item.bankname},
+
+            #{item.EmployeeId},
+
+            #{item.empid},
+
+            #{item.WorkingArea}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryPageListV" resultType="org.dromara.system.domain.vo.IeVendorsVo">
+        select  v.* ,
+        (select  MAX(c.sysdate) from ie_vendors_change c where v.vendorno = c.vendorno) as changeNameDate,
+        (SELECT TOP 1 conamec FROM ie_vendors_change c WHERE v.vendorno = c.vendorno ORDER BY c.sysdate DESC) AS changeName,
+        f_get_empinfo(v.EmployeeId,'no') as employeeNo,
+        f_get_empinfo(v.EmployeeId ,'name') as employeeName,
+        e.deptname as deptname
+        from ie_vendors v
+        left join v_emp e on e.employeeid = v.employeeid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+
+    </select>
+    <select id="selectCountByRiskBasedata" resultType="java.lang.Integer">
+        select count(1) from ie_sys_risk_basedata where reftype = 'ZCQY' and COALESCE(useflag,0) = 1 and namec= #{coname}
+    </select>
+    <select id="selectCountByPurchaseOrder" resultType="java.lang.Integer">
+        select count(1) from IE_PurchaseOrderS where VendorNo = #{vendorno}
+    </select>
+    <select id="selectCountByPoinvoiceS" resultType="java.lang.Integer">
+        select count(1) from IE_PoinvoiceS where VendorNo = #{vendorno}
+    </select>
+    <select id="queryPageListByPurchase" resultType="org.dromara.system.domain.vo.IeVendorsVo">
+        select ie_vendors.* ,
+        f_get_empinfo(ie_vendors.EmployeeId,'no') as employeeNo,
+        f_get_empinfo(ie_vendors.empid ,'name') as empidName,
+        f_get_empinfo(ie_vendors.EmployeeId ,'name') as employeeName,
+        e.deptname as deptname
+        from ie_vendors
+        left join v_emp e on e.employeeid = ie_vendors.employeeid
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+            <if test="sd01 != null and sd01 != ''">
+                and ${sd01}
+            </if>
+        </where>
+    </select>
+    <select id="queryVoOne" resultType="org.dromara.system.domain.vo.IeVendorsVo">
+        select v.* ,
+               f_get_empinfo(v.EmployeeId,'no') as employeeNo,
+               f_get_empinfo(v.EmployeeId ,'name') as employeeName,
+               f_get_empinfo(v.empid ,'name') as empidName,
+            e.deptname as deptname
+        from ie_vendors v
+                 left join v_emp e on e.employeeid = v.employeeid
+        where vendorno = #{vendorNo}
+    </select>
+
+</mapper>

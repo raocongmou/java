@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.DataPermissionsOnlyuserMapper">
+
+    <insert id="insertByListAndIgnore" keyProperty="datalist.permissionsuId" useGeneratedKeys="true">
+        insert IGNORE into data_permissions_onlyuser (`user_id`,`company_id`,`project_id`,`dept_id`,`dataobject`)
+        VALUES
+               <foreach separator="," item="item" collection="datalist">
+                   (
+                        #{item.userId,jdbcType=BIGINT},
+                        #{item.companyId,jdbcType=BIGINT},
+                        #{item.projectId,jdbcType=BIGINT},
+                        #{item.deptId,jdbcType=BIGINT},
+                        #{item.dataobject,jdbcType=VARCHAR}
+                   )
+               </foreach>
+    </insert>
+</mapper>

@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywWarehousesMapper">
+
+    <insert id="saveBatchCom" keyProperty="WareHsId" useGeneratedKeys="true">
+        insert into hhyw_warehouses
+            (
+                WareHsId1,
+                WareHsW,
+                WareHsNo,
+                WareHsType,
+                WareHscode,
+                WareHsClss,
+                WareDate,
+                GetDate,
+                RecieveDate,
+                WareLocNo,
+                WareLoc,
+                WareHsNo1,
+                RcvPrt,
+                remark,
+                PurchaseNo,
+                VendorNo,
+                VendorName,
+                CustNo,
+                custname,
+                CurrencyCode,
+                ExchangRt,
+                TransFee,
+                auditStatus,
+                auditdate,
+                auditorid,
+                Custodian,
+                EmployeeId,
+                DeptId,
+                saleperson,
+                AmntRmb,
+                AmntRmbNT,
+                ExpNoticsId,
+                ExpNoticNo,
+                RPAmount,
+                RPDate,
+                RefNo,
+                RRDate,
+                OutType,
+                WareLoc1,
+                CustName1,
+                feepayer,
+                validate,
+                ys_flag,
+                kp_flag,
+                kp_amount,
+                fh_flag,
+                fh_date,
+                transcono,
+                transco,
+                inqnttypiece,
+                recqnttypiece,
+                indate,
+                outdate,
+                storecharge,
+                Incidental,
+                extracharge,
+                Incidentalamt,
+                sotype,
+                printflag,
+                conamejc,
+                empid,
+                shipmemo,
+                rk_flag,
+                currencycode1,
+                objectno,
+                flag1,
+                flag2,
+                flag3,
+                fhtype,
+                objectno3,
+                refno1,
+                ware_entryno,
+                sysdate
+            )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.WareHsId1},
+                #{item.WareHsW},
+                #{item.WareHsNo},
+                #{item.WareHsType},
+                #{item.WareHscode},
+                #{item.WareHsClss},
+                #{item.WareDate},
+                #{item.GetDate},
+                #{item.RecieveDate},
+                #{item.WareLocNo},
+                #{item.WareLoc},
+                #{item.WareHsNo1},
+                #{item.RcvPrt},
+                #{item.remark},
+                #{item.PurchaseNo},
+                #{item.VendorNo},
+                #{item.VendorName},
+                #{item.CustNo},
+                #{item.custname},
+                #{item.CurrencyCode},
+                #{item.ExchangRt},
+                #{item.TransFee},
+                #{item.auditStatus},
+                #{item.auditdate},
+                #{item.auditorid},
+                #{item.Custodian},
+                #{item.EmployeeId},
+                #{item.DeptId},
+                #{item.saleperson},
+                #{item.AmntRmb},
+                #{item.AmntRmbNT},
+                #{item.ExpNoticsId},
+                #{item.ExpNoticNo},
+                #{item.RPAmount},
+                #{item.RPDate},
+                #{item.RefNo},
+                #{item.RRDate},
+                #{item.OutType},
+                #{item.WareLoc1},
+                #{item.CustName1},
+                #{item.feepayer},
+                #{item.validate},
+                #{item.ysFlag},
+                #{item.kpFlag},
+                #{item.kpAmount},
+                #{item.fhFlag},
+                #{item.fhDate},
+                #{item.transcono},
+                #{item.transco},
+                #{item.inqnttypiece},
+                #{item.recqnttypiece},
+                #{item.indate},
+                #{item.outdate},
+                #{item.storecharge},
+                #{item.Incidental},
+                #{item.extracharge},
+                #{item.Incidentalamt},
+                #{item.sotype},
+                #{item.printflag},
+                #{item.conamejc},
+                #{item.empid},
+                #{item.shipmemo},
+                #{item.rkFlag},
+                #{item.currencycode1},
+                #{item.objectno},
+                #{item.flag1},
+                #{item.flag2},
+                #{item.flag3},
+                #{item.fhtype},
+                #{item.objectno3},
+                #{item.refno1},
+                #{item.wareEntryno},
+                #{item.sysdate}
+            )
+        </foreach>
+    </insert>
+    <select id="getImpcontractsList" resultType="org.dromara.system.domain.vo.HhywWarehousesVo">
+        SELECT
+        h.*,
+        m.RecQnttyPiece ,
+        m.OutFQnttyPiece1,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e.emp_level as empLevel,
+        e1.employeename as EmpName,
+        e2.employeename as salepersonname,
+        e3.employeename as custodianName
+        FROM (
+        <include refid="Base_Column_List"/>
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+
+            <if test="whereOr != null and whereOr != ''">
+                and ${whereOr}
+            </if>
+        </where>
+
+        ) h
+        LEFT JOIN hhyw_warehousem m ON m.WareHsId = h.WareHsId
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        LEFT JOIN v_emp e3 ON h.custodian = e3.employeeid
+    </select>
+
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywWarehousesVo">
+        SELECT
+        h.* ,
+        e.employeename as EmployeeName,
+        e.deptname as DeptName,
+        e.employeeno as employeeNo,
+        e.emp_level as empLevel,
+        e1.employeename as EmpName,
+        e2.employeename as salepersonname,
+        e3.employeename as custodianName
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        LEFT JOIN v_emp e ON h.employeeid = e.employeeid
+        LEFT JOIN v_emp e1 ON h.empid = e1.employeeid
+        LEFT JOIN v_emp e2 ON h.saleperson = e2.employeeid
+        LEFT JOIN v_emp e3 ON h.Custodian = e3.employeeid
+        WHERE
+        h.WareHsId = #{WareHsId}
+        and h.tenant_id = #{tenantId}
+    </select>
+
+    <select id="selectImWareOutRefOrder" resultType="org.dromara.system.domain.form.ErpImWareOutRefOrderDto">
+        SELECT
+            expNoticsId,
+            expNoticNo,
+            s.vendorNo,
+            s.WareDate ,
+            s.vendorName,
+            s.deptid,
+            s.employeeId,
+            s.salePerson as salePerson,
+            s.VendorName,
+            s.coNameJc,
+            s.refNo,
+            s.refNo1,
+            s.wareLoc,
+            s.currencyCode,
+            s.wareLocNo,
+            m.pdtId,
+            m.pdtNo1,
+            m.pdtNameC,
+            m.pdtNameE,
+            m.spec,
+            m.uom,
+            m.uom1,
+            m.amountPs,
+            m.recQnttyItem,
+            m.recQnttyPiece,
+            m.impOrderSid ,
+            m.orderNo,
+            m.impNoticSid,
+            m.invoiceNo,
+            m.orderMid,
+            m.impNoticMid,
+            m.originalSid,
+            m.originalId,
+            m.lotNo,
+            m.atr,
+
+            m.unitCost,
+            m.unitCostNt,
+            m.unitCostF1,
+            m.amountFIn1,
+            m.amntRmb,
+            m.amntRmbNt,
+            m.amntRmbIn,
+            m.amntRmbNtIn,
+            m.hsdj,
+            m.bhsdj,
+            m.transferAmountOut,
+            hr3.employeeName,
+            hr3.employeeNo,
+            e1.employeename AS salePersonName,
+            e2.employeename AS empName,
+            deptx.deptName,
+            stock.srk_sl,
+            stock.ckys_sl,
+            stock.ckys_sl1,
+            stock.tradetype,
+            s.empid as empid,
+            (COALESCE(stock.ckys_sl, 0) + COALESCE(stock.ckys_sl1, 0)) AS ckysTotal,
+            (COALESCE(stock.srk_sl, 0) - COALESCE(stock.ckys_sl, 0) - COALESCE(stock.ckys_sl1, 0)) AS remainQty,
+            (
+             COALESCE(stock.srk_sl, 0) -
+            (
+            SELECT COALESCE(SUM(cd2.sck_sl), 0)
+            FROM hhyw_checkout_detail cd2
+            JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+            WHERE cd2.warehsid_i = stock.warehsid
+            AND cd2.warehsmid_i = stock.warehsmid
+            AND wo2.ys_flag = 1
+            AND wo2.WareHsW = '出'
+            )
+            ) AS kckSl,
+        (
+        COALESCE(stock.srk_js, 0) -
+        (
+        SELECT COALESCE(SUM(cd2.sck_js), 0)
+        FROM hhyw_checkout_detail cd2
+        JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+        WHERE cd2.warehsid_i = stock.warehsid
+        AND cd2.warehsmid_i = stock.warehsmid
+        AND wo2.ys_flag = 1
+        AND wo2.WareHsW = '出'
+        )
+        ) AS kckJs
+            FROM hhyw_warehousem m
+                 INNER JOIN hhyw_warehouses s  ON s.WareHsId = m.WareHsId
+                 INNER JOIN hhyw_checkin_stock stock ON stock.warehsid = m.warehsid AND stock.warehsmid = m.warehsmid
+                 left join HR_EmployeeX hr3 on hr3.EmployeeID = s.employeeid
+                 left join HR_DepartmentX deptx on deptx.DeptID = s.deptId
+                 LEFT JOIN v_emp e1 ON s."salePerson" = e1."EmployeeID"
+                 LEFT JOIN v_emp e2 ON stock."empid" = e2."EmployeeID"
+
+
+
+        WHERE s."WareHscode" = '12'  and s.ys_flag = 1
+          and  COALESCE(stock.srk_sl, 0) - COALESCE(stock.ckys_sl, 0) - COALESCE(stock.ckys_sl1, 0) >= 0
+        AND (
+        SELECT COALESCE(SUM(cd2.sck_sl), 0)
+        FROM hhyw_checkout_detail cd2
+        JOIN hhyw_warehouses wo2 ON cd2.warehsid_o = wo2.WareHsId
+        WHERE cd2.warehsid_i = stock.warehsid
+        AND cd2.warehsmid_i = stock.warehsmid
+        AND wo2.ys_flag = 1
+        AND wo2.WareHsW = '出'
+        )  &lt; COALESCE(stock.srk_sl, 0)
+        <if test="bean.expNoticNo != null and bean.expNoticNo != ''">
+            AND m.invoiceNo LIKE CONCAT('%', #{bean.expNoticNo}, '%')
+        </if>
+        <if test="bean.vendorName != null and bean.vendorName != ''">
+            AND (s.vendorName LIKE CONCAT('%', #{bean.vendorName}, '%')
+            OR s.vendorNo LIKE CONCAT('%', #{bean.vendorName}, '%'))
+        </if>
+        <if test="bean.employeeNo != null and bean.employeeNo != ''">
+            AND e2.employeeNo LIKE CONCAT('%', #{bean.employeeNo}, '%')
+        </if>
+        <if test="bean.employeeName != null and bean.employeeName != ''">
+            AND e2.employeename LIKE CONCAT('%', #{bean.employeeName}, '%')
+        </if>
+
+        ORDER BY s.WareDate DESC
+
+    </select>
+
+
+    <sql id="Base_Column_List">
+        select
+            WareHsId,
+            WareHsId1,
+            WareHsW,
+            WareHsNo,
+            WareHsType,
+            WareHscode,
+            WareHsClss,
+            WareDate,
+            GetDate,
+            RecieveDate,
+            WareLocNo,
+            WareLoc,
+            WareHsNo1,
+            RcvPrt,
+            remark,
+            PurchaseNo,
+            VendorNo,
+            VendorName,
+            CustNo,
+            custname,
+            CurrencyCode,
+            ExchangRt,
+            TransFee,
+            auditStatus,
+            auditdate,
+            auditorid,
+            Custodian,
+            EmployeeId,
+            DeptId,
+            saleperson,
+            AmntRmb,
+            AmntRmbNT,
+            ExpNoticsId,
+            ExpNoticNo,
+            RPAmount,
+            RPDate,
+            RefNo,
+            RRDate,
+            OutType,
+            WareLoc1,
+            CustName1,
+            feepayer,
+            validate,
+            ys_flag as ysFlag,
+            kp_flag as kpFlag,
+            kp_amount as kpAmount,
+            fh_flag as fhFlag,
+            fh_date as fhDate,
+            transcono,
+            transco,
+            inqnttypiece,
+            indate,
+            outdate,
+            storecharge,
+            Incidental,
+            extracharge,
+            Incidentalamt,
+            sotype,
+            printflag,
+            conamejc,
+            empid,
+            shipmemo,
+            rk_flag as rkFlag,
+            currencycode1,
+            objectno,
+            flag1,
+            flag2,
+            flag3,
+            fhtype,
+            objectno3,
+            refno1,
+            ware_entryno as wareEntryno,
+            sysdate
+        from
+            hhyw_warehouses
+    </sql>
+
+</mapper>

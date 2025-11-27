@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywImpinvSetPdtMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into hhyw_impinv_set_pdt
+        (
+        settleid,
+
+        settleno,
+
+        pdtid,
+
+        pdtno1,
+
+        pdtname,
+
+        pdtnamee,
+
+        spec,
+
+        uom,
+
+        quantity,
+
+        price,
+
+        amount,
+
+        orderno,
+
+        ordermid,
+
+        remark,
+
+        atr,
+
+        flag1,
+
+        sysdate
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.settleid},
+
+            #{item.settleno},
+
+            #{item.pdtid},
+
+            #{item.pdtno1},
+
+            #{item.pdtname},
+
+            #{item.pdtnamee},
+
+            #{item.spec},
+
+            #{item.uom},
+
+            #{item.quantity},
+
+            #{item.price},
+
+            #{item.amount},
+
+            #{item.orderno},
+
+            #{item.ordermid},
+
+            #{item.remark},
+
+            #{item.atr},
+
+            #{item.flag1},
+
+            #{item.sysdate}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="selectListEx" resultType="org.dromara.system.domain.HhywImpinvSetPdt">
+
+    </select>
+
+</mapper>

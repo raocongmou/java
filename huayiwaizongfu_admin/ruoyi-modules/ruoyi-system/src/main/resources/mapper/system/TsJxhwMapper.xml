@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.TsJxhwMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ts_jxhw
+        (
+        cocode,
+
+        taxno,
+
+        sbym,
+
+        sbpc,
+
+        relno,
+
+        xh,
+
+        invno,
+
+        invmid,
+
+        fpdm,
+
+        fpno,
+
+        poinvno,
+
+        sz,
+
+        pingzfl,
+
+        kpdate,
+
+        gftaxno,
+
+        taxcode,
+
+        taxname,
+
+        unit,
+
+        qty,
+
+        amt,
+
+        sl,
+
+        tsl,
+
+        ts_amt,
+
+        notes,
+
+        zyfp,
+
+        hx_amt,
+
+        gno,
+
+        detailno,
+
+        sbym1
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.cocode},
+
+            #{item.taxno},
+
+            #{item.sbym},
+
+            #{item.sbpc},
+
+            #{item.relno},
+
+            #{item.xh},
+
+            #{item.invno},
+
+            #{item.invmid},
+
+            #{item.fpdm},
+
+            #{item.fpno},
+
+            #{item.poinvno},
+
+            #{item.sz},
+
+            #{item.pingzfl},
+
+            #{item.kpdate},
+
+            #{item.gftaxno},
+
+            #{item.taxcode},
+
+            #{item.taxname},
+
+            #{item.unit},
+
+            #{item.qty},
+
+            #{item.amt},
+
+            #{item.sl},
+
+            #{item.tsl},
+
+            #{item.tsAmt},
+
+            #{item.notes},
+
+            #{item.zyfp},
+
+            #{item.hxAmt},
+
+            #{item.gno},
+
+            #{item.detailno},
+
+            #{item.sbym1}
+
+
+            )
+        </foreach>
+    </insert>
+    <select id="queryDeclarationMatchList" resultType="org.dromara.system.domain.dto.QueryId">
+        select t.* from ( select distinct tsj.pkid from
+        (select tmp.* from ts_ckhw tmp
+        <if test="bo.conamejc != null and bo.conamejc != ''">
+            left join
+            ie_cmpytinfot
+            iec on tmp.cocode = iec.cocode
+        </if>
+
+        <where>
+            <if test="bo.conamejc != null and bo.conamejc != ''">
+                and iec.conamejc = #{bo.conamejc}
+            </if>
+            <if test="bo.exportInvoiceNo != null and bo.exportInvoiceNo != ''">
+                and tmp.invno like '%'+ #{bo.exportInvoiceNo}+'%'
+            </if>
+            <if test="bo.customsDeclaration != null and bo.customsDeclaration != ''">
+                and tmp.bgd like '%'+ #{bo.customsDeclaration}+'%'
+            </if>
+            <if test="bo.sbym != null and bo.sbym != ''">
+                and tmp.sbym = #{bo.sbym}
+            </if>
+            <if test="bo.sbStartDate != null and bo.sbStartDate != ''">
+                and CAST(tmp.sb_date AS DATE) >= #{bo.sbStartDate}
+            </if>
+            <if test="bo.sbEndDate != null and bo.sbEndDate != ''">
+                and CAST(tmp.sb_date AS DATE) &lt;= #{bo.sbEndDate}
+            </if>
+            <if test="bo.sbpc != null and bo.sbpc != ''">
+                and tmp.sbpc = #{bo.sbpc}
+            </if>
+            <if test="bo.relno != null and bo.relno != ''">
+                and tmp.relno like '%'+ #{bo.relno}+'%'
+            </if>
+        </where>
+        ) tsc,
+        ( select * from ts_jxhw tmp1
+        <where>
+            <if test="bo.poinvno != null and bo.poinvno != ''">
+                and tmp1.poinvno like '%'+ #{bo.poinvno} +'%'
+            </if>
+            <if test="bo.exportInvoiceNo != null and bo.exportInvoiceNo != ''">
+                and tmp1.invno like '%'+ #{bo.exportInvoiceNo} +'%'
+            </if>
+        </where>
+        ) tsj
+        where tsc.invno = tsj.invno and tsc.sbym = tsj.sbym and tsc.sbpc = tsj.sbpc
+        ) t
+
+    </select>
+
+</mapper>

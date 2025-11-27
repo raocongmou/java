@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.WebProductsMapper">
+
+    <insert id="saveBatchCom" keyProperty="productsId" useGeneratedKeys="true">
+        insert into web_products
+        (
+        productName,
+
+        categoryId,
+
+        imageUrl,
+
+        companyId,
+
+        createTime
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.productName},
+
+            #{item.categoryId},
+
+            #{item.imageUrl},
+
+            #{item.companyId},
+
+            #{item.createTime}
+
+
+            )
+        </foreach>
+    </insert>
+
+
+    <select id="selectByCategory" resultType="org.dromara.system.domain.WebProducts">
+        SELECT
+            productsId,
+            productName,
+            categoryId,
+            imageUrl,
+            companyId,
+            createTime,
+            order_num
+        FROM web_products
+        WHERE categoryId = #{categoryId}
+    </select>
+    <select id="selectVoPageEx" resultType="org.dromara.system.domain.vo.WebProductsVo">
+        SELECT
+            p.productsId,
+            p.productName,
+            p.categoryId,
+            p.imageUrl,
+            p.companyId,
+            p.createTime,
+            p.order_num,
+            p.status,
+
+            c.companyName,
+            c.logoUrl,
+            c.address AS companyAddress,
+            c.phone AS companyPhone,
+            c.email AS companyEmail,
+            c.website AS companyWebsite,
+            c.longitude AS companyLongitude,
+            c.latitude AS companyLatitude,
+            c.description AS description,
+
+            cat.category_Name
+
+        FROM web_products p
+                 LEFT JOIN web_company c ON p.companyId = c.companyId
+                 LEFT JOIN web_category cat ON p.categoryId = cat.category_id
+        <where>
+            <if test="ew.sqlSegment != null and ew.sqlSegment != ''">
+                and ${ew.sqlSegment}
+            </if>
+        </where>
+    </select>
+    <select id="selectVoByIdEx" resultType="org.dromara.system.domain.vo.WebProductsVo">
+        SELECT
+            p.productsId,
+            p.productName,
+            p.categoryId,
+            p.imageUrl,
+            p.companyId,
+            p.createTime,
+            p.order_num,
+            p.status,
+
+            c.companyName,
+            c.logoUrl,
+            c.address AS companyAddress,
+            c.phone AS companyPhone,
+            c.email AS companyEmail,
+            c.website AS companyWebsite,
+            c.longitude AS companyLongitude,
+            c.latitude AS companyLatitude,
+            c.description AS description,
+
+            cat.category_Name
+
+        FROM web_products p
+                 LEFT JOIN web_company c ON p.companyId = c.companyId
+                 LEFT JOIN web_category cat ON p.categoryId = cat.category_id
+        WHERE p.productsId = #{productsId}
+            LIMIT 1
+    </select>
+
+</mapper>

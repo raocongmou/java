@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.DataPermissionsMapper">
+
+    <select id="queryListByCondition" resultType="HashMap">
+        select permissions_id,
+        user_id,
+        datarole_id,
+        dataobject,
+        type,
+        company_id,
+        project_id,
+        dept_id
+        from data_permissions
+        <where>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="dataobject != null and dataobject != ''">
+                and dataobject = #{dataobject}
+            </if>
+            <if test="dataRoleIds!= null and dataRoleIds.size() > 0">
+                and datarole_id in
+                <foreach collection="dataRoleIds" item="dataRoleId" open="(" close=")" separator=",">
+                    #{dataRoleId}
+                </foreach>
+            </if>
+        </where>
+    </select>
+</mapper>

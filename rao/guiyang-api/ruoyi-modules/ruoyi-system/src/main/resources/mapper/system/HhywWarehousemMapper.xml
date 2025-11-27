@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.HhywWarehousemMapper">
+
+    <insert id="saveBatchCom" keyProperty="WareHsMId" useGeneratedKeys="true">
+        INSERT INTO hhyw_warehousem
+        (
+            WareHsId,
+            PdtId,
+            pdtno1,
+            PdtNamec,
+            LotNo,
+            spec,
+            Amountps,
+            UOM,
+            UOM1,
+            UnitCost,
+            UnitCostNT,
+            InQnttyItem,
+            InQnttypiece,
+            AmntrmbIn,
+            AmntrmbntIn,
+            RecQnttyItem,
+            RecQnttyPiece,
+            Amountrmb,
+            Amountrmbnt,
+            OutQnttyItem1,
+            OutQnttyPiece1,
+            OutFQnttyItem1,
+            OutFQnttyPiece1,
+            AmntRMB1,
+            AmntRMBNT1,
+            Volume,
+            GrossWeight,
+            WareLocNo,
+            remark,
+            DTRA,
+            DTRC,
+            UnitCostF1,
+            AmountFIn1,
+            Taxamount,
+            VendorNo,
+            CoNameC,
+            ATRAmount,
+            TRCAmount,
+            TRCSAmount,
+            amntrmb,
+            amntrmbnt,
+            wareloc,
+            originalid,
+            transferamountout,
+            objectno,
+            impordersid,
+            orderno,
+            impnoticsid,
+            invoiceno,
+            ordermid,
+            impnoticmid,
+            empid,
+            warehscode,
+            uomrate,
+            ys_flag,
+            pdtnamee,
+            trcst,
+            trc,
+            atr,
+            othertaxrate,
+            othertaxamount,
+            paytaxamount,
+            kp_flag,
+            ys_date,
+            hsdj,
+            bhsdj,
+            warehsno,
+            isno,
+            ismid,
+            originalsid,
+            sotype,
+            conamejc,
+            deptid,
+            currencycode,
+            ws_amount,
+            flag1,
+            ismid1,
+            tradetype,
+            originalcountry,
+            pmanufactory,
+            packageno,
+            ticketno,
+            source_objectno,
+            source_objid,
+            source_objno,
+            source_objmid,
+            sysdate
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+        (
+            #{item.WareHsId},
+            #{item.PdtId},
+            #{item.pdtno1},
+            #{item.PdtNamec},
+            #{item.LotNo},
+            #{item.spec},
+            #{item.Amountps},
+            #{item.UOM},
+            #{item.UOM1},
+            #{item.UnitCost},
+            #{item.UnitCostNT},
+            #{item.InQnttyItem},
+            #{item.InQnttypiece},
+            #{item.AmntrmbIn},
+            #{item.AmntrmbntIn},
+            #{item.RecQnttyItem},
+            #{item.RecQnttyPiece},
+            #{item.Amountrmb},
+            #{item.Amountrmbnt},
+            #{item.OutQnttyItem1},
+            #{item.OutQnttyPiece1},
+            #{item.OutFQnttyItem1},
+            #{item.OutFQnttyPiece1},
+            #{item.AmntRMB1},
+            #{item.AmntRMBNT1},
+            #{item.Volume},
+            #{item.GrossWeight},
+            #{item.WareLocNo},
+            #{item.remark},
+            #{item.DTRA},
+            #{item.DTRC},
+            #{item.UnitCostF1},
+            #{item.AmountFIn1},
+            #{item.Taxamount},
+            #{item.VendorNo},
+            #{item.CoNameC},
+            #{item.ATRAmount},
+            #{item.TRCAmount},
+            #{item.TRCSAmount},
+            #{item.amntrmb},
+            #{item.amntrmbnt},
+            #{item.wareloc},
+            #{item.originalid},
+            #{item.transferamountout},
+            #{item.objectno},
+            #{item.impordersid},
+            #{item.orderno},
+            #{item.impnoticsid},
+            #{item.invoiceno},
+            #{item.ordermid},
+            #{item.impnoticmid},
+            #{item.empid},
+            #{item.warehscode},
+            #{item.uomrate},
+            #{item.ysFlag},
+            #{item.pdtnamee},
+            #{item.trcst},
+            #{item.trc},
+            #{item.atr},
+            #{item.othertaxrate},
+            #{item.othertaxamount},
+            #{item.paytaxamount},
+            #{item.kpFlag},
+            #{item.ysDate},
+            #{item.hsdj},
+            #{item.bhsdj},
+            #{item.warehsno},
+            #{item.isno},
+            #{item.ismid},
+            LASTVAL(),
+            #{item.sotype},
+            #{item.conamejc},
+            #{item.deptid},
+            #{item.currencycode},
+            #{item.wsAmount},
+            #{item.flag1},
+            #{item.ismid1},
+            #{item.tradetype},
+            #{item.originalcountry},
+            #{item.pmanufactory},
+            #{item.packageno},
+            #{item.ticketno},
+            #{item.sourceObjectno},
+            #{item.sourceObjid},
+            #{item.sourceObjno},
+            #{item.sourceObjmid},
+            #{item.sysdate}
+        )
+        </foreach>
+    </insert>
+    <select id="sumHistoryOutGroupByOriginal" resultType="java.util.Map">
+        SELECT
+            CONCAT(cd.warehsmid_i, '_', cd.warehsid_i) AS key,
+        SUM(cd.sck_sl) AS qty,
+        SUM(cd.sck_js) AS piece
+        FROM hhyw_checkout_detail cd
+            JOIN hhyw_warehouses wo ON cd.warehsid_o = wo.WareHsId
+        WHERE cd.ys_flag = 1
+          AND cd.warehsid_i IS NOT NULL
+          AND cd.warehsmid_i IS NOT NULL
+          AND wo.WareHsW = '出'
+        GROUP BY cd.warehsmid_i, cd.warehsid_i
+    </select>
+
+
+    <select id="selectDetail" resultType="org.dromara.system.domain.vo.HhywWarehousemVo">
+        SELECT
+        h.*
+        FROM (
+        <include refid="Base_Column_List"/>
+        ) h
+        WHERE
+        h.WareHsMId = #{WareHsMId}
+    </select>
+
+    <select id="getDetailByImpordersid" resultType="org.dromara.system.domain.vo.HhywWarehousemVo">
+        SELECT
+            wm.*,
+
+            c.pkid AS spkid,
+            w.Custodian,
+            w.Incidental
+        FROM hhyw_warehousem wm
+                 LEFT JOIN hhyw_checkin_stock c ON wm.WareHsMId = c.originalid
+                 LEFT JOIN hhyw_warehouses w ON wm.WareHsId = w.WareHsId
+        left join v_emp e ON w.Custodian = e.employeeid
+        WHERE wm.WareHsId = #{WareHsId}
+    </select>
+
+    <select id="getDetailByImpordersid2" resultType="org.dromara.system.domain.vo.HhywWarehousemVo">
+        SELECT
+            wm.*,
+            c.pkid AS spkid
+        FROM hhyw_warehousem wm
+                 LEFT JOIN hhyw_checkout_detail c ON wm.WareHsMId = c.originalsid
+        WHERE wm.WareHsId = #{WareHsId}
+        </select>
+
+
+    <select id="sumHistoryInQtyByImpNoticMid" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(m.RecQnttyPiece), 0)
+        FROM hhyw_warehousem m
+                 JOIN hhyw_warehouses s ON m.WareHsId = s.WareHsId
+        WHERE m.ImpNoticMid = #{impnoticmid}
+          AND s.WareHsType = 1
+          AND m.WareHsId != #{wareHsId}
+    </select>
+
+
+    <select id="selectByWareHsIds" resultType="org.dromara.system.domain.bo.HhywWarehousemBo">
+        SELECT *
+        FROM hhyw_warehousem
+        WHERE warehsid IN
+        <foreach collection="wareHsIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="sumHistoryInQtyExcludeCurrent" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(m.RecQnttyPiece), 0)
+        FROM hhyw_warehousem m
+                 JOIN hhyw_warehouses s ON m.WareHsId = s.WareHsId
+        WHERE m.ImpNoticMid = #{impnoticmid}
+          AND s.WareHsType = 1
+          AND m.WareHsId != #{excludeWareHsId}
+    </select>
+    <select id="sumHistoryInQtyExcludeWareHsIds" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(m.RecQnttyPiece), 0)
+        FROM hhyw_warehousem m
+        INNER JOIN hhyw_warehouses s ON s.WareHsId = m.WareHsId
+        WHERE m.ImpNoticMid = #{impnoticmid}
+        AND s.WareHsType = 1
+        <if test="excludeWareHsIds != null and excludeWareHsIds.size > 0">
+            AND s.WareHsId NOT IN
+            <foreach collection="excludeWareHsIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+    <select id="sumHistoryOutQtyByOriginalId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(m.inqnttypiece), 0)
+        FROM hhyw_warehousem m
+        LEFT JOIN hhyw_warehouses h ON m.warehsid = h.warehsid
+        WHERE m.originalid = #{originalid}
+        AND h.warehsw = '出'
+        <if test="excludeId != null">
+            AND m.warehsmid != #{excludeId}
+        </if>
+    </select>
+
+    <select id="sumHistoryInQty" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(RecQnttyPiece), 0)
+        FROM hhyw_warehousem
+        WHERE ordermid = #{ordermid}
+        AND pdtid = #{pdtid}
+        AND impnoticmid = #{impnoticmid}
+        <if test="excludeId != null">
+            AND WareHsMId != #{excludeId}
+        </if>
+    </select>
+    <select id="sumHistoryOutItemByOriginalId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(m.inqnttyitem), 0)
+        FROM hhyw_warehousem m
+        LEFT JOIN hhyw_warehouses h ON m.warehsid = h.warehsid
+        WHERE m.originalid = #{originalid}
+        AND h.warehsw = '出'
+        <if test="excludeId != null">
+            AND m.warehsmid != #{excludeId}
+        </if>
+    </select>
+    <select id="sumHistoryOutQtyOnly" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(OutFQnttyPiece1), 0)
+        FROM hhyw_warehouse_flow_trace
+        WHERE warehsid_i = #{warehsid_i}
+          AND warehsmid_i = #{warehsmid_i}
+    </select>
+
+    <sql id="Base_Column_List">
+        select
+            WareHsMId,
+            WareHsId,
+            PdtId,
+            pdtno1,
+            PdtNamec,
+            LotNo,
+            spec,
+            Amountps,
+            UOM,
+            UOM1,
+            UnitCost,
+            UnitCostNT,
+            InQnttyItem,
+            InQnttypiece,
+            AmntrmbIn,
+            AmntrmbntIn,
+            RecQnttyItem,
+            RecQnttyPiece,
+            Amountrmb,
+            Amountrmbnt,
+            OutQnttyItem1,
+            OutQnttyPiece1,
+            OutFQnttyItem1,
+            OutFQnttyPiece1,
+            AmntRMB1,
+            AmntRMBNT1,
+            Volume,
+            GrossWeight,
+            WareLocNo,
+            remark,
+            DTRA,
+            DTRC,
+            UnitCostF1,
+            AmountFIn1,
+            Taxamount,
+            VendorNo,
+            CoNameC,
+            ATRAmount,
+            TRCAmount,
+            TRCSAmount,
+            amntrmb,
+            amntrmbnt,
+            wareloc,
+            originalid,
+            transferamountout,
+            objectno,
+            impordersid,
+            orderno,
+            impnoticsid,
+            invoiceno,
+            ordermid,
+            impnoticmid,
+            empid,
+            warehscode,
+            uomrate,
+            ys_flag as ysFlag,
+            pdtnamee,
+            trcst,
+            trc,
+            atr,
+            othertaxrate,
+            othertaxamount,
+            paytaxamount,
+            kp_flag as kpFlag,
+            ys_date as ysDate,
+            hsdj,
+            bhsdj,
+            warehsno,
+            isno,
+            ismid,
+            originalsid,
+            sotype,
+            conamejc,
+            deptid,
+            currencycode,
+            ws_amount as wsAmount,
+            flag1,
+            ismid1,
+            tradetype,
+            originalcountry,
+            pmanufactory,
+            packageno,
+            ticketno,
+            source_objectno as sourceObjectno,
+            source_objid as sourceObjid,
+            source_objno as sourceObjno,
+            source_objmid as sourceObjmid,
+            sysdate
+        from
+            hhyw_warehousem
+    </sql>
+
+</mapper>

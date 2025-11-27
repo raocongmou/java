@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.PubStatexMapper">
+
+    <insert id="saveBatchCom" keyProperty="StateID" useGeneratedKeys="true">
+        insert into Pub_StateX
+        (
+        StateName,
+
+        statenameE,
+
+        CountryID,
+
+        ContinentID,
+
+        Statecode,
+
+        remark
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.StateName},
+
+            #{item.statenameE},
+
+            #{item.CountryID},
+
+            #{item.ContinentID},
+
+            #{item.Statecode},
+
+            #{item.remark}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

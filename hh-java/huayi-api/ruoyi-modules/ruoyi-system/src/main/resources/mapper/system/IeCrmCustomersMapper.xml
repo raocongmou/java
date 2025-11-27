@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeCrmCustomersMapper">
+
+    <insert id="saveBatchCom" keyProperty="pkid" useGeneratedKeys="true">
+        insert into ie_crm_customers
+        (
+        custno,
+
+        abbr,
+
+        conamec,
+
+        conamee,
+
+        employeeid,
+
+        source,
+
+        registerdate,
+
+        empid,
+
+        status,
+
+        tradetype,
+
+        region,
+
+        country,
+
+        city,
+
+        addr,
+
+        zipcode,
+
+        phone,
+
+        fax,
+
+        website,
+
+        email,
+
+        businessscope,
+
+        marketcoverage,
+
+        registercapital,
+
+        businesslicense,
+
+        taxregistration,
+
+        annualsales,
+
+        annualpurchase,
+
+        marketchannel,
+
+        marketposition,
+
+        qualityrequirement,
+
+        competitor,
+
+        majorcustomers,
+
+        majorvendor,
+
+        otherequire,
+
+        memo,
+
+        contacts,
+
+        duty,
+
+        validdate,
+
+        conamejc,
+
+        empno,
+
+        prepay,
+
+        prereport,
+
+        offenline
+
+        )
+
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.custno},
+
+            #{item.abbr},
+
+            #{item.conamec},
+
+            #{item.conamee},
+
+            #{item.employeeid},
+
+            #{item.source},
+
+            #{item.registerdate},
+
+            #{item.empid},
+
+            #{item.status},
+
+            #{item.tradetype},
+
+            #{item.region},
+
+            #{item.country},
+
+            #{item.city},
+
+            #{item.addr},
+
+            #{item.zipcode},
+
+            #{item.phone},
+
+            #{item.fax},
+
+            #{item.website},
+
+            #{item.email},
+
+            #{item.businessscope},
+
+            #{item.marketcoverage},
+
+            #{item.registercapital},
+
+            #{item.businesslicense},
+
+            #{item.taxregistration},
+
+            #{item.annualsales},
+
+            #{item.annualpurchase},
+
+            #{item.marketchannel},
+
+            #{item.marketposition},
+
+            #{item.qualityrequirement},
+
+            #{item.competitor},
+
+            #{item.majorcustomers},
+
+            #{item.majorvendor},
+
+            #{item.otherequire},
+
+            #{item.memo},
+
+            #{item.contacts},
+
+            #{item.duty},
+
+            #{item.validdate},
+
+            #{item.conamejc},
+
+            #{item.empno},
+
+            #{item.prepay},
+
+            #{item.prereport},
+
+            #{item.offenline}
+
+
+            )
+        </foreach>
+    </insert>
+
+</mapper>

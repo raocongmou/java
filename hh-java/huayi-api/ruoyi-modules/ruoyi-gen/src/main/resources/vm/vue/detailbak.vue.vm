@@ -1,0 +1,321 @@
+<template>
+    <div class="p-2">
+        <div class="detail-buttons-card">
+            <el-card  shadow="never">
+                <div class="flex-space-between">
+                    <div>
+                        <el-button :loading="buttonLoading" type="primary" @click="submitForm">保 存</el-button>
+                        <el-button v-if="isEdit && !form.auditstatus" :loading="approvalLoading" type="warning"
+                                   @click="handleSubmitapproval">提交审批
+                        </el-button>
+                        <el-button type="success">【单一窗口】申报</el-button>
+                        <el-button type="success">常用单据打印</el-button>
+                        <el-button type="success">一键打印</el-button>
+                        <el-button type="danger" @click="handleDel()">删 单</el-button>
+
+                    </div>
+                    <el-button @click="cancel()">返回</el-button>
+                </div>
+            </el-card>
+        </div>
+
+        <el-card ref="formCardRef" shadow="never" class="form-card mb-[10px]" style="overflow-y: auto">
+            <el-form ref="${businessName}FormRef" :model="form" :rules="rules" :show-message="false" label-width="98px" :inline="true">
+
+                #foreach($column in $columns)
+                    #set($field=$column.javaField)
+                    #if(($column.insert || $column.edit) && !$column.pk)
+                        #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                        #if($parentheseIndex != -1)
+                            #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                        #else
+                            #set($comment=$column.columnComment)
+                        #end
+                        #set($dictType=$column.dictType)
+                        #if($column.htmlType == "input")
+                            <el-form-item label="${comment}" prop="${column.javaField}">
+                                <el-input v-model="form.${column.javaField}" placeholder="请输入${comment}" />
+                            </el-form-item>
+                        #elseif($column.htmlType == "imageUpload")
+                            <el-form-item label="${comment}" prop="${field}">
+                                <image-upload v-model="form.${field}"/>
+                            </el-form-item>
+                        #elseif($column.htmlType == "fileUpload")
+                            <el-form-item label="${comment}" prop="${field}">
+                                <file-upload v-model="form.${field}"/>
+                            </el-form-item>
+                        #elseif($column.htmlType == "editor")
+                            <el-form-item label="${comment}">
+                                <editor v-model="form.${field}" :min-height="192"/>
+                            </el-form-item>
+                        #elseif($column.htmlType == "select" && "" != $dictType)
+                            <el-form-item label="${comment}" prop="${column.javaField}">
+                                <el-select v-model="form.${column.javaField}" placeholder="请选择${comment}">
+                                    <el-option v-for="dict in ${dictType}" :key="dict.value" :label="dict.label"
+                                        #if($column.javaType == "Integer" || $column.javaType == "Long")
+                                               :value="parseInt(dict.value)"
+                                        #else
+                                               :value="dict.value"
+                                        #end
+                                    ></el-option>
+                                </el-select>
+                            </el-form-item>
+
+                        #elseif(($column.htmlType == "select") && $dictType)
+                            <el-form-item label="${comment}" prop="${column.javaField}">
+                                <el-select v-model="form.${column.javaField}" placeholder="请选择${comment}">
+                                    <el-option label="请选择字典生成" value="" />
+                                </el-select>
+                            </el-form-item>
+                        #elseif($column.htmlType == "datetime" && $column.queryType != "BETWEEN")
+
+                            <el-form-item label="${comment}" prop="${column.javaField}">
+                                <el-date-picker v-model="form.${column.javaField}" clearable type="datetime" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择${comment}">
+                                </el-date-picker>
+                            </el-form-item>
+                        #elseif($column.htmlType == "checkbox" && "" != $dictType)
+                            <el-form-item label="${comment}" prop="${field}">
+                                <el-checkbox-group v-model="form.${field}">
+                                    <el-checkbox
+                                        v-for="dict in ${dictType}"
+                                        :key="dict.value"
+                                        :label="dict.value">
+                                        {{dict.label}}
+                                    </el-checkbox>
+                                </el-checkbox-group>
+                            </el-form-item>
+                        #elseif($column.htmlType == "checkbox" && $dictType)
+                            <el-form-item label="${comment}" prop="${field}">
+                                <el-checkbox-group v-model="form.${field}">
+                                    <el-checkbox>请选择字典生成</el-checkbox>
+                                </el-checkbox-group>
+                            </el-form-item>
+                        #elseif($column.htmlType == "radio" && "" != $dictType)
+                            <el-form-item label="${comment}" prop="${field}">
+                                <el-radio-group v-model="form.${field}">
+                                    <el-radio
+                                        v-for="dict in ${dictType}"
+                                        :key="dict.value"
+                                        #if($column.javaType == "Integer" || $column.javaType == "Long")
+                                        :value="parseInt(dict.value)"
+                                        #else
+                                        :value="dict.value"
+                                        #end
+                                    >{{dict.label}}</el-radio>
+                                </el-radio-group>
+                            </el-form-item>
+
+                        #elseif($column.htmlType == "radio" && $dictType)
+                            <el-form-item label="${comment}" prop="${field}">
+                                <el-radio-group v-model="form.${field}">
+                                    <el-radio value="1">请选择字典生成</el-radio>
+                                </el-radio-group>
+                            </el-form-item>
+                        #elseif($column.htmlType == "datetime")
+                            <el-form-item label="${comment}" prop="${field}">
+                                <el-date-picker clearable
+                                                v-model="form.${field}"
+                                                type="datetime"
+                                                value-format="YYYY-MM-DD HH:mm:ss"
+                                                placeholder="请选择${comment}">
+                                </el-date-picker>
+                            </el-form-item>
+                        #elseif($column.htmlType == "textarea")
+                            <el-form-item label="${comment}" prop="${field}">
+                                <el-input v-model="form.${field}" type="textarea" placeholder="请输入内容" />
+                            </el-form-item>
+                        #end
+                    #end
+                #end
+
+            </el-form>
+        </el-card>
+        <el-card v-if="isEdit" shadow="hover" class="detail-table">
+            <el-tabs v-model="tabActive">
+                <el-tab-pane label="明细表" name="details">
+                    <main-table ref="${businessName}MainTableRef" :${pkColumn.columnName}="${pkColumn.columnName}" :payno="payno" :tableHeight="tableHeight" />
+                </el-tab-pane>
+                <el-tab-pane label="附件" name="attachments">
+                    <files ref="${businessName}FilesRef" :${pkColumn.columnName}="${pkColumn.columnName}" :tableHeight="tableHeight" :objectno="请写入对应模块的编号" />
+                </el-tab-pane>
+            </el-tabs>
+        </el-card>
+    </div>
+</template>
+
+<script setup lang="ts" name="${businessName}Detail">
+    import { get${BusinessName}, del${BusinessName}, add${BusinessName}, update${BusinessName}, submitapproval } from '@/api/${moduleName}/${businessName}';
+    import { ${BusinessName}VO, ${BusinessName}Query, ${BusinessName}Form } from '@/api/${moduleName}/${businessName}/types';
+    import mainTable from './components/mainTable.vue';
+    import files from '@/components/Attachment/index.vue';
+    import { cancelProcessApply } from '@/api/workflow/processInstance';
+    import useTableHeight from '@/hooks/useTableHeight';
+
+    const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+        #if(${dicts} != '')
+            #set($dictsNoSymbol=$dicts.replace("'", ""))
+        const { ${dictsNoSymbol} } = toRefs<any>(proxy?.useDict(${dicts}));
+        #end
+
+    const buttonLoading = ref(false);
+    const approvalLoading = ref(false);
+    const cancelApprovalLoading = ref(false);
+    const loading = ref(true);
+    const ids = ref<Array<string | number>>([]);
+
+    const ${businessName}FormRef = ref<ElFormInstance>();
+    const ${businessName}MainTableRef = ref<ElFormInstance>();
+    const ${businessName}FilesRef = ref<ElFormInstance>();
+    const tabActive = ref('details');
+    const { tableHeight } = useTableHeight(${businessName}FormRef, 290);
+
+    const initFormData: ${BusinessName}Form = {
+        #foreach($column in $columns)
+                ${column.javaField}: undefined,
+        #end
+    };
+    const data = reactive<PageData<${BusinessName}Form, ${BusinessName}Query>>({
+        form: { ...initFormData },
+        queryParams: {
+            pageNum: 1,
+            pageSize: 10,
+            #foreach($column in $columns)
+                #if($column.javaField == "create_time")
+                    orderByColumn: 'create_time',
+                    isAsc: 'desc',
+
+                #elseif($column.htmlType != "datetime" || $column.queryType != "BETWEEN")
+                        ${column.javaField}: undefined,
+                #end
+            #end
+            params: {
+                #foreach ($column in $columns)
+                    #if($column.query)
+                        #if($column.htmlType == "datetime" && $column.queryType == "BETWEEN")
+                                $column.javaField: undefined#if($foreach.count != $columns.size()),#end
+                        #end
+                    #end
+                #end
+            }
+        },
+        rules: {
+            #foreach ($column in $columns)
+                #if($column.insert || $column.edit)
+                    #if($column.required)
+                        #set($parentheseIndex=$column.columnComment.indexOf("（"))
+                        #if($parentheseIndex != -1)
+                            #set($comment=$column.columnComment.substring(0, $parentheseIndex))
+                        #else
+                            #set($comment=$column.columnComment)
+                        #end
+                            $column.javaField: [
+                            { required: true, message: "$comment不能为空", trigger: #if($column.htmlType == "select" || $column.htmlType == "radio")"change"#else"blur"#end }
+                        ]#if($foreach.count != $columns.size()),#end
+                    #end
+                #end
+            #end
+        }
+    });
+    let isEdit = ref(false);
+    let ${pkColumn.columnName} = ref<number | string>();
+    // todo 这里需要自己添加对应表的单据号字段
+    //let payno = ref('');
+
+    const { queryParams, form, rules } = toRefs(data);
+
+    /** 查询${functionName}详情 */
+    const getList = async () => {
+        loading.value = true;
+        const id = proxy.#[[$route]]#.query.id;
+        const res = await get${BusinessName}(id);
+        loading.value = false;
+        Object.assign(form.value, res.data);
+        ${pkColumn.columnName}.value = res.data.${pkColumn.columnName};
+        // todo 这里需要自己添加对应表的单据号字段
+        //payno.value = res.data.payno;
+        isEdit.value = true;
+    };
+
+    /** 取消按钮 */
+    const cancel = () => {
+        reset();
+        proxy?.$tab.closePage();
+    };
+
+    /** 表单重置 */
+    const reset = () => {
+        form.value = { ...initFormData };
+            ${businessName}FormRef.value?.resetFields();
+    };
+
+    /** 修改按钮操作 */
+    const handleUpdate = async (row?: ${BusinessName}VO) => {
+        reset();
+        const _${pkColumn.columnName} = row?.${pkColumn.columnName} || ids.value[0];
+        const res = await get${BusinessName}(_${pkColumn.columnName});
+        Object.assign(form.value, res.data);
+        isEdit.value = true;
+
+            ${businessName}MainTableRef.value?.getList();
+            ${businessName}FilesRef.value?.getList();
+    };
+
+    /** 保存按钮 */
+    const submitForm = () => {
+            ${businessName}FormRef.value?.validate(async (valid: boolean) => {
+            for (let key in data.rules) {
+                if (data.rules[key][0].required && !form.value[key]) {
+                    proxy?.#[[$modal]]#.msgError(data.rules[key][0].message);
+                    return;
+                }
+            }
+            if (valid) {
+                buttonLoading.value = true;
+                if (form.value.${pkColumn.columnName}) {
+                    await update${BusinessName}(form.value)
+                        .then((res) => {
+                            let obj = { ${pkColumn.columnName}: form.value.${pkColumn.columnName} };
+                            handleUpdate(obj);
+                        })
+                        .finally(() => (buttonLoading.value = false));
+                } else {
+                    await add${BusinessName}(form.value)
+                        .then((res) => {
+                            let obj = { ${pkColumn.columnName}: res.data.${pkColumn.columnName} };
+                            handleUpdate(obj);
+                        })
+                        .finally(() => (buttonLoading.value = false));
+                }
+                proxy?.#[[$modal]]#.msgSuccess('操作成功');
+            }
+        });
+    };
+
+    /** 提交审批 */
+    const handleSubmitapproval = async () => {
+        await proxy?.#[[$modal]]#.confirm('是否确认提交审批？');
+        approvalLoading.value = true;
+        let data = {};
+        await submitapproval(data).finally(() => {
+            proxy?.#[[$modal]]#.msgSuccess('操作成功');
+            approvalLoading.value = false;
+            form.value.auditstatus = 'waiting';
+        });
+        // await getList();
+    };
+
+    /** 撤销审批 */
+    const handleCancelapproval = async () => {
+        await proxy?.#[[$modal]]#.confirm('是否确认撤销当前单据？');
+        cancelApprovalLoading.value = true;
+        await cancelProcessApply(form.value.${pkColumn.columnName}).finally(() => (cancelApprovalLoading.value = false));
+        proxy?.#[[$modal]]#.msgSuccess('撤销成功');
+        // await getList();
+    };
+
+    onMounted(() => {
+        if (proxy.#[[$route]]#.query.editType === 'edit') {
+            getList();
+        }
+    });
+</script>

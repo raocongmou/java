@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.IeForeignlistsMapper">
+
+    <resultMap id="BaseResultMap" type="org.dromara.system.domain.IeForeignlists">
+            <id property="frgnarcno" column="FrgnARCNo" jdbcType="CHAR"/>
+            <result property="invoiceno" column="InvoiceNo" jdbcType="CHAR"/>
+            <result property="ordersid" column="OrdersId" jdbcType="INTEGER"/>
+            <result property="amount1" column="Amount1" jdbcType="NUMERIC"/>
+            <result property="getdate" column="Getdate" jdbcType="TIMESTAMP"/>
+            <result property="userdate" column="Userdate" jdbcType="TIMESTAMP"/>
+            <result property="manager" column="Manager" jdbcType="INTEGER"/>
+            <result property="arcmanager" column="ARCmanager" jdbcType="INTEGER"/>
+            <result property="deptid" column="Deptid" jdbcType="INTEGER"/>
+            <result property="groupid" column="Groupid" jdbcType="INTEGER"/>
+            <result property="employeeid" column="Employeeid" jdbcType="INTEGER"/>
+            <result property="comfirm" column="Comfirm" jdbcType="CHAR"/>
+            <result property="status" column="Status" jdbcType="CHAR"/>
+            <result property="remark" column="remark" jdbcType="VARCHAR"/>
+            <result property="controla" column="Controla" jdbcType="CHAR"/>
+            <result property="controlb" column="Controlb" jdbcType="CHAR"/>
+            <result property="overduedate" column="Overduedate" jdbcType="TIMESTAMP"/>
+            <result property="frgntype" column="FrgnType" jdbcType="CHAR"/>
+            <result property="frgncfm" column="FrgnCFM" jdbcType="TINYINT"/>
+            <result property="collflag" column="Collflag" jdbcType="CHAR"/>
+            <result property="fgid" column="FGID" jdbcType="INTEGER"/>
+            <result property="exptport" column="Exptport" jdbcType="CHAR"/>
+            <result property="currencycode" column="CurrencyCode" jdbcType="CHAR"/>
+            <result property="exchrate" column="ExchRate" jdbcType="NUMERIC"/>
+            <result property="stateamount" column="StateAmount" jdbcType="NUMERIC"/>
+            <result property="retractdate" column="Retractdate" jdbcType="TIMESTAMP"/>
+            <result property="overdueday" column="OverdueDay" jdbcType="INTEGER"/>
+            <result property="refno1" column="refno1" jdbcType="CHAR"/>
+            <result property="refno" column="refno" jdbcType="CHAR"/>
+            <result property="customno" column="CustomNo" jdbcType="CHAR"/>
+            <result property="conamejc" column="Conamejc" jdbcType="CHAR"/>
+            <result property="syd" column="syd" jdbcType="CHAR"/>
+            <result property="hzbdate" column="hzbdate" jdbcType="TIMESTAMP"/>
+            <result property="otherdate" column="otherdate" jdbcType="TIMESTAMP"/>
+            <result property="otherdec" column="otherdec" jdbcType="DECIMAL"/>
+            <result property="otherstring1" column="otherstring1" jdbcType="VARCHAR"/>
+            <result property="otherstring2" column="otherstring2" jdbcType="VARCHAR"/>
+            <result property="otherstring3" column="otherstring3" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        FrgnARCNo,InvoiceNo,OrdersId,
+        Amount1,Getdate,Userdate,
+        Manager,ARCmanager,Deptid,
+        Groupid,Employeeid,Comfirm,
+        Status,remark,Controla,
+        Controlb,Overduedate,FrgnType,
+        FrgnCFM,Collflag,FGID,
+        Exptport,CurrencyCode,ExchRate,
+        StateAmount,Retractdate,OverdueDay,
+        refno1,refno,CustomNo,
+        Conamejc,syd,hzbdate,
+        otherdate,otherdec,otherstring1,
+        otherstring2,otherstring3
+    </sql>
+</mapper>

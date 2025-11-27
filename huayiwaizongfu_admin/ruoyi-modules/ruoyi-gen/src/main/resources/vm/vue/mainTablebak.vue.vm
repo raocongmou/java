@@ -1,0 +1,117 @@
+<template>
+    <div>
+        <!--    <el-card shadow="never">-->
+        <vxe-grid
+            ref="tableRef"
+            v-bind="gridOptions"
+            :loading="loading"
+            :height="tableHeight"
+            @checkbox-change="handleSelectionChange"
+            @checkbox-all="handleSelectionAll"
+            @column-dragend="columnDragendEvent"
+        >
+            <template #toolbar_buttons>
+                <!-- 示例，子表路由名 = paymentm  <el-button v-hasPermi="['${moduleName}:paymentm:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>-->
+                <el-button v-hasPermi="['${moduleName}:子表路由名:add']" type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+                <el-button v-hasPermi="['${moduleName}:子表路由名:edit']" type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()">修改</el-button>
+                <el-button v-hasPermi="['${moduleName}:子表路由名:remove']" type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"
+                >删除</el-button
+                >
+                <el-button v-hasPermi="['${moduleName}:子表路由名:export']" type="warning" plain icon="Download" @click="handleExport">导出</el-button>
+            </template>
+            <template #tools>
+                <right-toolbar v-model:showSearch="showSearch" :search="false" @query-table="getList"></right-toolbar>
+            </template>
+            <!--  这里是子表字典内容 以下为示例
+            <template #acctcode_default="{ row }">
+              <dict-tag v-if="row.acctcode" :options="m_acctcode" :value="row.acctcode" />
+            </template>
+            <template #paytype_default="{ row }">
+              <dict-tag v-if="row.paytype" :options="m_paytype" :value="row.paytype" />
+            </template>
+            -->
+            <template #operate_default="{ row }">
+                <el-tooltip content="修改" placement="top">
+                    <el-button v-hasPermi="['${moduleName}:子表路由名:edit']" link type="primary" icon="Edit" @click="handleUpdate(row)"></el-button>
+                </el-tooltip>
+                <el-tooltip content="删除" placement="top">
+                    <el-button v-hasPermi="['${moduleName}:子表路由名:remove']" link type="primary" icon="Delete" @click="handleDelete(row)"></el-button>
+                </el-tooltip>
+                <el-dropdown>
+          <span class="el-dropdown-link">
+            <el-icon><More /></el-icon>
+          </span>
+                    <template #dropdown>
+                        <el-dropdown-menu>
+                            <el-dropdown-item @click="handleClick">Action 1</el-dropdown-item>
+                            <el-dropdown-item>Action 2</el-dropdown-item>
+                        </el-dropdown-menu>
+                    </template>
+                </el-dropdown>
+            </template>
+        </vxe-grid>
+        <pagination v-show="total > 0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" />
+        <!--    </el-card>-->
+        <!-- 添加或修改${functionName}明细对话框 -->
+        <el-dialog v-model="dialog.visible" :title="dialog.title" width="580px" append-to-body>
+            <el-form ref="paymentmFormRef" :model="form" :rules="rules" label-width="136px">
+
+                <!-- 这里复制明细的表单内容  示例
+
+                 <el-form-item label="关联主表的PayNo" prop="payno">
+                  <el-input v-model="form.payno" placeholder="请输入关联主表的PayNo" readonly />
+                </el-form-item>
+
+                -->
+
+
+            </el-form>
+            <template #footer>
+                <div class="dialog-footer">
+                    <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
+                    <el-button @click="cancel">取 消</el-button>
+                </div>
+            </template>
+        </el-dialog>
+    </div>
+</template>
+
+<script setup name="Paymentm" lang="ts">
+    import { saveFieldconfig, getFieldconfig } from '@/api/fieldconfig';
+    /**
+     *   以下都是明细内容 复制到这里来
+     * import { listPaymentm, getPaymentm, delPaymentm, addPaymentm, updatePaymentm } from '@/api/system/paymentm';
+            ............
+     **/
+
+
+</script>
+<style scoped lang="scss">
+    .upload-file-uploader {
+        margin-bottom: 5px;
+    }
+
+    .upload-file-list .el-upload-list__item {
+        border: 1px solid #e4e7ed;
+        line-height: 2;
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    .upload-file-list .ele-upload-list__item-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: inherit;
+    }
+
+    .ele-upload-list__item-content-action .el-link {
+        margin-right: 10px;
+    }
+    .attachments {
+        cursor: pointer;
+        &:hover {
+            color: var(--el-color-primary);
+        }
+    }
+</style>
